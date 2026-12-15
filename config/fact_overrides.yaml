@@ -1,0 +1,11 @@
+# Facts checked by hand against an official source. They replace the Wikidata values.
+Japan:
+  - {name: emergency_number, value: "119", note: ambulance and fire, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.foreign.city.shinjuku.lg.jp/en/kurashi/kinkuyuji/"}
+  - {name: emergency_number, value: "110", note: police, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.foreign.city.shinjuku.lg.jp/en/kurashi/kinkuyuji/"}
+Thailand:
+  - {name: emergency_number, value: "191", note: police, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"}
+  - {name: emergency_number, value: "1669", note: ambulance, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"}
+  - {name: emergency_number, value: "199", note: fire, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"}
+  - {name: emergency_number, value: "1155", note: tourist police, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"}
+India:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/india/getting-help"}
