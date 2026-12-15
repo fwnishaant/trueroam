@@ -23,6 +23,10 @@ PROPERTIES = {
 END_DATE, HAS_USE, VOLT = "P582", "P366", "Q25250"
 
 
+class FactsUnavailable(Exception):
+    """Wikidata answered, but with an error."""
+
+
 def extract_facts(entity: dict, labels: Mapping[str, str]) -> list[CountryFact]:
     """Current values only: nothing deprecated, ended, unknown or without an English name."""
     now = datetime.now(UTC)
@@ -91,7 +95,11 @@ def _get(client: httpx.Client, ids: list[str], props: str) -> dict:
         headers={"User-Agent": USER_AGENT},
     )
     response.raise_for_status()
-    return response.json()["entities"]
+    reply = response.json()
+    if "entities" not in reply:
+        code = reply.get("error", {}).get("code", "unknown error")
+        raise FactsUnavailable(f"Wikidata is busy or refused the request ({code}). Try later.")
+    return reply["entities"]
 
 
 def fetch_facts(wikidata_id: str, client: httpx.Client) -> list[CountryFact]:

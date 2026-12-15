@@ -73,3 +73,30 @@ def test_finished_file_is_not_downloaded_again_and_keeps_its_date(tmp_path):
     download(URL, dest, server.client)
     assert len(server.requests) == 1
     assert (tmp_path / "f.bz2.date").read_text() == "Tue, 01 Dec 2026 11:48:02 GMT"
+
+
+def test_refresh_replaces_an_old_file(tmp_path):
+    dest = tmp_path / "f.bz2"
+    dest.write_bytes(b"OLD")
+    assert download(URL, dest, Server().client, refresh=True).read_bytes() == BODY
+
+
+def test_refresh_keeps_the_file_when_nothing_is_newer(tmp_path):
+    dest = tmp_path / "f.bz2"
+    dest.write_bytes(b"SAME")
+    (tmp_path / "f.bz2.date").write_text("Tue, 01 Dec 2026 11:48:02 GMT")
+
+    def handle(request):
+        assert request.headers["If-Modified-Since"] == "Tue, 01 Dec 2026 11:48:02 GMT"
+        return httpx.Response(304)
+
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    assert download(URL, dest, client, refresh=True).read_bytes() == b"SAME"
+
+
+def test_failed_refresh_keeps_the_old_file(tmp_path):
+    dest = tmp_path / "f.bz2"
+    dest.write_bytes(b"OLD")
+    with pytest.raises(DownloadError):
+        download(URL, dest, Server(truncate=True).client, refresh=True)
+    assert dest.read_bytes() == b"OLD"

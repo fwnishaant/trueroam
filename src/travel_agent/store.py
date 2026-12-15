@@ -10,6 +10,7 @@ from pydantic import BaseModel
 
 from travel_agent.models import (
     ClimateMonth,
+    ClimateSource,
     CountryFact,
     Listing,
     PlaceProfile,
@@ -30,9 +31,16 @@ CREATE TABLE IF NOT EXISTS places (
     revision_id INTEGER NOT NULL,
     revised_at TEXT NOT NULL,
     source_url TEXT NOT NULL,
-    unknown_templates TEXT NOT NULL
+    unknown_templates TEXT NOT NULL,
+    unsaved_fields TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS places_by_country ON places(country);
+-- Names that lead to the guide, such as Bombay for Mumbai.
+CREATE TABLE IF NOT EXISTS other_titles (
+    title TEXT PRIMARY KEY,
+    page_id INTEGER NOT NULL REFERENCES places(page_id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS other_titles_by_page ON other_titles(page_id);
 CREATE TABLE IF NOT EXISTS sections (
     page_id INTEGER NOT NULL REFERENCES places(page_id) ON DELETE CASCADE,
     position INTEGER NOT NULL,
@@ -42,9 +50,10 @@ CREATE TABLE IF NOT EXISTS sections (
 CREATE TABLE IF NOT EXISTS listings (
     page_id INTEGER NOT NULL REFERENCES places(page_id) ON DELETE CASCADE,
     position INTEGER NOT NULL,
-    kind TEXT NOT NULL, name TEXT NOT NULL, section_path TEXT NOT NULL,
-    description TEXT, address TEXT, hours TEXT, price TEXT, lat REAL, lon REAL,
-    url TEXT, phone TEXT, wikidata_id TEXT, last_edited TEXT,
+    kind TEXT NOT NULL, name TEXT NOT NULL, other_name TEXT, section_path TEXT NOT NULL,
+    description TEXT, address TEXT, directions TEXT, hours TEXT, price TEXT,
+    check_in TEXT, check_out TEXT, lat REAL, lon REAL,
+    url TEXT, phone TEXT, toll_free TEXT, email TEXT, wikidata_id TEXT, last_edited TEXT,
     PRIMARY KEY (page_id, position)
 );
 CREATE TABLE IF NOT EXISTS country_facts (
@@ -60,6 +69,11 @@ CREATE TABLE IF NOT EXISTS climate_months (
     avg_rain_mm REAL NOT NULL, avg_rainy_days REAL NOT NULL, years INTEGER NOT NULL,
     PRIMARY KEY (page_id, month)
 );
+CREATE TABLE IF NOT EXISTS climate_sources (
+    page_id INTEGER PRIMARY KEY, source_url TEXT NOT NULL,
+    first_day TEXT NOT NULL, last_day TEXT NOT NULL,
+    lat REAL NOT NULL, lon REAL NOT NULL, retrieved_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS ingest_runs (
     id INTEGER PRIMARY KEY, step TEXT NOT NULL, finished_at TEXT NOT NULL,
     source_version TEXT NOT NULL, details TEXT NOT NULL
@@ -72,7 +86,7 @@ _LISTING_FIELDS = list(Listing.model_fields)
 class Store:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(path)
+        self._db = sqlite3.connect(path, timeout=60)  # wait for another command to finish
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(SCHEMA)
@@ -94,9 +108,12 @@ class Store:
                 self._insert_guide(guide)
 
     def _insert_guide(self, guide: StoredGuide) -> None:
-        row = guide.model_dump(mode="json", exclude={"sections", "listings"})
-        row["unknown_templates"] = json.dumps(row["unknown_templates"])
+        row = guide.model_dump(mode="json", exclude={"sections", "listings", "other_titles"})
+        for name in ("unknown_templates", "unsaved_fields"):
+            row[name] = json.dumps(row[name])
         self._insert("places", row)
+        for title in guide.other_titles:
+            self._insert("other_titles", {"title": title, "page_id": guide.page_id})
         for section in guide.sections:
             self._insert("sections", {"page_id": guide.page_id, **section.model_dump()})
         for position, listing in enumerate(guide.listings):
@@ -112,10 +129,19 @@ class Store:
             "SELECT * FROM places WHERE title = ? COLLATE NOCASE ORDER BY title = ? DESC",
             (title, title),
         ).fetchone()
+        row = (
+            row
+            or self._db.execute(
+                "SELECT places.* FROM other_titles AS o JOIN places USING (page_id) "
+                "WHERE o.title = ? COLLATE NOCASE ORDER BY o.title = ? DESC",
+                (title, title),
+            ).fetchone()
+        )
         if row is None:
             return None
         place = dict(row)
-        place["unknown_templates"] = json.loads(place["unknown_templates"])
+        for name in ("unknown_templates", "unsaved_fields"):
+            place[name] = json.loads(place[name])
         page = (place["page_id"],)
         sections = self._db.execute(
             "SELECT heading, path, position, text FROM sections WHERE page_id = ? "
@@ -127,12 +153,23 @@ class Store:
             "ORDER BY position",
             page,
         )
+        others = self._db.execute(
+            "SELECT title FROM other_titles WHERE page_id = ? ORDER BY title", page
+        )
+        source = self._db.execute(
+            "SELECT source_url, first_day, last_day, lat, lon, retrieved_at "
+            "FROM climate_sources WHERE page_id = ?",
+            page,
+        ).fetchone()
         return PlaceProfile(
             **place,
+            other_titles=[r["title"] for r in others],
             sections=[Section(**dict(r)) for r in sections],
             listings=[Listing(**dict(r)) for r in listings],
             facts=self.get_facts(place["country"]),
-            climate=self.get_climate(place["page_id"]),
+            # Climate without a recorded source counts as missing, so it is fetched again.
+            climate=self.get_climate(place["page_id"]) if source else [],
+            climate_source=ClimateSource(**dict(source)) if source else None,
         )
 
     def list_places(self, country: str) -> list[PlaceSummary]:
@@ -158,9 +195,13 @@ class Store:
         )
         return [CountryFact(**dict(r)) for r in rows]
 
-    def replace_climate(self, page_id: int, months: list[ClimateMonth]) -> None:
+    def replace_climate(
+        self, page_id: int, months: list[ClimateMonth], source: ClimateSource
+    ) -> None:
         with self._db:
             self._db.execute("DELETE FROM climate_months WHERE page_id = ?", (page_id,))
+            self._db.execute("DELETE FROM climate_sources WHERE page_id = ?", (page_id,))
+            self._insert("climate_sources", {"page_id": page_id, **source.model_dump(mode="json")})
             for month in months:
                 self._insert("climate_months", {"page_id": page_id, **month.model_dump()})
 

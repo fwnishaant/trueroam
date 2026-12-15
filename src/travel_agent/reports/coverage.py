@@ -2,7 +2,7 @@
 
 import random
 from collections import Counter
-from collections.abc import Collection
+from collections.abc import Collection, Iterable
 from datetime import date
 from typing import Literal
 
@@ -16,7 +16,10 @@ EXPECTED = (
 )  # fmt: skip
 LIMITED_WORDS = 300
 OLD_YEARS = 3
-CHECKED_FIELDS = ("price", "hours", "address", "phone", "last_edited", "lat", "description")
+CHECKED_FIELDS = (
+    "price", "hours", "address", "directions", "other_name", "phone", "email", "check_in",
+    "last_edited", "lat", "description",
+)  # fmt: skip
 
 
 class PlaceCoverage(BaseModel):
@@ -37,6 +40,16 @@ class SpotValue(BaseModel, frozen=True):
 
 def top_sections(place: PlaceProfile) -> set[str]:
     return {section.path.split(" > ")[0] for section in place.sections}
+
+
+def district_sections(places: Iterable[PlaceProfile]) -> dict[str, set[str]]:
+    """Sections found in each city's district guides, such as Kyoto/Higashiyama."""
+    found: dict[str, set[str]] = {}
+    for place in places:
+        city, slash, _ = place.title.partition("/")
+        if slash:
+            found.setdefault(city, set()).update(top_sections(place))
+    return found
 
 
 def is_old(edited: date, today: date) -> bool:
@@ -104,13 +117,14 @@ def coverage_report(store: Store, countries: dict[str, list[str]], today: date) 
         "|---|---|---|---|---|---|---|---|",
     ]
     featured_rows, gaps = [], []
+    unsaved: Counter[str] = Counter()
+    templates: Counter[str] = Counter()
     for country in countries:
         places = [store.get_place(p.title) for p in store.list_places(country)]
-        in_districts: dict[str, set[str]] = {}
+        in_districts = district_sections(places)
         for place in places:
-            city, slash, _ = place.title.partition("/")
-            if slash:
-                in_districts.setdefault(city, set()).update(top_sections(place))
+            unsaved.update(place.unsaved_fields)
+            templates.update(place.unknown_templates)
         results = [(p, assess(p, today, in_districts.get(p.title, ()))) for p in places]
         levels = Counter(result.level for _, result in results)
         listings = sum(len(p.listings) for p in places)
@@ -136,6 +150,13 @@ def coverage_report(store: Store, countries: dict[str, list[str]], today: date) 
         "|---|---|---|---|---|",
     ]
     lines += featured_rows
+
+    def counted(counts: Counter[str]) -> str:
+        return ", ".join(f"{name} ({count:,})" for name, count in counts.most_common()) or "None"
+
+    lines += ["", "## In the source but not saved", ""]
+    lines += [f"- **Listing fields, with entries affected:** {counted(unsaved)}"]
+    lines += [f"- **Unknown templates, with guides affected:** {counted(templates)}"]
 
     version, details = store.last_run("guides") or ("unknown", {})
     problems = details.get("parent_problems", {})

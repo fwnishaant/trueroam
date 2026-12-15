@@ -3,7 +3,7 @@ from datetime import date
 from conftest import make_guide
 
 from travel_agent.models import Listing, PlaceProfile, Section
-from travel_agent.reports.coverage import EXPECTED, assess, sample_values
+from travel_agent.reports.coverage import EXPECTED, assess, coverage_report, sample_values
 
 TODAY = date(2026, 12, 15)
 
@@ -62,3 +62,16 @@ def test_sample_is_repeatable_and_only_uses_real_values():
     assert first == sample_values(places, 10, seed=7)
     assert len(first) == len(set(first)) == 10
     assert all(v.value for v in first)
+
+
+def test_report_names_what_the_source_has_and_we_do_not_save(store):
+    store.replace_guides(
+        "Japan",
+        [
+            make_guide(unsaved_fields={"fax": 3}, unknown_templates=["newbox"]),
+            make_guide("Nara", 2, unsaved_fields={"fax": 1, "type": 2}),
+        ],
+    )
+    report = coverage_report(store, {"Japan": []}, TODAY)
+    assert "fax (4), type (2)" in report
+    assert "newbox (1)" in report

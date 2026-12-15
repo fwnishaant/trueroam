@@ -9,7 +9,7 @@ from travel_agent.store import Store
 def test_saves_and_reads_back_everything(store, kyoto):
     store.replace_guides("Japan", [kyoto])
     place = store.get_place("Kyoto")
-    assert place.model_dump(exclude={"facts", "climate"}) == kyoto.model_dump()
+    assert place.model_dump(exclude={"facts", "climate", "climate_source"}) == kyoto.model_dump()
     assert (place.facts, place.climate) == ([], [])
 
 
@@ -47,3 +47,14 @@ def test_data_survives_reopening(tmp_path, kyoto):
         s.replace_guides("Japan", [kyoto])
     with Store(tmp_path / "a.sqlite") as s:
         assert s.get_place("Kyoto") is not None
+
+
+def test_old_names_find_the_guide_but_real_titles_win(store):
+    mumbai = make_guide("Mumbai", 1, "India", other_titles=["Bombay", "Agra"])
+    store.replace_guides("India", [mumbai, make_guide("Agra", 2, "India")])
+    assert store.get_place("bombay").title == "Mumbai"
+    assert store.get_place("Agra").title == "Agra"
+
+
+def test_a_second_command_waits_for_the_first(store):
+    assert store._db.execute("PRAGMA busy_timeout").fetchone()[0] == 60_000

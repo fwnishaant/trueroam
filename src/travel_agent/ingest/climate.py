@@ -3,20 +3,22 @@
 import time
 from calendar import monthrange
 from collections import defaultdict
-from datetime import date
+from datetime import UTC, date, datetime
 from statistics import fmean
 
 import httpx
 from pydantic import BaseModel
 
 from travel_agent.ingest.download import USER_AGENT
-from travel_agent.models import ClimateMonth
+from travel_agent.models import ClimateMonth, ClimateSource, PlaceProfile
 from travel_agent.store import Store
 
 API = "https://archive-api.open-meteo.com/v1/archive"
 FIRST_DAY, LAST_DAY = "2016-01-01", "2025-12-31"
 RAINY_DAY_MM = 1.0
 MIN_DAYS_PRESENT = 0.9
+MIN_YEARS = 8
+MOVED_DEGREES = 0.1  # about 11 km
 # shortcut: we estimate 260 of the 10,000 daily calls per place; lower this if 429s appear early.
 PAUSE_S = 240
 MAX_PLACES_PER_RUN = 35
@@ -41,6 +43,7 @@ class ClimateRun(BaseModel):
     saved: list[str] = []
     remaining: list[str] = []
     unavailable: dict[str, str] = {}
+    stopped: str | None = None
 
 
 def monthly_climate(daily: DailyWeather) -> list[ClimateMonth]:
@@ -84,12 +87,20 @@ def monthly_climate(daily: DailyWeather) -> list[ClimateMonth]:
     return result
 
 
+def _has_climate(place: PlaceProfile) -> bool:
+    """Whether climate is saved, and was saved for where the place is now."""
+    source = place.climate_source
+    if source is None or place.lat is None or place.lon is None:
+        return False
+    return max(abs(source.lat - place.lat), abs(source.lon - place.lon)) < MOVED_DEGREES
+
+
 def ensure_climate(place: str, store: Store, client: httpx.Client) -> list[ClimateMonth]:
     """Saved climate if we have it; otherwise fetch, check and save it."""
     profile = store.get_place(place)
     if profile is None:
         raise ClimateUnavailable(f"{place} is not in the database")
-    if profile.climate:
+    if _has_climate(profile):
         return profile.climate
     if profile.lat is None or profile.lon is None:
         raise ClimateUnavailable(f"{place} has no coordinates")
@@ -107,12 +118,35 @@ def ensure_climate(place: str, store: Store, client: httpx.Client) -> list[Clima
     )
     if response.status_code == 429:
         raise RateLimited
+    if response.is_client_error:
+        raise ClimateUnavailable(f"Open-Meteo refused the request ({response.status_code})")
     response.raise_for_status()
-    months = monthly_climate(DailyWeather(**response.json()["daily"]))
+    try:
+        months = monthly_climate(DailyWeather(**response.json()["daily"]))
+    except (ValueError, KeyError, TypeError):
+        raise ClimateUnavailable("Open-Meteo sent an unreadable reply") from None
     if len(months) != 12:
         raise ClimateUnavailable(f"{place} has data for only {len(months)} months")
-    store.replace_climate(profile.page_id, months)
+    if (years := min(m.years for m in months)) < MIN_YEARS:
+        raise ClimateUnavailable(f"{place} has only {years} years of data")
+    source = ClimateSource(
+        source_url=str(response.url),
+        first_day=FIRST_DAY,
+        last_day=LAST_DAY,
+        lat=profile.lat,
+        lon=profile.lon,
+        retrieved_at=datetime.now(UTC),
+    )
+    store.replace_climate(profile.page_id, months, source)
     return months
+
+
+def _stop_reason(error: Exception) -> str:
+    if isinstance(error, RateLimited):
+        return "Open-Meteo's free limit was reached."
+    if isinstance(error, httpx.HTTPStatusError):
+        return f"Open-Meteo has a problem (status {error.response.status_code})."
+    return f"Open-Meteo could not be reached ({type(error).__name__})."
 
 
 def ingest_climate(
@@ -125,10 +159,11 @@ def ingest_climate(
 ) -> ClimateRun:
     """Fetch what is missing, slowly. Run again to continue after a limit or interruption."""
     run = ClimateRun()
-    todo = [p for p in places if (found := store.get_place(p)) is None or not found.climate]
+    todo = [p for p in places if (found := store.get_place(p)) is None or not _has_climate(found)]
     for number, place in enumerate(todo):
         if len(run.saved) >= max_places:
             run.remaining = todo[number:]
+            run.stopped = "The limit for one run was reached."
             break
         if run.saved:
             time.sleep(pause_s)
@@ -136,7 +171,8 @@ def ingest_climate(
             ensure_climate(place, store, client)
         except ClimateUnavailable as error:
             run.unavailable[place] = str(error)
-        except (RateLimited, httpx.HTTPError):
+        except (RateLimited, httpx.HTTPError) as error:
+            run.stopped = _stop_reason(error)
             run.remaining = todo[number:]
             break
         else:

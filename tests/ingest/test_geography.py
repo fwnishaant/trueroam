@@ -45,6 +45,11 @@ def test_resolving_titles():
     assert resolve_title("X", redirects) in {"X", "Y"}  # a redirect loop must end
 
 
+def test_invisible_characters_in_titles_are_ignored():
+    assert read_parent("{{IsPartOf|Malda (district)\u200e}}") == "Malda (district)"
+    assert resolve_title("Kyoto\u200f", {}) == "Kyoto"
+
+
 def test_parent_inside_a_comment_is_ignored():
     assert read_parent("<!-- {{IsPartOf|Wrong}} -->{{isPartOf | Right_Place }}") == "Right Place"
     assert read_parent("no parent") is None
@@ -80,3 +85,25 @@ def test_builds_guides_with_sources():
     assert krabi.source_url == "https://en.wikivoyage.org/w/index.php?title=Krabi_Town&oldid=99"
     assert not guides["Southern Thailand"].featured
     assert result.problems["Lost Town"] == "missing_parent"
+
+
+def test_parent_chain_ending_at_a_disambiguation_page_is_reported():
+    world = [*WORLD, page("Ao Nang", "{{IsPartOf|Krabi}}{{usablecity}}", 8)]
+    result = build_guides({"Thailand": []}, world, {})
+    assert result.problems["Ao Nang"] == "ambiguous_parent"
+    assert result.problems["Krabi"] == "no_country"  # the page itself is not a lost guide
+
+
+def test_checked_parent_correction_is_used():
+    world = [*WORLD, page("Ao Nang", "{{IsPartOf|Krabi}}{{usablecity}}", 8)]
+    result = build_guides({"Thailand": []}, world, {}, {"Ao Nang": "Southern Thailand"})
+    guide = next(g for g in result.guides["Thailand"] if g.title == "Ao Nang")
+    assert guide.parent == "Southern Thailand"
+
+
+def test_redirects_become_other_titles_of_the_guide():
+    world = [*WORLD, page("Old Krabi", redirect_to="Muang Krabi#See", page_id=9)]
+    guides = build_guides({"Thailand": []}, world, {}).guides["Thailand"]
+    titles = {g.title: g.other_titles for g in guides}
+    assert titles["Krabi Town"] == ["Muang Krabi", "Old Krabi"]
+    assert titles["Thailand"] == []

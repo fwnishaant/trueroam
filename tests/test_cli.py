@@ -4,6 +4,7 @@ from typer.testing import CliRunner
 
 from travel_agent import cli as cli_module
 from travel_agent.config import Settings
+from travel_agent.models import Listing, Section
 from travel_agent.store import Store
 
 
@@ -35,3 +36,27 @@ def test_show_flags_undated_prices(cli):
 def test_unknown_country_is_refused(cli):
     result = cli("ingest", "climate", "--country", "Atlantis")
     assert result.exit_code == 1 and "Atlantis" in result.output
+
+
+def test_show_finds_old_names_and_prints_directions(cli, tmp_path):
+    museum = Listing(
+        kind="see", name="Museum", section_path="See", price="¥1", other_name="博物館",
+        directions="Bus 5 from the station",
+    )  # fmt: skip
+    with Store(tmp_path / "travel.sqlite") as store:
+        store.replace_guides("Japan", [make_guide(other_titles=["Heian"], listings=[museum])])
+    out = cli("show", "Heian").output
+    assert "Kyoto, Japan" in out and "博物館" in out and "Bus 5 from the station" in out
+
+
+def test_show_and_report_agree_on_a_city_with_districts(cli, tmp_path):
+    def sections(*names):
+        return [
+            Section(heading=n, path=n, position=i, text="word " * 400) for i, n in enumerate(names)
+        ]
+
+    city = make_guide(sections=sections("Understand", "Get in", "Get around", "See", "Do", "Buy"))
+    gion = make_guide("Kyoto/Gion", 2, sections=sections("Eat", "Drink", "Sleep"))
+    with Store(tmp_path / "travel.sqlite") as store:
+        store.replace_guides("Japan", [city, gion])
+    assert "good coverage" in cli("show", "Kyoto").output

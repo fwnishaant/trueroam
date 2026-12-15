@@ -77,13 +77,9 @@ def test_lead_text_is_the_overview():
     ]
 
 
-def test_images_tables_and_comments_are_removed():
-    g = guide(
-        "==See==\n[[File:A.jpg|thumb|A caption with [[link]]]]Before\n"
-        "{| class=wikitable\n|cell\n|}\n<!-- hidden -->After"
-    )
+def test_images_and_comments_are_removed():
+    g = guide("==See==\n[[File:A.jpg|thumb|A caption with [[link]]]]Before\n<!-- hidden -->After")
     assert "caption" not in g.sections[0].text
-    assert "cell" not in g.sections[0].text
     assert "hidden" not in g.sections[0].text
     assert "Before" in g.sections[0].text and "After" in g.sections[0].text
 
@@ -119,6 +115,10 @@ def test_disambiguation_is_flagged():
         ),
         ("{{station|Agartala|city=india|nfr}}", "Agartala"),
         ("{{lang|ja|網走}}", "網走"),
+        ("rising {{ft|3|to|4|abbr=out}}", "rising 3 to 4 ft"),
+        ("{{km|0.5|km}} and {{m|1.8|adj}}", "0.5 km and 1.8 m"),
+        ("{{frac|1|2}} day, {{frac|2|1|3}} days", "1/2 day, 2 1/3 days"),
+        ("[http://a.test\u3000Ishizuchi Ropeway] up", "Ishizuchi Ropeway up"),
         ("{{lang-th|บุหงา}}", "บุหงา"),
         ("{{phone|+91 3192 232694}}", "+91 3192 232694"),
         ("open {{time|08:30|16:30}}", "open 08:30–16:30"),
@@ -191,3 +191,47 @@ def test_unnamed_entry_keeps_its_text_in_the_section():
     g = guide("==Do==\n* {{do|name=|content=Go to the beach}}")
     assert g.listings == []
     assert g.sections[0].text == "- Go to the beach"
+
+
+def test_listing_keeps_directions_names_and_contacts():
+    x = guide(
+        "==See==\n{{see|name=Prison Museum|alt=網走監獄|directions=Bus towards [[Mt. Tento]]"
+        "|email=a@b.test|tollfree=0120|checkin=3PM|checkout=11AM}}"
+    ).listings[0]
+    assert (x.other_name, x.directions) == ("網走監獄", "Bus towards Mt. Tento")
+    assert (x.email, x.toll_free, x.check_in, x.check_out) == ("a@b.test", "0120", "3PM", "11AM")
+
+
+def test_unsaved_listing_fields_are_counted():
+    g = guide(
+        "==See==\n{{see|name=A|fax=12|image=|newfield=5|price=3}}\n{{see|name=B|fax=<!-- x -->}}"
+        "{{see|name=C|fax=9}}"
+    )
+    assert g.unsaved_fields == {"fax": 2, "newfield": 1}
+
+
+def test_region_list_survives_gaps_and_keeps_items():
+    g = guide(
+        "==Regions==\n{{Regionlist|region1name=Main|region3name=Kerama|region3items=Aka, Zamami"
+        "|region3description=Reefs|region10name=Last}}"
+    )
+    assert g.sections[0].text == "Main\nKerama: Reefs (Aka, Zamami)\nLast"
+
+
+def test_parent_with_an_invisible_character_is_cleaned():
+    assert guide("{{IsPartOf|Malda (district)\u200e}}").parent == "Malda (district)"
+
+
+@pytest.mark.parametrize(
+    ("table", "expected"),
+    [
+        ("! Departs !! Price\n|-\n| 22:00 || 200 baht", "Departs | Price\n22:00 | 200 baht"),
+        ("|+ Trains\n! To\n|-\n| [[Delhi]]", "Trains\nTo\nDelhi"),
+        ("|-\n| A || || 6 hr\n|-\n| B || 5 ||", "A | | 6 hr\nB | 5"),
+        ("|-\n| rowspan=2 | JR || 1\n|-\n| 2", "JR | 1\nJR | 2"),
+        ("|-\n| colspan=2 | Both || x", "Both | | x"),
+        ("|-\n| one<br>two || 3", "one; two | 3"),
+    ],
+)
+def test_table_rows_become_lines_with_columns_in_place(table, expected):
+    assert guide("==Get in==\n{| class=wikitable\n" + table + "\n|}").sections[0].text == expected

@@ -37,10 +37,6 @@ class Settings(BaseSettings):
     def db_path(self) -> Path:
         return self.data_dir / "travel.sqlite"
 
-    @property
-    def cache_dir(self) -> Path:
-        return self.data_dir / "cache"
-
 
 @lru_cache
 def get_settings() -> Settings:

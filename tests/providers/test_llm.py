@@ -1,7 +1,9 @@
+from types import SimpleNamespace as Fake
+
 import httpx
 import pytest
 from google.genai import errors as gemini_errors
-from groq import RateLimitError
+from groq import BadRequestError, RateLimitError
 from pydantic import BaseModel
 
 from travel_agent.providers.llm import (
@@ -84,3 +86,49 @@ def test_other_errors_do_not_reveal_details():
         client.generate("hi")
     assert "AIza-secret" not in str(e.value)
     assert "400" in str(e.value)
+
+
+def gemini_replying(text, finish, usage=True):
+    counts = Fake(prompt_token_count=1, candidates_token_count=1, thoughts_token_count=0)
+    reply = Fake(
+        text=text,
+        candidates=[Fake(finish_reason=finish)],
+        usage_metadata=counts if usage else None,
+    )
+    client = GeminiClient("key", "m")
+    client._create = lambda **_: reply
+    return client
+
+
+def groq_replying(*choices):
+    completion = Fake(choices=list(choices), usage=None)
+    client = GroqClient("key", "m")
+    client._create = lambda **_: Fake(headers={}, parse=lambda: completion)
+    return client
+
+
+def groq_choice(text, finish):
+    return Fake(message=Fake(content=text), finish_reason=finish)
+
+
+def test_complete_replies_are_accepted():
+    assert gemini_replying("ok", "STOP").generate("x").text == "ok"
+    assert gemini_replying("ok", "STOP", usage=False).generate("x").input_tokens == 0
+    assert groq_replying(groq_choice("ok", "stop")).generate("x").text == "ok"
+
+
+def test_cut_off_replies_are_never_accepted():
+    with pytest.raises(BadReply):
+        gemini_replying("The fee is 1", "MAX_TOKENS").generate("x")
+    with pytest.raises(BadReply):
+        groq_replying(groq_choice("The fee is 1", "length")).generate("x")
+
+
+def test_unreadable_replies_become_provider_errors():
+    with pytest.raises(ProviderError):
+        groq_replying().generate("x")
+    response = httpx.Response(400, request=httpx.Request("POST", "https://x.test"))
+    client = GroqClient("key", "m")
+    client._create = raising(BadRequestError("no", response=response, body={"error": "text"}))
+    with pytest.raises(ProviderError, match="400"):
+        client.generate("x")

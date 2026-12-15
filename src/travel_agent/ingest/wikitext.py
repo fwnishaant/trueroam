@@ -2,6 +2,7 @@
 
 import html
 import re
+from collections import Counter
 from collections.abc import Callable
 from datetime import date
 
@@ -19,9 +20,17 @@ from mwparserfromhell.nodes import (
 from mwparserfromhell.wikicode import Wikicode
 
 from travel_agent.ingest.dump import RawPage
+from travel_agent.ingest.geography import clean_title
 from travel_agent.models import Listing, ParsedGuide, Section
 
 LISTINGS = {"see", "do", "buy", "eat", "drink", "sleep", "go", "learn", "event", "listing"}
+# Listing fields saved as text: their name in the guides, then ours.
+TEXT_FIELDS = {
+    "alt": "other_name", "address": "address", "directions": "directions", "hours": "hours",
+    "price": "price", "checkin": "check_in", "checkout": "check_out", "url": "url",
+    "phone": "phone", "tollfree": "toll_free", "email": "email", "wikidata": "wikidata_id",
+}  # fmt: skip
+SAVED_FIELDS = {*TEXT_FIELDS, "name", "content", "description", "lat", "long", "lastedit"}
 UNITS = {
     "km": "km", "m": "m", "meter": "m", "metre": "m", "mm": "mm", "mi": "mi", "ft": "ft",
     "feet": "ft", "c": "°C", "f": "°F", "km2": "km²", "m2": "m²", "sqm": "m²", "ft2": "sq ft",
@@ -33,7 +42,7 @@ CURRENCIES = {
     "myr", "idr", "vnd", "lkr", "npr", "chf", "nzd", "rub", "twd", "aed", "bdt",
 }  # fmt: skip
 # Templates whose first value is the visible text.
-FIRST_VALUE = {"station", "phone", "iata", "nowrap", "center", "ili", "frac", "ipa", "quote"}
+FIRST_VALUE = {"station", "phone", "iata", "nowrap", "center", "ili", "ipa", "quote"}
 # Boxes whose text matters, with the words put in front of it.
 BOXES = {
     "warningbox": "Warning: ",
@@ -54,7 +63,7 @@ IGNORED = {
     "ramadandates", "pbri", "movetocity", "also", "column-width", "merge from", "disamb",
     "routebox entry", "exchange rates", "contains meitei text",
 }  # fmt: skip
-DROPPED_TAGS = {"ref", "gallery", "table", "references", "math", "timeline", "templatestyles"}
+DROPPED_TAGS = {"ref", "gallery", "references", "math", "timeline", "templatestyles"}
 DROPPED_LINKS = ("file:", "image:", "category:")
 JOINERS = {"to", "by", "and", "or", "x", "-", "–", "+"}
 
@@ -63,7 +72,8 @@ _PLACE_KINDS = {"country", "region", "city", "district", "park", "airport"}
 
 
 def parse_guide(page: RawPage) -> ParsedGuide:
-    code = mwparserfromhell.parse(page.wikitext)
+    # The parser would read a wide space as part of a web address.
+    code = mwparserfromhell.parse(page.wikitext.replace("\u3000", " "))
     guide = ParsedGuide(
         page_id=page.page_id,
         title=page.title,
@@ -71,6 +81,7 @@ def parse_guide(page: RawPage) -> ParsedGuide:
         revised_at=page.revised_at,
     )
     unknown: set[str] = set()
+    unsaved: Counter[str] = Counter()
     _read_place_details(code, guide)
 
     headings: list[tuple[int, str]] = []
@@ -84,6 +95,7 @@ def parse_guide(page: RawPage) -> ParsedGuide:
         path = " > ".join(h[1] for h in headings) or "Overview"
         for template in part.filter_templates(recursive=True):
             if _name(template) in LISTINGS:
+                unsaved.update(_unsaved_fields(template))
                 listing = _read_listing(template, path, page.revised_at.date(), unknown)
                 if listing:
                     guide.listings.append(listing)
@@ -98,6 +110,7 @@ def parse_guide(page: RawPage) -> ParsedGuide:
                 )
             )
     guide.unknown_templates = sorted(unknown)
+    guide.unsaved_fields = dict(unsaved)
     return guide
 
 
@@ -110,7 +123,7 @@ def _read_place_details(code: Wikicode, guide: ParsedGuide) -> None:
     for template in code.filter_templates(recursive=False):
         name = _name(template)
         if name == "ispartof" and template.has(1):
-            parent = str(template.get(1).value).replace("_", " ").strip()
+            parent = clean_title(str(template.get(1).value))
             guide.parent = parent or None
         elif name == "geo" and template.has(1) and template.has(2):
             guide.lat, guide.lon = _coordinates(template.get(1).value, template.get(2).value)
@@ -147,16 +160,16 @@ def _read_listing(
         name=name,
         section_path=path,
         description=value("content") or value("description"),
-        address=value("address"),
-        hours=value("hours"),
-        price=value("price"),
         lat=lat,
         lon=lon,
-        url=value("url"),
-        phone=value("phone"),
-        wikidata_id=value("wikidata"),
         last_edited=_edit_date(value("lastedit"), guide_date),
+        **{ours: value(theirs) for theirs, ours in TEXT_FIELDS.items()},
     )
+
+
+def _unsaved_fields(template: Template) -> list[str]:
+    names = [(str(p.name).strip(), p.value) for p in template.params]
+    return [n for n, value in names if n not in SAVED_FIELDS and _render(value, set())]
 
 
 def _edit_date(text: str | None, guide_date: date) -> date | None:
@@ -210,11 +223,57 @@ def _tag(tag: Tag, unknown: set[str]) -> str:
     name = str(tag.tag).strip().lower()
     if name in DROPPED_TAGS:
         return ""
+    if name == "table":
+        return _table(tag, unknown)
     if name == "br":
         return "\n"
     if name == "li" and tag.wiki_markup:
         return "- "
     return _raw(tag.contents, unknown)
+
+
+def _table(table: Tag, unknown: set[str]) -> str:
+    """One line per row. Empty cells keep their place, so values stay under their headings."""
+    lines: list[str] = []
+    rows: list[list[Tag]] = [[]]  # cells before the first row marker belong to the first row
+    for node in table.contents.filter_tags(recursive=False):
+        if str(node).startswith("|+"):
+            lines.append(_render(node.contents, unknown).lstrip("+ "))
+        elif _is_cell(node):
+            rows[0].append(node)
+        elif str(node.tag).strip().lower() == "tr":
+            rows.append([c for c in node.contents.filter_tags(recursive=False) if _is_cell(c)])
+
+    merged: dict[int, tuple[int, str]] = {}  # column: how many more rows its cell covers, text
+    for row in filter(None, rows):
+        values: list[str] = []
+        for cell in [*row, None]:
+            while len(values) in merged:
+                left, text = merged.pop(len(values))
+                if left > 1:
+                    merged[len(values)] = (left - 1, text)
+                values.append(text)
+            if cell is None:
+                break
+            text, height = _render(cell.contents, unknown), _span(cell, "rowspan")
+            for part in [text] + [""] * (_span(cell, "colspan") - 1):
+                if height > 1:
+                    merged[len(values)] = (height - 1, part)
+                values.append(part)
+        if any(v.startswith("- ") or "\n- " in v or v.count("\n") > 2 for v in values):
+            lines.append("\n".join(filter(None, values)))  # a table used for layout, not data
+        else:
+            lines.append(" | ".join(v.replace("\n", "; ") for v in values).rstrip(" |"))
+    return "\n" + "\n".join(filter(None, lines)) + "\n"
+
+
+def _is_cell(tag: Tag) -> bool:
+    return str(tag.tag).strip().lower() in ("td", "th")
+
+
+def _span(cell: Tag, name: str) -> int:
+    text = str(cell.get(name).value).strip() if cell.has(name) else ""
+    return int(text) if text.isdigit() else 1
 
 
 def _template(template: Template, unknown: set[str]) -> str:
@@ -233,6 +292,7 @@ def _template(template: Template, unknown: set[str]) -> str:
         "currency": lambda: f"{value(2)} {value(1)}",
         "marker": lambda: value("name"),
         "lang": lambda: value(2),
+        "frac": lambda: _fraction(value(1), value(2), value(3)),
         "time": lambda: "–".join(filter(None, (value(1), value(2)))),
         "infobox": lambda: ": ".join(filter(None, (value(1), value(2)))),
         "sleeppricerange": lambda: labelled("Budget", "Mid-range", "Splurge"),
@@ -245,7 +305,7 @@ def _template(template: Template, unknown: set[str]) -> str:
     if name in renderers:
         return renderers[name]()
     if name in UNITS:
-        return f"{value(1)} {UNITS[name]}" if value(1) else ""
+        return _measurement(template, value, UNITS[name]) if value(1) else ""
     if name in CURRENCIES:
         return f"{value(1)} {name.upper()}" if value(1) else name.upper()
     if name in FIRST_VALUE or name.startswith("lang-"):
@@ -257,21 +317,27 @@ def _template(template: Template, unknown: set[str]) -> str:
     return ""
 
 
-def _measurement(template: Template, value: Callable[[int], str]) -> str:
+def _fraction(a: str, b: str, c: str) -> str:
+    """{{frac|1|2}} is 1/2 and {{frac|2|1|3}} is 2 1/3."""
+    return f"{a} {b}/{c}" if c else "/".join(filter(None, (a, b)))
+
+
+def _measurement(template: Template, value: Callable[[int], str], unit: str = "") -> str:
     """{{convert|3|to|5|km|mi}} becomes "3 to 5 km": the original value, not the conversion."""
     words = [value(1)]
     position = 2
     while value(position).lower() in JOINERS and template.has(position + 1):
         words += [value(position), value(position + 1)]
         position += 2
-    unit = value(position)
+    unit = unit or value(position)
     return " ".join(filter(None, [*words, UNITS.get(unit.lower(), unit)]))
 
 
 def _region_list(template: Template, value: Callable[[str], str]) -> str:
-    lines, number = [], 1
-    while template.has(f"region{number}name"):
-        about = value(f"region{number}description")
-        lines.append(": ".join(filter(None, (value(f"region{number}name"), about))))
-        number += 1
+    found = (re.fullmatch(r"region(\d+)name", str(p.name).strip()) for p in template.params)
+    lines = []
+    for number in sorted({int(match[1]) for match in found if match}):
+        about, items = value(f"region{number}description"), value(f"region{number}items")
+        line = ": ".join(filter(None, (value(f"region{number}name"), about)))
+        lines.append(f"{line} ({items})" if items else line)
     return "\n".join(filter(None, lines))

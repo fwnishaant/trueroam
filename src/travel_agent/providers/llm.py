@@ -49,6 +49,7 @@ class RawReply:
     text: str
     input_tokens: int
     output_tokens: int
+    complete: bool = True  # False when the model stopped before finishing
 
 
 class StructuredClient:
@@ -74,7 +75,7 @@ class StructuredClient:
                 parsed = schema.model_validate_json(raw.text) if schema else None
             except ValidationError:
                 continue
-            if not raw.text.strip():
+            if not raw.complete or not raw.text.strip():
                 continue
             return LLMReply(
                 text=raw.text,
@@ -105,15 +106,19 @@ class GeminiClient(StructuredClient):
             config.response_json_schema = schema.model_json_schema()
         try:
             response = self._create(model=self.model, contents=prompt, config=config)
+            usage = response.usage_metadata or gemini_types.GenerateContentResponseUsageMetadata()
+            return RawReply(
+                response.text or "",
+                usage.prompt_token_count or 0,
+                (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0),
+                complete=response.candidates[0].finish_reason == gemini_types.FinishReason.STOP,
+            )
         except gemini_errors.APIError as error:
             if error.code == 429:
                 raise QuotaExceeded(self.provider, _gemini_wait(error.details)) from None
             raise ProviderError(f"gemini request failed (status {error.code}).") from None
         except Exception as error:
             raise ProviderError(f"gemini request failed ({type(error).__name__}).") from None
-        usage = response.usage_metadata
-        output = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
-        return RawReply(response.text or "", usage.prompt_token_count or 0, output)
 
 
 def _gemini_wait(details: Any) -> float | None:
@@ -153,26 +158,24 @@ class GroqClient(StructuredClient):
         messages.append({"role": "user", "content": prompt})
         try:
             raw = self._create(model=self.model, messages=messages, temperature=0, **options)
+            self.limits = {
+                k: v for k, v in raw.headers.items() if k.startswith("x-ratelimit-limit")
+            }
+            completion = raw.parse()
+            choice, usage = completion.choices[0], completion.usage
+            return RawReply(
+                choice.message.content or "",
+                usage.prompt_tokens if usage else 0,
+                usage.completion_tokens if usage else 0,
+                complete=choice.finish_reason == "stop",
+            )
         except groq.RateLimitError as error:
             wait = error.response.headers.get("retry-after")
             seconds = float(wait) if wait and wait.replace(".", "", 1).isdigit() else None
             raise QuotaExceeded(self.provider, seconds) from None
         except groq.APIStatusError as error:
-            code = (error.body or {}).get("error", {}).get("code") if _is_dict(error.body) else ""
-            if code == "json_validate_failed":
+            if "json_validate_failed" in str(error.body):
                 return RawReply("", 0, 0)  # unusable reply: the shared retry handles it
             raise ProviderError(f"groq request failed (status {error.status_code}).") from None
         except Exception as error:
             raise ProviderError(f"groq request failed ({type(error).__name__}).") from None
-        self.limits = {k: v for k, v in raw.headers.items() if k.startswith("x-ratelimit-limit")}
-        completion = raw.parse()
-        usage = completion.usage
-        return RawReply(
-            completion.choices[0].message.content or "",
-            usage.prompt_tokens if usage else 0,
-            usage.completion_tokens if usage else 0,
-        )
-
-
-def _is_dict(value: object) -> bool:
-    return isinstance(value, dict)

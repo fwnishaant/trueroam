@@ -1,0 +1,9 @@
+# Guides whose parent link is missing or leads to a page that only lists meanings.
+# Each correction is read from Wikivoyage. Form: guide title: correct parent title
+
+# https://en.wikivoyage.org/wiki/Southeast_Bengal says that, for India, it means South Bengal.
+Kakdwip: South Bengal
+Jaynagar Majilpur: South Bengal
+
+# Its parent, South Andhra Pradesh, does not exist. The guide itself says it is in Andhra Pradesh.
+Palnadu: Andhra Pradesh

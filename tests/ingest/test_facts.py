@@ -3,7 +3,12 @@ from datetime import UTC, datetime
 import httpx
 import pytest
 
-from travel_agent.ingest.facts import apply_overrides, extract_facts, fetch_facts
+from travel_agent.ingest.facts import (
+    FactsUnavailable,
+    apply_overrides,
+    extract_facts,
+    fetch_facts,
+)
 from travel_agent.models import CountryFact
 
 LABELS = {
@@ -123,3 +128,10 @@ def test_fetch_gets_labels_for_linked_items():
 
     facts = fetch_facts("Q17", httpx.Client(transport=httpx.MockTransport(handle)))
     assert ("driving_side", "left") in {(f.name, f.value) for f in facts}
+
+
+def test_wikidata_error_reply_is_explained():
+    reply = httpx.Response(200, json={"error": {"code": "maxlag"}})
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: reply))
+    with pytest.raises(FactsUnavailable, match="maxlag"):
+        fetch_facts("Q17", client)

@@ -17,15 +17,21 @@ class Listing(BaseModel):
 
     kind: str
     name: str
+    other_name: str | None = None
     section_path: str
     description: str | None = None
     address: str | None = None
+    directions: str | None = None
     hours: str | None = None
     price: str | None = None
+    check_in: str | None = None
+    check_out: str | None = None
     lat: float | None = None
     lon: float | None = None
     url: str | None = None
     phone: str | None = None
+    toll_free: str | None = None
+    email: str | None = None
     wikidata_id: str | None = None
     last_edited: date | None = None
 
@@ -44,6 +50,8 @@ class ParsedGuide(BaseModel):
     sections: list[Section] = Field(default_factory=list)
     listings: list[Listing] = Field(default_factory=list)
     unknown_templates: list[str] = Field(default_factory=list)
+    # Filled-in listing fields that we do not save, with how often each appears.
+    unsaved_fields: dict[str, int] = Field(default_factory=dict)
 
 
 class CountryFact(BaseModel):
@@ -63,16 +71,27 @@ class ClimateMonth(BaseModel):
     years: int
 
 
+class ClimateSource(BaseModel):
+    source_url: str
+    first_day: date
+    last_day: date
+    lat: float
+    lon: float
+    retrieved_at: datetime
+
+
 class StoredGuide(ParsedGuide):
     country: str
     wikidata_id: str | None = None
     featured: bool = False
     source_url: str
+    other_titles: list[str] = Field(default_factory=list)
 
 
 class PlaceProfile(StoredGuide):
     facts: list[CountryFact] = Field(default_factory=list)
     climate: list[ClimateMonth] = Field(default_factory=list)
+    climate_source: ClimateSource | None = None
 
 
 class PlaceSummary(BaseModel):

@@ -15,13 +15,19 @@ from travel_agent.config import PROJECT_ROOT, get_settings
 from travel_agent.ingest.climate import ingest_climate
 from travel_agent.ingest.download import DownloadError, download
 from travel_agent.ingest.dump import iter_pages, read_wikidata_ids
-from travel_agent.ingest.facts import PROPERTIES, apply_overrides, fetch_facts
-from travel_agent.ingest.pipeline import ConfigError, build_guides, load_countries
+from travel_agent.ingest.facts import PROPERTIES, FactsUnavailable, apply_overrides, fetch_facts
+from travel_agent.ingest.pipeline import (
+    ConfigError,
+    build_guides,
+    load_countries,
+    load_parent_overrides,
+)
 from travel_agent.providers.check import check_keys, load_cases, run_case
 from travel_agent.providers.llm import GeminiClient, GroqClient, ProviderError
 from travel_agent.reports.coverage import (
     assess,
     coverage_report,
+    district_sections,
     sample_values,
     spot_check_sheet,
 )
@@ -33,6 +39,7 @@ app.add_typer(ingest, name="ingest")
 COUNTRIES_FILE = PROJECT_ROOT / "config" / "countries.yaml"
 REPORTS_DIR = PROJECT_ROOT / "docs" / "reports"
 OVERRIDES_FILE = PROJECT_ROOT / "config" / "fact_overrides.yaml"
+PARENTS_FILE = PROJECT_ROOT / "config" / "parent_overrides.yaml"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -62,14 +69,18 @@ PAGE_PROPS = "enwikivoyage-latest-page_props.sql.gz"
 
 
 @app.command("download")
-def download_dump() -> None:
+def download_dump(
+    refresh: Annotated[
+        bool, typer.Option("--refresh", help="Replace files that have a newer version")
+    ] = False,
+) -> None:
     """Download the Wikivoyage dump (about 135 MB). Safe to stop and run again."""
     raw = get_settings().raw_dir
     with httpx.Client(timeout=120) as client:
         for name in (PAGE_PROPS, ARTICLES):
             typer.echo(f"Downloading {name} ...")
             try:
-                path = download(DUMP_URL + name, raw / name, client)
+                path = download(DUMP_URL + name, raw / name, client, refresh=refresh)
             except DownloadError as error:
                 typer.echo(str(error), err=True)
                 raise typer.Exit(1) from None
@@ -135,7 +146,10 @@ def ingest_guides(country: CountryOption = None) -> None:
     typer.echo("Reading the dump (about a minute) ...")
     try:
         result = build_guides(
-            countries, iter_pages(raw / ARTICLES), read_wikidata_ids(raw / PAGE_PROPS)
+            countries,
+            iter_pages(raw / ARTICLES),
+            read_wikidata_ids(raw / PAGE_PROPS),
+            load_parent_overrides(PARENTS_FILE),
         )
     except ConfigError as error:
         typer.echo(str(error), err=True)
@@ -172,6 +186,9 @@ def ingest_facts(country: CountryOption = None) -> None:
             except httpx.HTTPError as error:
                 typer.echo(f"Wikidata did not respond ({type(error).__name__}).", err=True)
                 raise typer.Exit(1) from None
+            except FactsUnavailable as error:
+                typer.echo(str(error), err=True)
+                raise typer.Exit(1) from None
             facts = apply_overrides(facts, overrides.get(name, []))
             store.replace_facts(name, facts)
             typer.echo(f"\n{name}")
@@ -203,7 +220,7 @@ def ingest_climate_command(country: CountryOption = None) -> None:
     done = len(featured) - len(run.remaining) - len(run.unavailable)
     typer.echo(f"{done} of {len(featured)} featured places have climate data.")
     if run.remaining:
-        typer.echo("Stopped early. Run the same command later to continue.")
+        typer.echo(f"{run.stopped} Run the same command later to continue.")
         raise typer.Exit(1)
 
 
@@ -219,7 +236,13 @@ def show(place: str) -> None:
             hint = f" Did you mean: {', '.join(close)}?" if close else ""
             typer.echo(f"No guide is stored for {place}.{hint}", err=True)
             raise typer.Exit(1)
-    coverage = assess(profile, date.today())
+        districts = [
+            store.get_place(p.title)
+            for p in store.list_places(profile.country)
+            if p.title.startswith(f"{profile.title}/")
+        ]
+    in_districts = district_sections(districts).get(profile.title, ())
+    coverage = assess(profile, date.today(), in_districts)
     typer.echo(f"{profile.title}, {profile.country} ({profile.kind}, {coverage.level} coverage)")
     typer.echo(f"Source: {profile.source_url}")
     typer.echo(f"Version date: {profile.revised_at:%Y-%m-%d}")
@@ -230,7 +253,13 @@ def show(place: str) -> None:
         note = f" ({fact.note})" if fact.note else ""
         typer.echo(f"  {fact.name}: {fact.value}{note}  [{fact.source_url}]")
 
-    typer.echo("\nClimate" + (" (Open-Meteo)" if profile.climate else ": Not available"))
+    typer.echo("\nClimate" + ("" if profile.climate else ": Not available"))
+    if source := profile.climate_source:
+        years = min(m.years for m in profile.climate)
+        typer.echo(
+            f"  Average of at least {years} years, {source.first_day} to {source.last_day}. "
+            f"Open-Meteo, retrieved {source.retrieved_at:%Y-%m-%d}."
+        )
     for m in profile.climate:
         typer.echo(
             f"  {month_abbr[m.month]}  {m.avg_low_c:5.1f} to {m.avg_high_c:4.1f} °C  "
@@ -245,7 +274,10 @@ def show(place: str) -> None:
     typer.echo(f"\nListings with prices ({len(profile.listings)} listings in total)")
     for listing in [x for x in profile.listings if x.price][:15]:
         edited = listing.last_edited or "date unknown"
-        typer.echo(f"  {listing.name}: {listing.price} (listing last edited {edited})")
+        other = f" ({listing.other_name})" if listing.other_name else ""
+        typer.echo(f"  {listing.name}{other}: {listing.price} (listing last edited {edited})")
+        if listing.directions:
+            typer.echo(f"    Directions: {listing.directions}")
 
 
 @app.command("coverage")

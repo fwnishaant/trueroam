@@ -15,14 +15,20 @@ def _beside(path: Path, suffix: str) -> Path:
     return path.with_name(path.name + suffix)
 
 
-def download(url: str, dest: Path, client: httpx.Client) -> Path:
-    """Download `url` to `dest`, continuing a partial download of the same version."""
-    if dest.exists():
+def download(url: str, dest: Path, client: httpx.Client, *, refresh: bool = False) -> Path:
+    """Download `url` to `dest`, continuing a partial download of the same version.
+
+    A finished file is kept, unless `refresh` is set and the server has a newer one.
+    """
+    if dest.exists() and not refresh:
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
     part, tag_file = _beside(dest, ".part"), _beside(dest, ".part.etag")
+    date_file = _beside(dest, ".date")
 
     headers = {"User-Agent": USER_AGENT, "Accept-Encoding": "identity"}
+    if dest.exists() and date_file.exists() and (saved := date_file.read_text()):
+        headers["If-Modified-Since"] = saved
     start = part.stat().st_size if part.exists() and tag_file.exists() else 0
     if start:
         # If the file changed since, If-Range makes the server send all of it again.
@@ -30,6 +36,8 @@ def download(url: str, dest: Path, client: httpx.Client) -> Path:
 
     try:
         with client.stream("GET", url, headers=headers, follow_redirects=True) as response:
+            if response.status_code == 304:
+                return dest
             if response.status_code == 416:
                 part.unlink(missing_ok=True)
                 raise DownloadError(f"Partial file for {url} was invalid. Run again to restart.")
@@ -49,7 +57,7 @@ def download(url: str, dest: Path, client: httpx.Client) -> Path:
     size = part.stat().st_size
     if expected is not None and size != expected:
         raise DownloadError(f"{url}: expected {expected} bytes but have {size}. Run again.")
-    _beside(dest, ".date").write_text(modified)
+    date_file.write_text(modified)
     part.replace(dest)
     tag_file.unlink(missing_ok=True)
     return dest

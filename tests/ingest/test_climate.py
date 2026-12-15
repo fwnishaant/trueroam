@@ -119,3 +119,59 @@ def test_climate_survives_reloading_guides(two_places, kyoto):
     ensure_climate("Kyoto", two_places, client_replying(httpx.Response(200, json=full_reply())))
     two_places.replace_guides("Japan", [kyoto])
     assert len(two_places.get_place("Kyoto").climate) == 12
+
+
+def years(count):
+    """A full reply cut down to its first `count` years."""
+    days = (date(2016 + count, 1, 1) - date(2016, 1, 1)).days
+    return {"daily": {k: v[:days] for k, v in full_reply()["daily"].items()}}
+
+
+def test_eight_years_are_needed_for_typical_weather(two_places):
+    with pytest.raises(ClimateUnavailable, match="7 years"):
+        ensure_climate("Kyoto", two_places, client_replying(httpx.Response(200, json=years(7))))
+    months = ensure_climate(
+        "Kyoto", two_places, client_replying(httpx.Response(200, json=years(8)))
+    )
+    assert months[0].years == 8
+
+
+def test_climate_keeps_its_source(two_places):
+    ensure_climate("Kyoto", two_places, client_replying(httpx.Response(200, json=full_reply())))
+    source = two_places.get_place("Kyoto").climate_source
+    assert source.source_url.startswith("https://archive-api.open-meteo.com/")
+    assert (source.first_day, source.last_day) == (date(2016, 1, 1), date(2025, 12, 31))
+    assert (source.lat, source.lon) == (35.0, 135.7)
+    assert source.retrieved_at.tzinfo is not None
+
+
+def test_climate_is_fetched_again_when_the_place_moves(two_places):
+    ensure_climate("Kyoto", two_places, client_replying(httpx.Response(200, json=full_reply())))
+    two_places.replace_guides("Japan", [make_guide(lat=36.0)])
+    run = ingest_climate(
+        ["Kyoto"], two_places, client_replying(httpx.Response(200, json=full_reply())), pause_s=0
+    )
+    assert run.saved == ["Kyoto"]
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        httpx.Response(400, json={"error": True, "reason": "Bad latitude"}),
+        httpx.Response(200, json={"error": True}),
+        httpx.Response(200, text="<html>"),
+        httpx.Response(200, json={"daily": {"time": ["2016-01-01"]}}),
+    ],
+)
+def test_one_bad_place_does_not_stop_the_rest(two_places, bad):
+    client = client_replying(bad, httpx.Response(200, json=full_reply()))
+    run = ingest_climate(["Kyoto", "Osaka"], two_places, client, pause_s=0)
+    assert (list(run.unavailable), run.saved, run.remaining) == (["Kyoto"], ["Osaka"], [])
+
+
+def test_server_trouble_stops_the_run_and_says_why(two_places):
+    run = ingest_climate(
+        ["Kyoto", "Osaka"], two_places, client_replying(httpx.Response(503)), pause_s=0
+    )
+    assert run.remaining == ["Kyoto", "Osaka"]
+    assert "503" in run.stopped
