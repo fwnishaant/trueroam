@@ -1,18 +1,18 @@
 # Phase 1 coverage report
 
-Created 2026-12-15. A guide is *limited* under 300 words, *partial* with two or more main sections missing, and otherwise *good*. Listings not edited for 3 years are old.
+Created 2026-12-16. A guide is *limited* under 300 words, *partial* with two or more main sections missing, and otherwise *good*. Listings not edited for 3 years are old.
 
 | Country | Guides | Good | Partial | Limited | Listings | Old | No edit date |
 |---|---|---|---|---|---|---|---|
-| Japan | 794 | 264 | 342 | 188 | 9,643 | 2,424 | 5,892 |
+| Japan | 794 | 264 | 342 | 188 | 9,643 | 2,425 | 5,892 |
 | Thailand | 283 | 146 | 99 | 38 | 5,840 | 1,240 | 4,022 |
-| India | 1603 | 426 | 629 | 548 | 20,176 | 6,790 | 9,483 |
+| India | 1609 | 427 | 633 | 549 | 20,247 | 6,819 | 9,521 |
 
 ## Gaps
 
-- **Japan:** most often missing: Drink (476), Buy (420), Get around (330), Sleep (288). No coordinates: 31.
+- **Japan:** most often missing: Drink (476), Buy (419), Get around (330), Sleep (288). No coordinates: 31.
 - **Thailand:** most often missing: Drink (131), Buy (108), Get around (96), Eat (83). No coordinates: 8.
-- **India:** most often missing: Drink (966), Buy (923), Get around (832), Do (772). No coordinates: 218.
+- **India:** most often missing: Drink (971), Buy (927), Get around (836), Do (776). No coordinates: 218.
 
 ## Featured places
 
@@ -49,12 +49,13 @@ Created 2026-12-15. A guide is *limited* under 300 words, *partial* with two or 
 | Udaipur | India | good | None | 0/12 |
 | Varanasi | India | good | None | 0/12 |
 
+## In the source but not saved
+
+- **Listing fields, with entries affected:** image (2,107), wikipedia (1,951), fax (924), type (153), year (8), month (7), date (4), location (4), enddate (3), frequency (3), endmonth (2), endyear (1), country (1)
+- **Unknown templates, with guides affected:** currentyear (2), defaultcategorysort:abiko (1), #expr:{{currentyear}}-2018 (1), exchange rate jpy (1), naritaaccess (1), wikivoyagedoc (1), user:snn95/lblpoint (1), langd (1), ml (1), stub (1), bkk (1), #expr:{{currentyear}}+543 (1), cnydates (1), overseasjobscam (1), @ (1), crop (1), unesco whs (1), local time (1), wikipedia (1), #lsth:mumbai/western suburbs (1)
+
 ## Guides left out because of a broken parent link
 
-- Gour (West Bengal): missing parent
-- Malda: missing parent
-- Pandua (Malda): missing parent
-- Palnadu: missing parent
 - Ta Xua: missing parent
 - Hlaing Gu Island: missing parent
 

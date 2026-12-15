@@ -11,7 +11,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 6. Country facts
 - [ ] 7. Monthly climate (code done; download running)
 - [x] 8. Place profiles, coverage report and accuracy check
-- [ ] Independent review and fixes
+- [x] Independent review and fixes
 
 ## Owner
 - [ ] Create free Gemini, Groq and Tavily keys
