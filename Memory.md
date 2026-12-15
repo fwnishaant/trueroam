@@ -12,6 +12,9 @@ Decisions and lessons that later work needs. Newest first within each section.
 ## What we learned about the sources
 - "Krabi" is a disambiguation page. The guide is "Krabi Town".
 - Goa, Phuket and Ko Samui are "region" guides, so regions count as places.
+- Templates hold real information, such as distances, prices and warnings. The parser records any template it does not know.
+- 54% of listings have no edit date, so "age unknown" is the normal case.
+- Page properties put each row on its own line in the dump.
 - Template names vary in capitalisation (`geo`, `Geo`, `IsPartOf`, `ispartof`).
 - Listings have `lastedit` dates. One Kyoto temple price dates from 2020.
 - Wikidata lists former capitals with an end date. Filter them out.

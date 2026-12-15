@@ -3,14 +3,14 @@
 Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-foundation.md)
 
 ## Phase 1: Foundation
-- [ ] 1. Project setup and settings
-- [ ] 2. AI and search connections
-- [ ] 3. Download and read the Wikivoyage dump
-- [ ] 4. Turn guides into structured data
-- [ ] 5. Assign countries and save guides
-- [ ] 6. Country facts
-- [ ] 7. Monthly climate
-- [ ] 8. Place profiles, coverage report and accuracy check
+- [x] 1. Project setup and settings
+- [ ] 2. AI and search connections (code done; waiting for the owner's keys)
+- [x] 3. Download and read the Wikivoyage dump
+- [x] 4. Turn guides into structured data
+- [x] 5. Assign countries and save guides
+- [x] 6. Country facts
+- [ ] 7. Monthly climate (code done; download running)
+- [x] 8. Place profiles, coverage report and accuracy check
 - [ ] Independent review and fixes
 
 ## Owner
