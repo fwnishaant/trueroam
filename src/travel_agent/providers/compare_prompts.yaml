@@ -1,0 +1,52 @@
+# Ten fixed cases for choosing models. The passages are invented for the test.
+- id: plan-climate
+  kind: plan
+  question: How much rain falls in Chiang Mai in a typical August?
+  expected: climate
+- id: plan-web
+  kind: plan
+  question: Do Indian passport holders need a visa for Thailand right now?
+  expected: web
+- id: plan-guides
+  kind: plan
+  question: Which neighbourhoods in Kyoto are good for old wooden tea houses?
+  expected: guides
+- id: answer-price
+  kind: answer
+  passage: >-
+    The castle museum opens at 09:00. Entry is 600 yen for adults and 200 yen for children.
+    The garden next door costs 160 yen.
+  question: How much does an adult pay to enter the castle museum?
+  expected: "600"
+- id: answer-transport
+  kind: answer
+  passage: >-
+    Bus 12 runs from the station to the fort every 20 minutes. Bus 21 runs to the lake once an hour.
+  question: Which bus goes to the fort?
+  expected: "12"
+- id: answer-absent
+  kind: answer
+  passage: >-
+    The temple stands on a hill above the river and is known for its wooden terrace.
+  question: What time does the temple open?
+  expected: not_found
+- id: claim-supported
+  kind: claim
+  passage: The ferry to the island takes 45 minutes and leaves from the north pier.
+  question: Ferries to the island depart from the north pier.
+  expected: supported
+- id: claim-supported-maths
+  kind: claim
+  passage: The trail is 3 km long in each direction.
+  question: Walking the trail there and back is 6 km.
+  expected: supported
+- id: claim-wrong-number
+  kind: claim
+  passage: Average rainfall is 24 mm in January and 240 mm in September.
+  question: January averages 240 mm of rain.
+  expected: not_supported
+- id: claim-overreach
+  kind: claim
+  passage: Some travellers say the night market is less crowded on Mondays.
+  question: The night market is closed on Mondays.
+  expected: not_supported

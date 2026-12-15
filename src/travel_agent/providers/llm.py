@@ -1,0 +1,178 @@
+"""Gemini and Groq behind one interface."""
+
+import json
+import time
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+import groq
+from google import genai
+from google.genai import errors as gemini_errors
+from google.genai import types as gemini_types
+from pydantic import BaseModel, SerializeAsAny, ValidationError
+
+
+class ProviderError(Exception):
+    """An outside service failed. The message never includes keys or raw replies."""
+
+
+class QuotaExceeded(ProviderError):
+    def __init__(self, provider: str, retry_after_s: float | None = None):
+        wait = f" Try again in {retry_after_s:.0f} seconds." if retry_after_s else ""
+        super().__init__(f"{provider} free limit reached.{wait}")
+        self.provider = provider
+        self.retry_after_s = retry_after_s
+
+
+class BadReply(ProviderError):
+    """The model's reply was empty or did not match the requested format, twice."""
+
+
+class LLMReply(BaseModel):
+    text: str
+    parsed: SerializeAsAny[BaseModel] | None = None
+    provider: str
+    model: str
+    input_tokens: int
+    output_tokens: int
+    latency_ms: int
+
+
+class LLMClient(Protocol):
+    def generate(
+        self, prompt: str, *, system: str = "", schema: type[BaseModel] | None = None
+    ) -> LLMReply: ...
+
+
+@dataclass
+class RawReply:
+    text: str
+    input_tokens: int
+    output_tokens: int
+
+
+class StructuredClient:
+    """Shared behaviour: check the reply, and retry once if it is unusable."""
+
+    provider = ""
+
+    def __init__(self, model: str):
+        self.model = model
+
+    def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
+        raise NotImplementedError
+
+    def generate(
+        self, prompt: str, *, system: str = "", schema: type[BaseModel] | None = None
+    ) -> LLMReply:
+        started, tokens_in, tokens_out = time.perf_counter(), 0, 0
+        for _ in range(2):
+            raw = self._send(prompt, system, schema)
+            tokens_in += raw.input_tokens
+            tokens_out += raw.output_tokens
+            try:
+                parsed = schema.model_validate_json(raw.text) if schema else None
+            except ValidationError:
+                continue
+            if not raw.text.strip():
+                continue
+            return LLMReply(
+                text=raw.text,
+                parsed=parsed,
+                provider=self.provider,
+                model=self.model,
+                input_tokens=tokens_in,
+                output_tokens=tokens_out,
+                latency_ms=round((time.perf_counter() - started) * 1000),
+            )
+        raise BadReply(f"{self.provider} {self.model} gave an unusable reply twice.")
+
+
+class GeminiClient(StructuredClient):
+    provider = "gemini"
+
+    def __init__(self, api_key: str, model: str):
+        super().__init__(model)
+        self.client = genai.Client(api_key=api_key)
+        self._create = self.client.models.generate_content
+
+    def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
+        config = gemini_types.GenerateContentConfig(
+            temperature=0, system_instruction=system or None
+        )
+        if schema:
+            config.response_mime_type = "application/json"
+            config.response_json_schema = schema.model_json_schema()
+        try:
+            response = self._create(model=self.model, contents=prompt, config=config)
+        except gemini_errors.APIError as error:
+            if error.code == 429:
+                raise QuotaExceeded(self.provider, _gemini_wait(error.details)) from None
+            raise ProviderError(f"gemini request failed (status {error.code}).") from None
+        except Exception as error:
+            raise ProviderError(f"gemini request failed ({type(error).__name__}).") from None
+        usage = response.usage_metadata
+        output = (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)
+        return RawReply(response.text or "", usage.prompt_token_count or 0, output)
+
+
+def _gemini_wait(details: Any) -> float | None:
+    """Find the suggested wait, such as {"retryDelay": "31s"}, inside the error details."""
+    items = [details]
+    while items:
+        item = items.pop()
+        if isinstance(item, dict):
+            delay = item.get("retryDelay")
+            if isinstance(delay, str) and delay.endswith("s"):
+                try:
+                    return float(delay[:-1])
+                except ValueError:
+                    return None
+            items.extend(item.values())
+        elif isinstance(item, list):
+            items.extend(item)
+    return None
+
+
+class GroqClient(StructuredClient):
+    provider = "groq"
+
+    def __init__(self, api_key: str, model: str):
+        super().__init__(model)
+        self.client = groq.Groq(api_key=api_key, max_retries=0)
+        self._create = self.client.chat.completions.with_raw_response.create
+        self.limits: dict[str, str] = {}
+
+    def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
+        options: dict[str, Any] = {}
+        if schema:
+            rules = json.dumps(schema.model_json_schema())
+            system = f"{system}\nReply only with JSON that matches this schema:\n{rules}".strip()
+            options["response_format"] = {"type": "json_object"}
+        messages = [{"role": "system", "content": system}] if system else []
+        messages.append({"role": "user", "content": prompt})
+        try:
+            raw = self._create(model=self.model, messages=messages, temperature=0, **options)
+        except groq.RateLimitError as error:
+            wait = error.response.headers.get("retry-after")
+            seconds = float(wait) if wait and wait.replace(".", "", 1).isdigit() else None
+            raise QuotaExceeded(self.provider, seconds) from None
+        except groq.APIStatusError as error:
+            code = (error.body or {}).get("error", {}).get("code") if _is_dict(error.body) else ""
+            if code == "json_validate_failed":
+                return RawReply("", 0, 0)  # unusable reply: the shared retry handles it
+            raise ProviderError(f"groq request failed (status {error.status_code}).") from None
+        except Exception as error:
+            raise ProviderError(f"groq request failed ({type(error).__name__}).") from None
+        self.limits = {k: v for k, v in raw.headers.items() if k.startswith("x-ratelimit-limit")}
+        completion = raw.parse()
+        usage = completion.usage
+        return RawReply(
+            completion.choices[0].message.content or "",
+            usage.prompt_tokens if usage else 0,
+            usage.completion_tokens if usage else 0,
+        )
+
+
+def _is_dict(value: object) -> bool:
+    return isinstance(value, dict)
