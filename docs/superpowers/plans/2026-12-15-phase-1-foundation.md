@@ -85,9 +85,11 @@ def test_paths_come_from_data_dir(tmp_path):
     assert s.db_path == tmp_path / "travel.sqlite"
     assert s.cache_dir == tmp_path / "cache"
 
+
 def test_keys_are_hidden_when_printed(tmp_path):
     s = Settings(data_dir=tmp_path, gemini_api_key="secret-value", _env_file=None)
     assert "secret-value" not in repr(s)
+
 
 def test_blank_key_counts_as_missing(tmp_path):
     assert Settings(data_dir=tmp_path, groq_api_key="", _env_file=None).groq_api_key is None
@@ -123,14 +125,17 @@ def test_rate_limit_becomes_quota_exceeded(groq_returning_429_after_7s):
     assert e.value.provider == "groq"
     assert e.value.retry_after_s == 7
 
+
 def test_invalid_structured_reply_is_retried_once(client_replying):
     client = client_replying("not json", '{"city": "Kyoto"}')
     assert client.generate("x", schema=City).parsed.city == "Kyoto"
     assert client.calls == 2
 
+
 def test_second_invalid_reply_raises(client_replying):
     with pytest.raises(BadReply):
         client_replying("bad", "bad").generate("x", schema=City)
+
 
 def test_missing_key_is_reported_without_a_request(settings_without_keys):
     rows = check_keys(settings_without_keys)
@@ -167,16 +172,19 @@ def test_interrupted_download_resumes(server, tmp_path):
     assert (tmp_path / "f.bz2").read_bytes() == server.body
     assert server.last_request.headers["Range"] == "bytes=100-"
 
+
 def test_wrong_size_is_not_accepted(truncating_server, tmp_path):
     with pytest.raises(DownloadError):
         download(truncating_server.url, tmp_path / "f.bz2", truncating_server.client)
     assert not (tmp_path / "f.bz2").exists()
 
+
 def test_reads_articles_and_redirects_only(mini_dump):
     pages = {p.title: p for p in iter_pages(mini_dump)}
-    assert set(pages) == {"Kyoto", "Bangalore"}      # talk page skipped
+    assert set(pages) == {"Kyoto", "Bangalore"}  # talk page skipped
     assert pages["Bangalore"].redirect_to == "Bengaluru"
     assert pages["Kyoto"].revision_id == 1001
+
 
 def test_reads_wikidata_ids(mini_page_props):
     assert read_wikidata_ids(mini_page_props) == {18579: "Q34600"}
@@ -210,11 +218,13 @@ def test_reads_place_details(guide):
     assert (g.lat, g.lon, g.parent) == (35.01, 135.78, "Kyoto")
     assert (g.kind, g.quality) == ("district", "usable")
 
+
 def test_keeps_listing_details_and_age(higashiyama):
     temple = next(l for l in higashiyama.listings if l.name == "Kiyomizu Temple")
     assert temple.kind == "see"
     assert temple.price == "¥400 adults, ¥200 children 6–15 years"
     assert temple.last_edited == date(2020, 8, 19)
+
 
 @pytest.mark.parametrize("value", ["", "soon", "2020-13-45"])
 def test_bad_edit_date_is_unknown_but_listing_is_kept(guide, value):
@@ -222,13 +232,16 @@ def test_bad_edit_date_is_unknown_but_listing_is_kept(guide, value):
     assert g.listings[0].last_edited is None
     assert g.listings[0].price == "about 5"
 
+
 def test_text_is_clean_and_keeps_link_words(guide):
     g = guide("==Get in==\n===By train===\nTake the '''[[Shinkansen|bullet train]]'''.<ref>x</ref>")
     assert g.sections[0].path == "Get in > By train"
     assert g.sections[0].text == "Take the bullet train."
 
+
 def test_impossible_coordinates_are_dropped(guide):
     assert guide("{{geo|135.7|35.0}}").lat is None
+
 
 def test_disambiguation_is_flagged(guide):
     assert guide("'''Krabi''' may mean:\n{{disamb}}").is_disambiguation
@@ -268,24 +281,35 @@ India:    [Delhi, Mumbai, Jaipur, Agra, Varanasi, Goa, Udaipur, Bengaluru, Kochi
 ```python
 def test_follows_parents_and_redirects_to_country():
     a = assign_countries(
-        {"Kyoto/Higashiyama": "Kyoto", "Kyoto": "Kansai region", "Kansai": "Japan", "Japan": "East Asia"},
-        {"Kansai region": "Kansai"}, {"Japan"})
+        {
+            "Kyoto/Higashiyama": "Kyoto",
+            "Kyoto": "Kansai region",
+            "Kansai": "Japan",
+            "Japan": "East Asia",
+        },
+        {"Kansai region": "Kansai"},
+        {"Japan"},
+    )
     assert a.country_of == {t: "Japan" for t in ("Kyoto/Higashiyama", "Kyoto", "Kansai", "Japan")}
+
 
 def test_bad_parent_links_are_reported_not_guessed():
     a = assign_countries({"A": "B", "B": "A", "C": "Nowhere", "D": None}, {}, {"Japan"})
     assert a.country_of == {}
     assert a.problems == {"A": "loop", "B": "loop", "C": "missing_parent", "D": "no_country"}
 
+
 def test_featured_disambiguation_page_stops_with_clear_message(pipeline_with_krabi_disambiguation):
     with pytest.raises(ConfigError, match="Krabi.*not a destination guide"):
         pipeline_with_krabi_disambiguation.run("Thailand")
+
 
 def test_saving_twice_creates_no_duplicates(store, kyoto):
     store.replace_guides("Japan", [kyoto])
     store.replace_guides("Japan", [kyoto])
     assert len(store.list_places("Japan")) == 1
     assert len(store.get_place("Kyoto").sections) == len(kyoto.sections)
+
 
 def test_failed_save_keeps_previous_data(store, kyoto, broken_guide):
     store.replace_guides("Japan", [kyoto])
@@ -320,12 +344,17 @@ def test_former_values_are_excluded(japan_entity, labels):
     capitals = [f.value for f in extract_facts(japan_entity, labels) if f.name == "capital"]
     assert capitals == ["Tokyo"]
 
+
 def test_preferred_values_replace_normal_ones(entity_with_ranks, labels):
     assert [f.value for f in extract_facts(entity_with_ranks, labels)] == ["preferred"]
 
+
 def test_emergency_numbers_say_what_they_are_for(japan_entity, labels):
-    notes = {f.value: f.note for f in extract_facts(japan_entity, labels) if f.name == "emergency_number"}
+    notes = {
+        f.value: f.note for f in extract_facts(japan_entity, labels) if f.name == "emergency_number"
+    }
     assert len(notes) == 3 and all(notes.values())
+
 
 def test_missing_property_creates_no_fact(labels):
     assert extract_facts({"claims": {}}, labels) == []
@@ -361,16 +390,20 @@ def test_rain_is_totalled_per_month_then_averaged():
     assert (jan.avg_rain_mm, jan.avg_rainy_days, jan.years) == (31.0, 15.5, 2)
     assert (jan.avg_high_c, jan.avg_low_c) == (10, 0)
 
+
 def test_rainy_day_starts_at_one_millimetre():
     assert monthly_climate(january_weather(rain={2016: 0.9}))[0].avg_rainy_days == 0
     assert monthly_climate(january_weather(rain={2016: 1.0}))[0].avg_rainy_days == 31
+
 
 def test_year_with_over_ten_percent_missing_days_is_left_out():
     weather = january_weather(rain={2016: 2.0, 2017: 2.0}, missing_days={2017: 4})
     assert monthly_climate(weather)[0].years == 1
 
+
 def test_saved_climate_makes_no_request(store_with_kyoto_climate, failing_client):
     assert len(ensure_climate("Kyoto", store_with_kyoto_climate, failing_client)) == 12
+
 
 def test_rate_limit_stops_cleanly_and_next_run_continues(store, rate_limited_after_one):
     first = ingest_climate(["Kyoto", "Osaka"], store, rate_limited_after_one)
@@ -403,13 +436,16 @@ def test_levels(profile):
     assert assess(profile(words=3000, without=["Eat", "Sleep", "Get in"]), TODAY).level == "partial"
     assert assess(profile(words=3000), TODAY).level == "good"
 
+
 def test_old_and_undated_listings_are_counted_separately(profile):
     c = assess(profile(listing_dates=[date(2020, 8, 19), date(2026, 6, 1), None]), TODAY)
     assert (c.old_listings, c.undated_listings) == (1, 1)
 
+
 def test_show_unknown_place_suggests_matches(cli):
     result = cli("show", "Kyotto")
     assert result.exit_code == 1 and "Kyoto" in result.output
+
 
 def test_show_prints_gaps_and_sources(cli):
     out = cli("show", "Kyoto").output
