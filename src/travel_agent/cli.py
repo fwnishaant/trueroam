@@ -6,10 +6,13 @@ from typing import Annotated
 
 import httpx
 import typer
+import yaml
 
 from travel_agent.config import PROJECT_ROOT, get_settings
+from travel_agent.ingest.climate import ingest_climate
 from travel_agent.ingest.download import DownloadError, download
 from travel_agent.ingest.dump import iter_pages, read_wikidata_ids
+from travel_agent.ingest.facts import PROPERTIES, apply_overrides, fetch_facts
 from travel_agent.ingest.pipeline import ConfigError, build_guides, load_countries
 from travel_agent.providers.check import check_keys, load_cases, run_case
 from travel_agent.providers.llm import GeminiClient, GroqClient, ProviderError
@@ -19,6 +22,7 @@ app = typer.Typer(help="Travel research agent", no_args_is_help=True)
 ingest = typer.Typer(help="Load source data into the database", no_args_is_help=True)
 app.add_typer(ingest, name="ingest")
 COUNTRIES_FILE = PROJECT_ROOT / "config" / "countries.yaml"
+OVERRIDES_FILE = PROJECT_ROOT / "config" / "fact_overrides.yaml"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -141,3 +145,53 @@ def ingest_guides(country: CountryOption = None) -> None:
         counts = {name: len(guides) for name, guides in result.guides.items()}
         store.record_run("guides", version, {"guides": counts, "parent_problems": broken})
     typer.echo(f"Guides anywhere with a broken parent link: {len(broken)}")
+
+
+@ingest.command("facts")
+def ingest_facts(country: CountryOption = None) -> None:
+    """Save current country facts from Wikidata, plus our hand-checked corrections."""
+    overrides = yaml.safe_load(OVERRIDES_FILE.read_text(encoding="utf-8")) or {}
+    with Store(get_settings().db_path) as store, httpx.Client(timeout=60) as client:
+        for name in chosen_countries(country):
+            place = store.get_place(name)
+            if place is None or place.wikidata_id is None:
+                typer.echo(f"{name} is not loaded. Run `tra ingest guides` first.", err=True)
+                raise typer.Exit(1)
+            try:
+                facts = fetch_facts(place.wikidata_id, client)
+            except httpx.HTTPError as error:
+                typer.echo(f"Wikidata did not respond ({type(error).__name__}).", err=True)
+                raise typer.Exit(1) from None
+            facts = apply_overrides(facts, overrides.get(name, []))
+            store.replace_facts(name, facts)
+            typer.echo(f"\n{name}")
+            for fact in facts:
+                typer.echo(
+                    f"  {fact.name}: {fact.value}" + (f" ({fact.note})" if fact.note else "")
+                )
+            missing = set(PROPERTIES) - {fact.name for fact in facts}
+            if missing:
+                typer.echo(f"  Not available: {', '.join(sorted(missing))}")
+
+
+@ingest.command("climate")
+def ingest_climate_command(country: CountryOption = None) -> None:
+    """Save monthly climate for featured places: about 4 minutes each, to respect free limits."""
+    with Store(get_settings().db_path) as store, httpx.Client(timeout=120) as client:
+        featured = [
+            p.title
+            for name in chosen_countries(country)
+            for p in store.list_places(name)
+            if p.featured
+        ]
+        if not featured:
+            typer.echo("No places are loaded. Run `tra ingest guides` first.", err=True)
+            raise typer.Exit(1)
+        run = ingest_climate(featured, store, client)
+    for place, reason in run.unavailable.items():
+        typer.echo(f"Not available: {place} ({reason})")
+    done = len(featured) - len(run.remaining) - len(run.unavailable)
+    typer.echo(f"{done} of {len(featured)} featured places have climate data.")
+    if run.remaining:
+        typer.echo("Stopped early. Run the same command later to continue.")
+        raise typer.Exit(1)
