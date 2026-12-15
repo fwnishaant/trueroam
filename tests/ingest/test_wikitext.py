@@ -179,6 +179,7 @@ def test_place_types_seen_in_real_guides():
         ),
         ("rock 'n' roll and Ryokan's bath", "rock 'n' roll and Ryokan's bath"),
         ("limit {{mph|30}}", "limit 30 mph"),
+        ("the [[Edicts_of_Ashoka]]", "the Edicts of Ashoka"),
         ("{{notice|Closed in winter}}", "Note: Closed in winter"),
     ],
 )

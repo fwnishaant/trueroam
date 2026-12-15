@@ -2,6 +2,9 @@
 
 import sys
 import time
+from calendar import month_abbr
+from datetime import date
+from difflib import get_close_matches
 from typing import Annotated
 
 import httpx
@@ -16,12 +19,19 @@ from travel_agent.ingest.facts import PROPERTIES, apply_overrides, fetch_facts
 from travel_agent.ingest.pipeline import ConfigError, build_guides, load_countries
 from travel_agent.providers.check import check_keys, load_cases, run_case
 from travel_agent.providers.llm import GeminiClient, GroqClient, ProviderError
+from travel_agent.reports.coverage import (
+    assess,
+    coverage_report,
+    sample_values,
+    spot_check_sheet,
+)
 from travel_agent.store import Store
 
 app = typer.Typer(help="Travel research agent", no_args_is_help=True)
 ingest = typer.Typer(help="Load source data into the database", no_args_is_help=True)
 app.add_typer(ingest, name="ingest")
 COUNTRIES_FILE = PROJECT_ROOT / "config" / "countries.yaml"
+REPORTS_DIR = PROJECT_ROOT / "docs" / "reports"
 OVERRIDES_FILE = PROJECT_ROOT / "config" / "fact_overrides.yaml"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
@@ -195,3 +205,72 @@ def ingest_climate_command(country: CountryOption = None) -> None:
     if run.remaining:
         typer.echo("Stopped early. Run the same command later to continue.")
         raise typer.Exit(1)
+
+
+@app.command("show")
+def show(place: str) -> None:
+    """Print everything stored about a place, with its sources and gaps."""
+    with Store(get_settings().db_path) as store:
+        profile = store.get_place(place)
+        if profile is None:
+            titles = [p.title for c in chosen_countries(None) for p in store.list_places(c)]
+            by_lower = {t.lower(): t for t in titles}
+            close = [by_lower[m] for m in get_close_matches(place.lower(), by_lower, n=5)]
+            hint = f" Did you mean: {', '.join(close)}?" if close else ""
+            typer.echo(f"No guide is stored for {place}.{hint}", err=True)
+            raise typer.Exit(1)
+    coverage = assess(profile, date.today())
+    typer.echo(f"{profile.title}, {profile.country} ({profile.kind}, {coverage.level} coverage)")
+    typer.echo(f"Source: {profile.source_url}")
+    typer.echo(f"Version date: {profile.revised_at:%Y-%m-%d}")
+    typer.echo(f"Missing sections: {', '.join(coverage.missing) or 'None'}")
+
+    typer.echo("\nCountry facts" + ("" if profile.facts else ": Not available"))
+    for fact in profile.facts:
+        note = f" ({fact.note})" if fact.note else ""
+        typer.echo(f"  {fact.name}: {fact.value}{note}  [{fact.source_url}]")
+
+    typer.echo("\nClimate" + (" (Open-Meteo)" if profile.climate else ": Not available"))
+    for m in profile.climate:
+        typer.echo(
+            f"  {month_abbr[m.month]}  {m.avg_low_c:5.1f} to {m.avg_high_c:4.1f} °C  "
+            f"{m.avg_rain_mm:6.1f} mm  {m.avg_rainy_days:4.1f} rainy days"
+        )
+
+    typer.echo("\nGuide")
+    for section in profile.sections:
+        text = " ".join(section.text.split())
+        typer.echo(f"  [{section.path}] {text[:160]}{'...' if len(text) > 160 else ''}")
+
+    typer.echo(f"\nListings with prices ({len(profile.listings)} listings in total)")
+    for listing in [x for x in profile.listings if x.price][:15]:
+        edited = listing.last_edited or "date unknown"
+        typer.echo(f"  {listing.name}: {listing.price} (listing last edited {edited})")
+
+
+@app.command("coverage")
+def coverage() -> None:
+    """Write the coverage report."""
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = REPORTS_DIR / "phase-1-coverage.md"
+    with Store(get_settings().db_path) as store:
+        text = coverage_report(store, chosen_countries(None), date.today())
+    path.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"Written: {path}")
+
+
+@app.command("spot-check")
+def spot_check(seed: int = 1) -> None:
+    """Write 30 random stored values, 10 per country, to compare with their sources."""
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = REPORTS_DIR / "phase-1-spot-check.md"
+    with Store(get_settings().db_path) as store:
+        values = [
+            value
+            for country in chosen_countries(None)
+            for value in sample_values(
+                [store.get_place(p.title) for p in store.list_places(country)], 10, seed
+            )
+        ]
+    path.write_text(spot_check_sheet(values, seed), encoding="utf-8", newline="\n")
+    typer.echo(f"Written: {path}")

@@ -195,7 +195,7 @@ def _node(node: object, unknown: set[str]) -> str:
             target = str(node.title).strip()
             if target.lower().startswith(DROPPED_LINKS):
                 return ""
-            return _raw(node.text, unknown) if node.text else target.lstrip(":")
+            return _raw(node.text, unknown) if node.text else target.lstrip(":").replace("_", " ")
         case ExternalLink():
             return _raw(node.title, unknown) if node.title or node.brackets else str(node.url)
         case Tag():
