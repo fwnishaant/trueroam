@@ -44,3 +44,40 @@ class ParsedGuide(BaseModel):
     sections: list[Section] = Field(default_factory=list)
     listings: list[Listing] = Field(default_factory=list)
     unknown_templates: list[str] = Field(default_factory=list)
+
+
+class CountryFact(BaseModel):
+    name: str
+    value: str
+    note: str | None = None
+    source_url: str
+    retrieved_at: datetime
+
+
+class ClimateMonth(BaseModel):
+    month: int
+    avg_high_c: float
+    avg_low_c: float
+    avg_rain_mm: float
+    avg_rainy_days: float
+    years: int
+
+
+class StoredGuide(ParsedGuide):
+    country: str
+    wikidata_id: str | None = None
+    featured: bool = False
+    source_url: str
+
+
+class PlaceProfile(StoredGuide):
+    facts: list[CountryFact] = Field(default_factory=list)
+    climate: list[ClimateMonth] = Field(default_factory=list)
+
+
+class PlaceSummary(BaseModel):
+    title: str
+    country: str
+    kind: str | None
+    quality: str | None
+    featured: bool

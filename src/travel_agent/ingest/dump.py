@@ -51,6 +51,5 @@ def read_wikidata_ids(path: Path) -> dict[int, str]:
     ids: dict[int, str] = {}
     with gzip.open(path, "rt", encoding="utf-8", errors="replace") as file:
         for line in file:
-            if line.startswith("INSERT INTO"):
-                ids.update((int(page), item) for page, item in _WIKIDATA_ROW.findall(line))
+            ids.update((int(page), item) for page, item in _WIKIDATA_ROW.findall(line))
     return ids

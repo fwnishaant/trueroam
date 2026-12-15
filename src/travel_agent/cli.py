@@ -7,12 +7,29 @@ from typing import Annotated
 import httpx
 import typer
 
-from travel_agent.config import get_settings
+from travel_agent.config import PROJECT_ROOT, get_settings
 from travel_agent.ingest.download import DownloadError, download
+from travel_agent.ingest.dump import iter_pages, read_wikidata_ids
+from travel_agent.ingest.pipeline import ConfigError, build_guides, load_countries
 from travel_agent.providers.check import check_keys, load_cases, run_case
 from travel_agent.providers.llm import GeminiClient, GroqClient, ProviderError
+from travel_agent.store import Store
 
 app = typer.Typer(help="Travel research agent", no_args_is_help=True)
+ingest = typer.Typer(help="Load source data into the database", no_args_is_help=True)
+app.add_typer(ingest, name="ingest")
+COUNTRIES_FILE = PROJECT_ROOT / "config" / "countries.yaml"
+CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
+
+
+def chosen_countries(names: list[str] | None) -> dict[str, list[str]]:
+    configured = load_countries(COUNTRIES_FILE)
+    unknown = set(names or []) - set(configured)
+    if unknown:
+        typer.echo(f"Not in config/countries.yaml: {', '.join(sorted(unknown))}", err=True)
+        raise typer.Exit(1)
+    return {c: p for c, p in configured.items() if not names or c in names}
+
 
 # Windows terminals may default to an encoding that cannot print place names.
 for _stream in (sys.stdout, sys.stderr):
@@ -91,3 +108,36 @@ def compare_models_command(
             average = sum(r.latency_ms for r in results) // len(results)
             tokens = sum(r.tokens for r in results)
             typer.echo(f"  {correct}/{len(results)} correct, {average} ms average, {tokens} tokens")
+
+
+@ingest.command("guides")
+def ingest_guides(country: CountryOption = None) -> None:
+    """Read the dump and save every guide in the chosen countries."""
+    raw = get_settings().raw_dir
+    if not (raw / ARTICLES).exists() or not (raw / PAGE_PROPS).exists():
+        typer.echo("The dump is missing. Run `tra download` first.", err=True)
+        raise typer.Exit(1)
+    countries = chosen_countries(country)
+    typer.echo("Reading the dump (about a minute) ...")
+    try:
+        result = build_guides(
+            countries, iter_pages(raw / ARTICLES), read_wikidata_ids(raw / PAGE_PROPS)
+        )
+    except ConfigError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from None
+    broken = {t: p for t, p in result.problems.items() if p != "no_country"}
+    version = (raw / f"{ARTICLES}.date").read_text()
+    with Store(get_settings().db_path) as store:
+        for name, guides in result.guides.items():
+            store.replace_guides(name, guides)
+            featured = sum(g.featured for g in guides)
+            listings = sum(len(g.listings) for g in guides)
+            linked = sum(g.wikidata_id is not None for g in guides)
+            typer.echo(
+                f"{name}: {len(guides)} guides ({linked} with a Wikidata ID), {listings} listings, "
+                f"{featured}/{len(countries[name])} featured"
+            )
+        counts = {name: len(guides) for name, guides in result.guides.items()}
+        store.record_run("guides", version, {"guides": counts, "parent_problems": broken})
+    typer.echo(f"Guides anywhere with a broken parent link: {len(broken)}")

@@ -1,0 +1,82 @@
+from datetime import UTC, datetime
+
+import pytest
+
+from travel_agent.ingest.dump import RawPage
+from travel_agent.ingest.geography import assign_countries, read_parent, resolve_title
+from travel_agent.ingest.pipeline import ConfigError, build_guides
+
+
+def page(title, text="", page_id=None, redirect_to=None):
+    return RawPage(
+        page_id=page_id or abs(hash(title)) % 10**9,
+        title=title,
+        revision_id=99,
+        revised_at=datetime(2026, 11, 1, tzinfo=UTC),
+        redirect_to=redirect_to,
+        wikitext=text,
+    )
+
+
+def test_follows_parents_and_redirects_to_country():
+    a = assign_countries(
+        {
+            "Kyoto/Higashiyama": "Kyoto",
+            "Kyoto": "Kansai region",
+            "Kansai": "Japan",
+            "Japan": "East Asia",
+        },
+        {"Kansai region": "Kansai"},
+        {"Japan"},
+    )
+    assert a.country_of == {t: "Japan" for t in ("Kyoto/Higashiyama", "Kyoto", "Kansai", "Japan")}
+
+
+def test_bad_parent_links_are_reported_not_guessed():
+    a = assign_countries({"A": "B", "B": "A", "C": "Nowhere", "D": None}, {}, {"Japan"})
+    assert a.country_of == {}
+    assert a.problems == {"A": "loop", "B": "loop", "C": "missing_parent", "D": "no_country"}
+
+
+def test_resolving_titles():
+    redirects = {"Bombay": "Mumbai city", "Mumbai city": "Mumbai", "X": "Y", "Y": "X"}
+    assert resolve_title("Bombay", redirects) == "Mumbai"
+    assert resolve_title("kansai_region", {"Kansai region": "Kansai#See"}) == "Kansai"
+    assert resolve_title("X", redirects) in {"X", "Y"}  # a redirect loop must end
+
+
+def test_parent_inside_a_comment_is_ignored():
+    assert read_parent("<!-- {{IsPartOf|Wrong}} -->{{isPartOf | Right_Place }}") == "Right Place"
+    assert read_parent("no parent") is None
+
+
+WORLD = [
+    page("Thailand", "{{IsPartOf|Asia}}{{usablecountry}}", 1),
+    page("Southern Thailand", "{{IsPartOf|Thailand}}{{usableregion}}", 2),
+    page("Krabi", "'''Krabi''' may mean [[Krabi Town]]{{disamb}}", 3),
+    page("Krabi Town", "{{IsPartOf|Southern Thailand}}{{usablecity}}", 4),
+    page("Muang Krabi", redirect_to="Krabi Town", page_id=5),
+    page("Paris", "{{IsPartOf|France}}{{starcity}}", 6),
+    page("Lost Town", "{{IsPartOf|Deleted Province}}{{usablecity}}", 7),
+]
+
+
+def test_featured_disambiguation_page_stops_with_clear_message():
+    with pytest.raises(ConfigError, match="Krabi.*not a destination guide"):
+        build_guides({"Thailand": ["Krabi"]}, WORLD, {})
+
+
+def test_featured_place_in_another_country_is_refused():
+    with pytest.raises(ConfigError, match="Paris"):
+        build_guides({"Thailand": ["Paris"]}, WORLD, {})
+
+
+def test_builds_guides_with_sources():
+    result = build_guides({"Thailand": ["Muang Krabi"]}, WORLD, {4: "Q42"})
+    guides = {g.title: g for g in result.guides["Thailand"]}
+    assert set(guides) == {"Thailand", "Southern Thailand", "Krabi Town"}
+    krabi = guides["Krabi Town"]
+    assert (krabi.featured, krabi.country, krabi.wikidata_id) == (True, "Thailand", "Q42")
+    assert krabi.source_url == "https://en.wikivoyage.org/w/index.php?title=Krabi_Town&oldid=99"
+    assert not guides["Southern Thailand"].featured
+    assert result.problems["Lost Town"] == "missing_parent"

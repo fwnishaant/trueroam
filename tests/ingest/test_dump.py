@@ -18,10 +18,17 @@ DUMP = """<mediawiki xmlns="http://www.mediawiki.org/xml/export-0.11/" version="
     <revision><id>1004</id><timestamp>2026-11-20T10:00:00Z</timestamp><text /></revision></page>
 </mediawiki>"""
 
-PROPS = """CREATE TABLE `page_props` (`pp_page` int);
-INSERT INTO `page_props` VALUES (18579,'page_image_free','Temple\\'s_(1),x.jpg',NULL),\
-(18579,'wikibase_item','Q34600',NULL),(18579,'wikibase-badge-Q17437798','',17437798);
-INSERT INTO `page_props` VALUES (10298,'wikibase_item','Q17',NULL);
+# Same layout as the real file: each row is on its own line, after the INSERT line.
+PROPS = """CREATE TABLE `page_props` (
+  `pp_page` int(10) unsigned NOT NULL
+);
+INSERT INTO `page_props` VALUES
+(18579,'geocrumb-is-in','18580',18580),
+(18579,'page_image_free','Temple\\'s_(1),x.jpg',NULL),
+(18579,'wikibase_item','Q34600',NULL),
+(18579,'wikibase-badge-Q17437798','',17437798);
+INSERT INTO `page_props` VALUES
+(10298,'wikibase_item','Q17',NULL),(10299,'wikibase_item','Q18',NULL);
 """
 
 
@@ -42,4 +49,4 @@ def test_reads_articles_and_redirects_only(tmp_path):
 def test_reads_wikidata_ids(tmp_path):
     path = tmp_path / "p.sql.gz"
     path.write_bytes(gzip.compress(PROPS.encode()))
-    assert read_wikidata_ids(path) == {18579: "Q34600", 10298: "Q17"}
+    assert read_wikidata_ids(path) == {18579: "Q34600", 10298: "Q17", 10299: "Q18"}

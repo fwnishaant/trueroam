@@ -1,0 +1,49 @@
+import sqlite3
+
+import pytest
+from conftest import make_guide
+
+from travel_agent.store import Store
+
+
+def test_saves_and_reads_back_everything(store, kyoto):
+    store.replace_guides("Japan", [kyoto])
+    place = store.get_place("Kyoto")
+    assert place.model_dump(exclude={"facts", "climate"}) == kyoto.model_dump()
+    assert (place.facts, place.climate) == ([], [])
+
+
+def test_saving_twice_creates_no_duplicates(store, kyoto):
+    store.replace_guides("Japan", [kyoto])
+    store.replace_guides("Japan", [kyoto])
+    assert len(store.list_places("Japan")) == 1
+    place = store.get_place("Kyoto")
+    assert (len(place.sections), len(place.listings)) == (2, 2)
+
+
+def test_failed_save_keeps_previous_data(store, kyoto):
+    store.replace_guides("Japan", [kyoto])
+    with pytest.raises(sqlite3.IntegrityError):
+        store.replace_guides("Japan", [make_guide("Osaka", 5), make_guide("Nara", 5)])
+    assert store.get_place("Kyoto") is not None
+    assert store.get_place("Osaka") is None
+
+
+def test_replacing_one_country_leaves_others(store, kyoto):
+    store.replace_guides("Japan", [kyoto])
+    store.replace_guides("India", [make_guide("Agra", 7, "India")])
+    store.replace_guides("Japan", [])
+    assert [p.title for p in store.list_places("India")] == ["Agra"]
+
+
+def test_lookup_ignores_case_and_unknown_is_none(store, kyoto):
+    store.replace_guides("Japan", [kyoto])
+    assert store.get_place("kyoto").title == "Kyoto"
+    assert store.get_place("Atlantis") is None
+
+
+def test_data_survives_reopening(tmp_path, kyoto):
+    with Store(tmp_path / "a.sqlite") as s:
+        s.replace_guides("Japan", [kyoto])
+    with Store(tmp_path / "a.sqlite") as s:
+        assert s.get_place("Kyoto") is not None
