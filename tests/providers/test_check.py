@@ -1,4 +1,7 @@
+from types import SimpleNamespace as Fake
+
 from travel_agent.config import Settings
+from travel_agent.providers import check
 from travel_agent.providers.check import (
     ClaimVerdict,
     GroundedAnswer,
@@ -38,3 +41,34 @@ def test_scoring():
     assert score(cases["answer-absent"], GroundedAnswer(found=False, answer=""))
     assert not score(cases["answer-absent"], GroundedAnswer(found=True, answer="9 am"))
     assert not score(cases["claim-wrong-number"], ClaimVerdict(supported=True))
+
+
+def test_gemini_connection_stays_open_and_a_text_model_is_chosen(monkeypatch):
+    closed, asked = [], []
+
+    class Client:
+        """Like the real one: it closes as soon as nothing refers to it."""
+
+        def __init__(self, api_key):
+            self.models = Fake(list=self.pages)
+
+        @staticmethod
+        def pages():
+            for name in ("gemini-9-flash-lite", "gemini-9-flash-lite-image"):
+                assert not closed, "the client was closed while listing"
+                yield Fake(name=f"models/{name}", supported_actions=["generateContent"])
+
+        def __del__(self):
+            closed.append(True)
+
+    class Replying:
+        def __init__(self, key, model):
+            asked.append(model)
+
+        def generate(self, prompt):
+            return None
+
+    monkeypatch.setattr(check.genai, "Client", Client)
+    monkeypatch.setattr(check, "GeminiClient", Replying)
+    assert check._check_gemini("key").status == "ok"
+    assert asked == ["gemini-9-flash-lite"]

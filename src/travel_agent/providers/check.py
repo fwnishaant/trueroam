@@ -125,12 +125,13 @@ def _check(provider: str, key, test: Callable[[str], KeyStatus]) -> KeyStatus:
 
 
 def _check_gemini(key: str) -> KeyStatus:
+    client = genai.Client(api_key=key)  # kept in a variable: it closes when unused
     models = sorted(
         m.name.removeprefix("models/")
-        for m in genai.Client(api_key=key).models.list()
+        for m in client.models.list()
         if "generateContent" in (m.supported_actions or [])
     )
-    lite = [m for m in models if "flash-lite" in m]
+    lite = [m for m in models if m.endswith("flash-lite")]
     if not lite:
         return KeyStatus(
             provider="gemini", status="failed", detail="No Flash-Lite model", models=models
