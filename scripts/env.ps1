@@ -1,0 +1,10 @@
+# Keeps uv, Python, caches and temporary files on drive D. Run: . .\scripts\env.ps1
+$d = "D:\travel-agent-data"
+$env:UV_CACHE_DIR = "$d\uv-cache"
+$env:UV_PYTHON_INSTALL_DIR = "$d\uv-python"
+$env:UV_PYTHON_PREFERENCE = "only-managed"
+$env:UV_PROJECT_ENVIRONMENT = "$d\venv"
+$env:UV_HTTP_TIMEOUT = "600"
+$env:HF_HOME = "$d\hf-cache"
+$env:TEMP = "$d\tmp"; $env:TMP = "$d\tmp"
+$env:PATH = "$d\tools\uv\Scripts;$env:PATH"

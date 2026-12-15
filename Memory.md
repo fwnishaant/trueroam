@@ -1,0 +1,23 @@
+# Memory
+
+Decisions and lessons that later work needs. Newest first within each section.
+
+## Owner's decisions
+- 2026-12-15: Everything goes on drive D. Avoid drive C.
+- 2026-12-15: Build Phase 1 in one session, with one independent review at the end.
+- 2026-12-15: 30 countries, every place with a guide, featured places prepared in advance.
+- 2026-12-15: Zero budget. Hybrid of local search and free cloud AI.
+- 2026-12-15: Travel chosen because anyone can relate to it. Company financials was too niche.
+
+## What we learned about the sources
+- "Krabi" is a disambiguation page. The guide is "Krabi Town".
+- Goa, Phuket and Ko Samui are "region" guides, so regions count as places.
+- Template names vary in capitalisation (`geo`, `Geo`, `IsPartOf`, `ispartof`).
+- Listings have `lastedit` dates. One Kyoto temple price dates from 2020.
+- Wikidata lists former capitals with an end date. Filter them out.
+- Open-Meteo is estimated to count 10 years of daily data as about 260 calls.
+
+## This computer
+- Python 3.15 is the system version. The project uses 3.12 through uv.
+- Downloads from the Python package site can be very slow. Allow long timeouts.
+- Docker and the GitHub command-line tool are not installed.
