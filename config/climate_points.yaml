@@ -1,0 +1,6 @@
+# Where to read the weather, when a guide's own position gives the wrong height.
+# Form: guide title: [latitude, longitude]
+
+# The guide's position is the middle of the island, 481 m up in the hills, so it was about 3 °C
+# too cool for the coast. This is Samui International Airport, from the guide's own listing.
+Ko Samui: [9.547778, 100.062222]

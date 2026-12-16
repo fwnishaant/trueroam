@@ -3,6 +3,7 @@
 import time
 from calendar import monthrange
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from statistics import fmean
 
@@ -19,6 +20,7 @@ RAINY_DAY_MM = 1.0
 MIN_DAYS_PRESENT = 0.9
 MIN_YEARS = 8
 MOVED_DEGREES = 0.1  # about 11 km
+Points = Mapping[str, tuple[float, float]]  # checked weather positions, by guide title
 # shortcut: we estimate 260 of the 10,000 daily calls per place; lower this if 429s appear early.
 PAUSE_S = 240
 MAX_PLACES_PER_RUN = 35
@@ -87,28 +89,34 @@ def monthly_climate(daily: DailyWeather) -> list[ClimateMonth]:
     return result
 
 
-def _has_climate(place: PlaceProfile) -> bool:
+def _has_climate(place: PlaceProfile, points: Points) -> bool:
     """Whether climate is saved, and was saved for where the place is now."""
     source = place.climate_source
-    if source is None or place.lat is None or place.lon is None:
+    lat, lon = points.get(place.title, (place.lat, place.lon))
+    if source is None or lat is None or lon is None:
         return False
-    return max(abs(source.lat - place.lat), abs(source.lon - place.lon)) < MOVED_DEGREES
+    limit = 0.001 if place.title in points else MOVED_DEGREES
+    return max(abs(source.lat - lat), abs(source.lon - lon)) < limit
 
 
-def ensure_climate(place: str, store: Store, client: httpx.Client) -> list[ClimateMonth]:
+def ensure_climate(
+    place: str, store: Store, client: httpx.Client, points: Points | None = None
+) -> list[ClimateMonth]:
     """Saved climate if we have it; otherwise fetch, check and save it."""
     profile = store.get_place(place)
     if profile is None:
         raise ClimateUnavailable(f"{place} is not in the database")
-    if _has_climate(profile):
+    points = points or {}
+    if _has_climate(profile, points):
         return profile.climate
-    if profile.lat is None or profile.lon is None:
+    lat, lon = points.get(profile.title, (profile.lat, profile.lon))
+    if lat is None or lon is None:
         raise ClimateUnavailable(f"{place} has no coordinates")
     response = client.get(
         API,
         params={
-            "latitude": profile.lat,
-            "longitude": profile.lon,
+            "latitude": lat,
+            "longitude": lon,
             "start_date": FIRST_DAY,
             "end_date": LAST_DAY,
             "daily": "temperature_2m_max,temperature_2m_min,precipitation_sum",
@@ -133,8 +141,8 @@ def ensure_climate(place: str, store: Store, client: httpx.Client) -> list[Clima
         source_url=str(response.url),
         first_day=FIRST_DAY,
         last_day=LAST_DAY,
-        lat=profile.lat,
-        lon=profile.lon,
+        lat=lat,
+        lon=lon,
         retrieved_at=datetime.now(UTC),
     )
     store.replace_climate(profile.page_id, months, source)
@@ -156,10 +164,15 @@ def ingest_climate(
     *,
     pause_s: float = PAUSE_S,
     max_places: int = MAX_PLACES_PER_RUN,
+    points: Points | None = None,
 ) -> ClimateRun:
     """Fetch what is missing, slowly. Run again to continue after a limit or interruption."""
-    run = ClimateRun()
-    todo = [p for p in places if (found := store.get_place(p)) is None or not _has_climate(found)]
+    run, points = ClimateRun(), points or {}
+    todo = [
+        p
+        for p in places
+        if (found := store.get_place(p)) is None or not _has_climate(found, points)
+    ]
     for number, place in enumerate(todo):
         if len(run.saved) >= max_places:
             run.remaining = todo[number:]
@@ -168,7 +181,7 @@ def ingest_climate(
         if run.saved:
             time.sleep(pause_s)
         try:
-            ensure_climate(place, store, client)
+            ensure_climate(place, store, client, points)
         except ClimateUnavailable as error:
             run.unavailable[place] = str(error)
         except (RateLimited, httpx.HTTPError) as error:

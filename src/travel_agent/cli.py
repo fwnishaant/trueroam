@@ -40,6 +40,7 @@ COUNTRIES_FILE = PROJECT_ROOT / "config" / "countries.yaml"
 REPORTS_DIR = PROJECT_ROOT / "docs" / "reports"
 OVERRIDES_FILE = PROJECT_ROOT / "config" / "fact_overrides.yaml"
 PARENTS_FILE = PROJECT_ROOT / "config" / "parent_overrides.yaml"
+CLIMATE_POINTS_FILE = PROJECT_ROOT / "config" / "climate_points.yaml"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -214,7 +215,8 @@ def ingest_climate_command(country: CountryOption = None) -> None:
         if not featured:
             typer.echo("No places are loaded. Run `tra ingest guides` first.", err=True)
             raise typer.Exit(1)
-        run = ingest_climate(featured, store, client)
+        points = yaml.safe_load(CLIMATE_POINTS_FILE.read_text(encoding="utf-8")) or {}
+        run = ingest_climate(featured, store, client, points=points)
     for place, reason in run.unavailable.items():
         typer.echo(f"Not available: {place} ({reason})")
     done = len(featured) - len(run.remaining) - len(run.unavailable)

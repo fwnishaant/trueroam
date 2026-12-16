@@ -175,3 +175,21 @@ def test_server_trouble_stops_the_run_and_says_why(two_places):
     )
     assert run.remaining == ["Kyoto", "Osaka"]
     assert "503" in run.stopped
+
+
+def test_a_checked_weather_point_replaces_the_guide_position(two_places):
+    """Ko Samui's guide position is 481 m up in the hills, about 3 °C too cool."""
+    asked = []
+
+    def reply(request):
+        asked.append((request.url.params["latitude"], request.url.params["longitude"]))
+        return httpx.Response(200, json=full_reply())
+
+    client = httpx.Client(transport=httpx.MockTransport(reply))
+    ensure_climate("Kyoto", two_places, client)  # saved for the guide position, 35.0, 135.7
+    points = {"Kyoto": (35.05, 135.75)}
+    run = ingest_climate(["Kyoto"], two_places, client, pause_s=0, points=points)
+    assert run.saved == ["Kyoto"]
+    assert asked[1] == ("35.05", "135.75")
+    assert two_places.get_place("Kyoto").climate_source.lat == 35.05
+    assert ingest_climate(["Kyoto"], two_places, NO_CALLS, pause_s=0, points=points).saved == []

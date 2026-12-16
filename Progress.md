@@ -17,6 +17,7 @@
 - **2026-12-16, data lost without a warning.** About 11,600 directions, 11,800 other names, 63 tables and parts of region lists were not saved. The spot check scored 30 of 30 anyway, because it only looked at saved values. Everything is now saved or counted in the coverage report.
 - **2026-12-16, six Indian guides missing.** Malda, Gour, Pandua, Kakdwip, Jaynagar Majilpur and Palnadu had unclear or broken parent links. All are now loaded, and unclear links are reported.
 - **2026-12-16, a wrong number.** "3 to 4 ft" was saved as "3 ft" in the Varanasi guide.
+- **2026-12-16, Ko Samui's weather was about 3 °C too cool.** The guide's position is 481 m up in the island's hills. It now uses the airport's position, from `config/climate_points.yaml`. The heights of the other 29 places were checked and look right.
 
 ## Known small gaps
 - Dates of 12 festival entries, fax numbers and image names are not saved.
