@@ -16,7 +16,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
 - [x] Add them to `.env`
-- [ ] Read the Gemini limits in AI Studio and add them to [the decision](docs/decisions/001-models-and-quotas.md)
+- [x] Read the Gemini limits in AI Studio and add them to [the decision](docs/decisions/001-models-and-quotas.md)
 - [ ] Try the Phase 1 result and approve Phase 2
 
 ## Later phases

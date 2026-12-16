@@ -22,4 +22,4 @@
 - Climate charts and exchange-rate boxes inside guides are not saved.
 - A few map positions are wrong in Wikivoyage itself.
 - Rainy days look too high in monsoon months, such as 31 for Mumbai in July. The averages match Open-Meteo, but its data comes from a weather model. Do not present them as exact counts.
-- The ten model test cases are too easy to separate the best models. Gemini's free limits are not confirmed.
+- The ten model test cases are too easy to separate the best models.

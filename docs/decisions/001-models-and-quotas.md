@@ -33,11 +33,15 @@ The checker comes from a different company than the writer, so they are less lik
 |---|---|---|
 | Groq, each of the three models | 100 requests a day, 8,000 tokens a minute | Reply headers for our own key |
 | Groq, each of the three models | 10 requests a minute, 200,000 tokens a day | [Groq's limits page](https://console.groq.com/docs/rate-limits). Not confirmed for the free plan |
-| Gemini | Not published. The daily count resets at midnight Pacific time and is shared by the whole project | [Gemini's limits page](https://aistudio.google.com/docs/rate-limits). **The owner must read the numbers in AI Studio** |
+| `gemini-3.5-flash-lite` | 500 requests a day, 15 a minute, 250,000 tokens a minute | The owner's AI Studio page, 2026-12-16 |
+| `gemini-3.8-flash` | 20 requests a day, 5 a minute, 250,000 tokens a minute | The owner's AI Studio page, 2026-12-16 |
+| Gemini, all models | The daily count resets at midnight Pacific time. All keys in one Google project share it | [Gemini's limits page](https://aistudio.google.com/docs/rate-limits) |
 | Tavily | 1,000 credits a month, no card. A basic search costs 1, an advanced search 2 | [Tavily's credits page](https://docs.tavily.com/documentation/api-credits) |
 
 ## What this means for the design
 
-- 100 checks a day is the tightest known limit. Check several claims in one request.
+- The checker's 100 requests a day is the tightest limit on normal use. Check several claims in one request.
+- The Gemini backup allows only 20 requests a day, so it covers short failures, not a full day.
+- The owner's other app uses the same Google project, so both apps share these limits.
 - Gemini often answers with error 503. The agent needs a retry with a wait, then the backup model.
 - Tavily allows about 33 basic searches a day, so use stored guides first.
