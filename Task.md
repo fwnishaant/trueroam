@@ -18,7 +18,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Add them to `.env`
 - [x] Read the Gemini limits in AI Studio and add them to [the decision](docs/decisions/001-models-and-quotas.md)
 - [x] Try the Phase 1 result and approve Phase 2
-- [ ] Review the [Phase 2 plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
+- [x] Review the [Phase 2 plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
+- [ ] Check the [20 development questions](evals/dev_questions.yaml) and their expected answers
 
 ## Later phases
 - [ ] 2. Search and baseline (plan written)

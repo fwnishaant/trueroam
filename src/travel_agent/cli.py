@@ -41,6 +41,7 @@ REPORTS_DIR = PROJECT_ROOT / "docs" / "reports"
 OVERRIDES_FILE = PROJECT_ROOT / "config" / "fact_overrides.yaml"
 PARENTS_FILE = PROJECT_ROOT / "config" / "parent_overrides.yaml"
 CLIMATE_POINTS_FILE = PROJECT_ROOT / "config" / "climate_points.yaml"
+QUESTIONS_FILE = PROJECT_ROOT / "evals" / "dev_questions.yaml"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -304,6 +305,49 @@ def index_command() -> None:
         typer.echo(f"Most GPU memory used: {torch.cuda.max_memory_reserved() / 1e9:.1f} GB")
 
 
+def open_index(store: Store):
+    from travel_agent.retrieval.index import GuideIndex, IndexNotReady
+    from travel_agent.retrieval.models import LocalEmbedder, LocalReranker
+
+    settings = get_settings()
+    try:
+        return GuideIndex(
+            settings.index_dir, store, LocalEmbedder(settings), LocalReranker(settings)
+        )
+    except IndexNotReady as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from None
+
+
+def checked_questions(store: Store):
+    """The development questions, only if every expected passage is in the database."""
+    from travel_agent.evals.questions import check_gold, load_questions
+
+    questions = load_questions(QUESTIONS_FILE)
+    if problems := check_gold(questions, store):
+        typer.echo("\n".join(problems), err=True)
+        raise typer.Exit(1)
+    return questions
+
+
+@app.command("eval-search")
+def eval_search() -> None:
+    """Score all four kinds of search on the development questions."""
+    from travel_agent.evals.search_eval import score_search, search_report
+    from travel_agent.retrieval.index import MODES
+
+    with Store(get_settings().db_path) as store:
+        questions, index = checked_questions(store), open_index(store)
+        index.search("warm up")  # so loading the models is not timed
+        scores = [score_search(index, questions, mode) for mode in MODES]
+    asked = sum(bool(q.gold) for q in questions)
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    path = REPORTS_DIR / "phase-2-search.md"
+    text = search_report(scores, asked, index.info.passages, date.today())
+    path.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"{text}\nWritten: {path}")
+
+
 @app.command("search")
 def search_command(
     question: str,
@@ -311,21 +355,12 @@ def search_command(
     limit: int = 8,
 ) -> None:
     """Search the stored guides. The first reranked search downloads a 2.3 GB model."""
-    from travel_agent.retrieval.index import MODES, GuideIndex, IndexNotReady
-    from travel_agent.retrieval.models import LocalEmbedder, LocalReranker
+    from travel_agent.retrieval.index import MODES
 
     if mode not in MODES:
         raise typer.BadParameter(f"Choose one of: {', '.join(MODES)}", param_hint="--mode")
-    settings = get_settings()
-    with Store(settings.db_path) as store:
-        try:
-            index = GuideIndex(
-                settings.index_dir, store, LocalEmbedder(settings), LocalReranker(settings)
-            )
-        except IndexNotReady as error:
-            typer.echo(str(error), err=True)
-            raise typer.Exit(1) from None
-        hits = index.search(question, mode=mode, limit=limit)
+    with Store(get_settings().db_path) as store:
+        hits = open_index(store).search(question, mode=mode, limit=limit)
     if not hits:
         typer.echo("Nothing found.")
     for number, hit in enumerate(hits, 1):

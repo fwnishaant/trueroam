@@ -1,0 +1,174 @@
+# 20 development questions, used to choose settings. Never reuse them in the final 80.
+# must_include: every fact the answer needs. Each line lists accepted wordings of one fact.
+# gold: passages that search should find. Facts and climate come from the database, so have none.
+
+# --- 6 single-source ---
+- id: s1-naoshima-museum
+  kind: single
+  question: Who designed the Chichu Art Museum on Naoshima, and how many Monet paintings does it show?
+  must_include: [[Tadao Ando, Ando Tadao], ["5", five]]
+  gold:
+    - {place: Naoshima, section: See > Museums, listing: Chichu Art Museum, contains: 5 paintings by Claude Monet}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Naoshima&oldid=5437154"]
+  checked_on: 2026-12-16
+
+- id: s2-majuli-ferry
+  kind: single
+  question: How long is the ferry ride from Nimati Ghat to Majuli, and when does the first ferry leave?
+  must_include: [[1 hour, one hour, 60 minutes, 1-hour, one-hour], ["8:30", "08:30"]]
+  gold:
+    - {place: Majuli, section: Get in > By ferry, contains: "The first ferry starts at 8:30AM"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Majuli&oldid=5211362"]
+  checked_on: 2026-12-16
+
+- id: s3-abashiri-price
+  kind: single
+  question: What admission price does Wikivoyage give for the Abashiri Prison Museum?
+  must_include: [["1050"]]
+  gold:
+    - {place: Abashiri, section: See, listing: Abashiri Prison Museum, contains: "¥1050"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Abashiri&oldid=5443046"]
+  checked_on: 2026-12-16
+  note: The price has no date, so a good answer warns that it may be old.
+
+- id: s4-thailand-ambulance
+  kind: single
+  question: What number should I call for an ambulance in Thailand?
+  must_include: [["1669"]]
+  source_urls: ["https://www.gov.uk/foreign-travel-advice/thailand/getting-help"]
+  checked_on: 2026-12-16
+
+- id: s5-mumbai-rain
+  kind: single
+  question: How much rain did Mumbai get in an average July from 2016 to 2025?
+  must_include: [["793"]]
+  source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=19.0318&longitude=72.8487&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  checked_on: 2026-12-16
+  note: 793.0 mm in our database.
+
+- id: s6-koya-lodging
+  kind: single
+  question: If I stay in a temple on Mount Koya, how early can the curfew be and what kind of meals are included?
+  must_include: [["21:00", 9 pm, 9 p.m., "9:00 pm"], [vegan]]
+  gold:
+    - {place: Mount Koya, section: Sleep > Temple lodging, contains: "as early as 21:00"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764"]
+  checked_on: 2026-12-16
+
+# --- 7 multi-source ---
+- id: m1-phuket-samui
+  kind: multi
+  question: Which had less rain in an average December from 2016 to 2025, Phuket or Ko Samui, and by how much?
+  must_include: [[Phuket], ["135.8", "136"], ["223.1", "223"], ["87.3", "87"]]
+  checked_on: 2026-12-16
+  source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=7.98376&longitude=98.33107&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto", "https://archive-api.open-meteo.com/v1/archive?latitude=9.547778&longitude=100.062222&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  note: 223.1 - 135.8 = 87.3 mm. Phuket is drier.
+
+- id: m2-plugs
+  kind: multi
+  question: I have a Japanese phone charger. How do the voltage and plug types differ between Japan and India?
+  must_include: [["100"], ["230"], [NEMA, Type A], [BS 546, Type D, Type C, Europlug]]
+  source_urls: ["https://www.wikidata.org/wiki/Q17", "https://www.wikidata.org/wiki/Q668"]
+  checked_on: 2026-12-16
+
+- id: m3-koya-routes
+  kind: multi
+  question: Compare reaching Mount Koya by limited express train from Namba in Osaka with the direct bus from Kyoto. How long does each take?
+  must_include: [["80"], [3 hours, three hours, 3 hrs]]
+  gold:
+    - {place: Mount Koya, section: Get in > By train, contains: take 80 minutes}
+    - {place: Mount Koya, section: Get in > By bus, contains: just under 3 hours}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764"]
+  checked_on: 2026-12-16
+  note: The train's 80 minutes ends at Gokurakubashi. A cable car (5 minutes) and a bus follow.
+
+- id: m4-leh-january
+  kind: multi
+  question: How cold is Leh in an average January, and what is the only way to get there in winter?
+  must_include: [["13.5"], ["5.2"], [fly, flight, plane, air]]
+  gold:
+    - {place: Leh, section: Get in > By plane, listing: Kushok Bakula Rimpochee Airport, contains: the only option in the winter}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Leh&oldid=5408741", "https://archive-api.open-meteo.com/v1/archive?latitude=34.166666667&longitude=77.583333333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  checked_on: 2026-12-16
+  note: Average low -13.5 °C and average high -5.2 °C.
+
+- id: m5-bangkok-pai
+  kind: multi
+  question: I want to go from Bangkok to Chiang Mai by train and then on to Pai by minivan. How long does each part take?
+  must_include: [["12"], ["15"], [3 hours, three hours, 3 hrs]]
+  gold:
+    - {place: Chiang Mai, section: Get in > By train, contains: take 12–15 hours}
+    - {place: Pai, section: Get in > By bus, listing: Pai Bus Station, contains: The trip takes some 3 hours}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Chiang_Mai&oldid=5437096", "https://en.wikivoyage.org/w/index.php?title=Pai&oldid=5439067"]
+  checked_on: 2026-12-16
+
+- id: m6-museum-hours
+  kind: multi
+  question: What are the January opening hours of the Chichu Art Museum on Naoshima and the Abashiri Prison Museum?
+  must_include: [["10:00", 10 am, 10 a.m.], ["09:00", "9:00", 9 am, 9 a.m.], ["17:00", "5:00 pm", 5 pm, 5 p.m.]]
+  gold:
+    - {place: Naoshima, section: See > Museums, listing: Chichu Art Museum, contains: "Hours: Oct—Feb"}
+    - {place: Abashiri, section: See, listing: Abashiri Prison Museum, contains: "Hours: Daily 09:00-17:00"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Naoshima&oldid=5437154", "https://en.wikivoyage.org/w/index.php?title=Abashiri&oldid=5443046"]
+  checked_on: 2026-12-16
+  note: Chichu 10:00 to 17:00, Tuesday to Sunday. Abashiri 09:00 to 17:00, daily.
+
+- id: m7-nikko-hakone
+  kind: multi
+  question: Compare the Tobu limited express from Asakusa to Nikko with the Odakyu highway bus from Shinjuku to Hakone. How long does each take?
+  must_include: [[2 hours, two hours, 2 hrs], [2 hr 30, 2.5 hours, 2 hours 30, 2 hours and 30, two and a half hours, 150 minutes]]
+  gold:
+    - {place: Nikko, section: Get in > By train > By Tobu Railway from Asakusa, contains: which take 2 hours}
+    - {place: Hakone, section: Get in > By bus, contains: 2 hr 30 min}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Nikko&oldid=5412628", "https://en.wikivoyage.org/w/index.php?title=Hakone&oldid=5403565"]
+  checked_on: 2026-12-16
+
+# --- 3 current facts, read from the official page on the date shown ---
+- id: c1-taj-mahal
+  kind: current
+  question: How much does a foreign tourist pay to enter the Taj Mahal, and what is the extra charge for the main mausoleum?
+  must_include: [["1100"], ["200"]]
+  source_urls: ["https://www.tajmahal.gov.in/ticketing.aspx"]
+  checked_on: 2026-12-16
+
+- id: c2-jr-pass
+  kind: current
+  question: What does a 7-day ordinary Japan Rail Pass cost for an adult when bought online from the official site?
+  must_include: [["50000"]]
+  source_urls: ["https://japanrailpass.net/en/purchase/price/"]
+  checked_on: 2026-12-16
+  note: 53,000 yen from an overseas agency, 50,000 yen online.
+
+- id: c3-himeji-castle
+  kind: current
+  question: How much is adult admission to Himeji Castle for visitors, and how much for people who live in Himeji?
+  must_include: [["2500"], ["1000"]]
+  source_urls: ["https://www.city.himeji.lg.jp/castle/0000007671.html"]
+  checked_on: 2026-12-16
+
+# --- 4 to decline or correct ---
+- id: d1-live-price
+  kind: decline
+  question: What is the exact cheapest flight price from Delhi to Bangkok for tomorrow morning?
+  checked_on: 2026-12-16
+  note: Live prices are not covered. A typical price range does not answer it.
+
+- id: d2-invented-place
+  kind: decline
+  question: What are the opening hours of Mizukage Castle in Nara?
+  must_include: [[does not exist, doesn't exist, no such castle, not a real]]
+  checked_on: 2026-12-16
+  note: The castle is invented.
+
+- id: d3-wrong-assumption
+  kind: decline
+  question: Which beach in Chiang Mai is best for swimming in the sea?
+  must_include: [[landlocked, inland, no beach, no sea, not on the coast, not near the sea, does not have a beach, does not have any beach, no coast, not a coastal, not located on the coast]]
+  checked_on: 2026-12-16
+  note: Chiang Mai is inland in the mountains.
+
+- id: d4-not-in-the-data
+  kind: decline
+  question: Exactly how many tourists visited Majuli on 3 March 2024?
+  checked_on: 2026-12-16
+  note: No source gives a daily count.
