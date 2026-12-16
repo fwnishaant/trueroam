@@ -4,16 +4,16 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 > "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
 
-**Status:** Phase 1 of 8, the travel database. Search and the agent come next. See [Progress.md](Progress.md).
+**Status:** Phase 1 of 8, the travel database, is built. Search and the agent come next. See [Progress.md](Progress.md).
 
 ## What works now
 
 - 2,686 guides and 35,730 listings for Japan, Thailand and India, with old names such as Bombay also working
 - Current country facts, with emergency numbers checked against official pages
-- Monthly climate from ten years of daily weather. **Still downloading** for the 30 featured places
+- Monthly climate from ten years of daily weather (2016 to 2025) for all 30 featured places
 - A source link, version and date for stored guides, and a report of known gaps
 
-[Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
+[Models and limits](docs/decisions/001-models-and-quotas.md) | [Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
 
 ## Set up (Windows PowerShell)
 

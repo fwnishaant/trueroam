@@ -19,35 +19,35 @@ Created 2026-12-16. A guide is *limited* under 300 words, *partial* with two or 
 | Place | Country | Level | Missing sections | Climate months |
 |---|---|---|---|---|
 | Fukuoka | Japan | good | None | 12/12 |
-| Hakone | Japan | good | None | 0/12 |
-| Hiroshima | Japan | good | None | 0/12 |
-| Kanazawa | Japan | good | None | 0/12 |
-| Kyoto | Japan | good | None | 0/12 |
-| Nara | Japan | good | None | 0/12 |
-| Nikko | Japan | good | None | 0/12 |
-| Osaka | Japan | good | None | 0/12 |
-| Sapporo | Japan | good | None | 0/12 |
-| Tokyo | Japan | good | None | 0/12 |
-| Ayutthaya | Thailand | good | None | 0/12 |
-| Bangkok | Thailand | good | None | 0/12 |
-| Chiang Mai | Thailand | good | None | 0/12 |
-| Chiang Rai | Thailand | good | None | 0/12 |
-| Hua Hin | Thailand | good | None | 0/12 |
-| Kanchanaburi | Thailand | good | None | 0/12 |
-| Ko Samui | Thailand | good | Buy | 0/12 |
-| Krabi Town | Thailand | good | None | 0/12 |
-| Phuket | Thailand | good | None | 0/12 |
-| Sukhothai | Thailand | good | Drink | 0/12 |
-| Agra | India | good | None | 0/12 |
-| Bengaluru | India | good | None | 0/12 |
-| Delhi | India | good | None | 0/12 |
-| Goa | India | partial | Eat, Drink, Sleep | 0/12 |
-| Jaipur | India | good | None | 0/12 |
-| Kochi | India | good | None | 0/12 |
-| Leh | India | good | None | 0/12 |
-| Mumbai | India | good | None | 0/12 |
-| Udaipur | India | good | None | 0/12 |
-| Varanasi | India | good | None | 0/12 |
+| Hakone | Japan | good | None | 12/12 |
+| Hiroshima | Japan | good | None | 12/12 |
+| Kanazawa | Japan | good | None | 12/12 |
+| Kyoto | Japan | good | None | 12/12 |
+| Nara | Japan | good | None | 12/12 |
+| Nikko | Japan | good | None | 12/12 |
+| Osaka | Japan | good | None | 12/12 |
+| Sapporo | Japan | good | None | 12/12 |
+| Tokyo | Japan | good | None | 12/12 |
+| Ayutthaya | Thailand | good | None | 12/12 |
+| Bangkok | Thailand | good | None | 12/12 |
+| Chiang Mai | Thailand | good | None | 12/12 |
+| Chiang Rai | Thailand | good | None | 12/12 |
+| Hua Hin | Thailand | good | None | 12/12 |
+| Kanchanaburi | Thailand | good | None | 12/12 |
+| Ko Samui | Thailand | good | Buy | 12/12 |
+| Krabi Town | Thailand | good | None | 12/12 |
+| Phuket | Thailand | good | None | 12/12 |
+| Sukhothai | Thailand | good | Drink | 12/12 |
+| Agra | India | good | None | 12/12 |
+| Bengaluru | India | good | None | 12/12 |
+| Delhi | India | good | None | 12/12 |
+| Goa | India | partial | Eat, Drink, Sleep | 12/12 |
+| Jaipur | India | good | None | 12/12 |
+| Kochi | India | good | None | 12/12 |
+| Leh | India | good | None | 12/12 |
+| Mumbai | India | good | None | 12/12 |
+| Udaipur | India | good | None | 12/12 |
+| Varanasi | India | good | None | 12/12 |
 
 ## In the source but not saved
 

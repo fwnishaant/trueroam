@@ -1,12 +1,14 @@
 # Progress
 
-**Now:** Phase 1 review fixes are done. Waiting for the climate download and the owner's API keys.
+**Now:** Phase 1 is built. Waiting for the owner to try it and approve Phase 2.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
 
 - **2026-12-15:** 2,680 guides and 35,659 listings stored for Japan, Thailand and India. Spot check: 30 of 30 values match their source.
 - **2026-12-16:** The independent review and audit found 17 problems. All fixed, and guides reloaded: 2,686 guides and 35,730 listings. New spot check: 30 of 30 saved listing details match.
+- **2026-12-16:** Climate saved for all 30 featured places. Agra was recalculated from Open-Meteo and all 12 months match.
+- **2026-12-16:** Keys work. Models chosen after a ten-case test: [decision 001](docs/decisions/001-models-and-quotas.md).
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
@@ -19,3 +21,5 @@
 - Dates of 12 festival entries, fax numbers and image names are not saved.
 - Climate charts and exchange-rate boxes inside guides are not saved.
 - A few map positions are wrong in Wikivoyage itself.
+- Rainy days look too high in monsoon months, such as 31 for Mumbai in July. The averages match Open-Meteo, but its data comes from a weather model. Do not present them as exact counts.
+- The ten model test cases are too easy to separate the best models. Gemini's free limits are not confirmed.

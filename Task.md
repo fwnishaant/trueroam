@@ -4,18 +4,19 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 
 ## Phase 1: Foundation
 - [x] 1. Project setup and settings
-- [ ] 2. AI and search connections (code done; waiting for the owner's keys)
+- [x] 2. AI and search connections
 - [x] 3. Download and read the Wikivoyage dump
 - [x] 4. Turn guides into structured data
 - [x] 5. Assign countries and save guides
 - [x] 6. Country facts
-- [ ] 7. Monthly climate (code done; download running)
+- [x] 7. Monthly climate
 - [x] 8. Place profiles, coverage report and accuracy check
 - [x] Independent review and fixes
 
 ## Owner
-- [ ] Create free Gemini, Groq and Tavily keys
-- [ ] Add them to `.env`
+- [x] Create free Gemini, Groq and Tavily keys
+- [x] Add them to `.env`
+- [ ] Read the Gemini limits in AI Studio and add them to [the decision](docs/decisions/001-models-and-quotas.md)
 - [ ] Try the Phase 1 result and approve Phase 2
 
 ## Later phases
