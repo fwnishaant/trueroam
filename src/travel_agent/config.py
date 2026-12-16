@@ -37,6 +37,18 @@ class Settings(BaseSettings):
     def db_path(self) -> Path:
         return self.data_dir / "travel.sqlite"
 
+    @property
+    def index_dir(self) -> Path:
+        return self.data_dir / "index"
+
+    @property
+    def models_dir(self) -> Path:
+        return self.data_dir / "hf-cache" / "hub"
+
+    @property
+    def runs_dir(self) -> Path:
+        return self.data_dir / "runs"
+
 
 @lru_cache
 def get_settings() -> Settings:

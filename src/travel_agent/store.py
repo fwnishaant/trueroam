@@ -226,6 +226,12 @@ class Store:
                 },
             )
 
+    def latest_run_id(self, step: str) -> int | None:
+        """Changes on every reload, even when the source version stays the same."""
+        return self._db.execute(
+            "SELECT MAX(id) FROM ingest_runs WHERE step = ?", (step,)
+        ).fetchone()[0]
+
     def last_run(self, step: str) -> tuple[str, dict] | None:
         """The source version and details of the latest run of a step."""
         row = self._db.execute(

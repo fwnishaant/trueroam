@@ -280,6 +280,60 @@ def show(place: str) -> None:
             typer.echo(f"    Directions: {listing.directions}")
 
 
+@app.command("index")
+def index_command() -> None:
+    """Build the search index. The first run downloads a 134 MB model."""
+    import torch
+
+    from travel_agent.retrieval.index import IndexNotReady, build_index
+    from travel_agent.retrieval.models import LocalEmbedder
+
+    settings, started = get_settings(), time.perf_counter()
+    embedder = LocalEmbedder(settings)
+    with Store(settings.db_path) as store:
+        try:
+            count = build_index(store, chosen_countries(None), embedder, settings.index_dir)
+        except IndexNotReady as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+    typer.echo(f"{count:,} passages indexed in {time.perf_counter() - started:.0f} seconds.")
+    typer.echo(f"Longer than the model can read, so partly ignored: {embedder.cut:,}")
+    if torch.cuda.is_available():
+        typer.echo(f"Most GPU memory used: {torch.cuda.max_memory_reserved() / 1e9:.1f} GB")
+
+
+@app.command("search")
+def search_command(
+    question: str,
+    mode: Annotated[str, typer.Option(help="keyword, meaning, hybrid or reranked")] = "reranked",
+    limit: int = 8,
+) -> None:
+    """Search the stored guides. The first reranked search downloads a 2.3 GB model."""
+    from travel_agent.retrieval.index import MODES, GuideIndex, IndexNotReady
+    from travel_agent.retrieval.models import LocalEmbedder, LocalReranker
+
+    if mode not in MODES:
+        raise typer.BadParameter(f"Choose one of: {', '.join(MODES)}", param_hint="--mode")
+    settings = get_settings()
+    with Store(settings.db_path) as store:
+        try:
+            index = GuideIndex(
+                settings.index_dir, store, LocalEmbedder(settings), LocalReranker(settings)
+            )
+        except IndexNotReady as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+        hits = index.search(question, mode=mode, limit=limit)
+    if not hits:
+        typer.echo("Nothing found.")
+    for number, hit in enumerate(hits, 1):
+        p = hit.passage
+        title = " > ".join(filter(None, [p.place, p.section, p.listing]))
+        typer.echo(f"\n{number}. {title}  (as of {p.as_of or 'unknown date'}, {hit.score:.3f})")
+        typer.echo(f"   {' '.join(p.text.split())[:300]}")
+        typer.echo(f"   {p.source_url}")
+
+
 @app.command("coverage")
 def coverage() -> None:
     """Write the coverage report."""

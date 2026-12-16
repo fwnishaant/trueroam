@@ -60,3 +60,13 @@ def test_show_and_report_agree_on_a_city_with_districts(cli, tmp_path):
     with Store(tmp_path / "travel.sqlite") as store:
         store.replace_guides("Japan", [city, gion])
     assert "good coverage" in cli("show", "Kyoto").output
+
+
+def test_search_without_an_index_says_what_to_run(cli):
+    result = cli("search", "temples")
+    assert result.exit_code == 1 and "tra index" in result.output
+
+
+def test_search_rejects_an_unknown_mode(cli):
+    result = cli("search", "temples", "--mode", "magic")
+    assert result.exit_code == 2
