@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 1 is built. Waiting for the owner to try it and approve Phase 2.
+**Now:** Phase 1 is approved. The Phase 2 plan is waiting for the owner's review.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -9,6 +9,7 @@
 - **2026-12-16:** The independent review and audit found 17 problems. All fixed, and guides reloaded: 2,686 guides and 35,730 listings. New spot check: 30 of 30 saved listing details match.
 - **2026-12-16:** Climate saved for all 30 featured places. Agra was recalculated from Open-Meteo and all 12 months match.
 - **2026-12-16:** Keys work. Models chosen after a ten-case test: [decision 001](docs/decisions/001-models-and-quotas.md).
+- **2026-12-16:** The owner tried Phase 1 and approved it.
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
