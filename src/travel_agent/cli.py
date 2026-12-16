@@ -385,7 +385,7 @@ def ask_baseline(question: str) -> None:
     for number in sorted(set(result.reply.citations)):
         if 1 <= number <= len(result.evidence):
             e = result.evidence[number - 1]
-            typer.echo(f"  [{number}] {e.title} (as of {e.as_of or 'unknown date'})")
+            typer.echo(f"  [{number}] {e.title} ({e.date_note})")
             typer.echo(f"      {e.source_url}")
     typer.echo(f"\n{result.model}, {result.tokens:,} tokens, {result.latency_ms / 1000:.1f} s")
 
@@ -395,26 +395,32 @@ def eval_baseline(
     name: Annotated[str, typer.Option(help="Run name. A paused run continues.")] = "phase-2",
 ) -> None:
     """Answer and score the development questions. Uses 20 Gemini requests and 20 credits."""
-    import hashlib
-    import json
-
-    from travel_agent.baseline import SYSTEM, answer
-    from travel_agent.evals.baseline_eval import SettingsChanged, baseline_report, load_run, run
+    from travel_agent.baseline import answer
+    from travel_agent.evals.baseline_eval import (
+        RunDamaged,
+        SettingsChanged,
+        baseline_report,
+        load_run,
+        run,
+        settings_id,
+    )
+    from travel_agent.retrieval.lookup import lookup
+    from travel_agent.retrieval.models import RERANKER_REVISION
 
     path = get_settings().runs_dir / f"baseline-{name}.jsonl"
     with Store(get_settings().db_path) as store:
         questions, parts = checked_questions(store), baseline_parts(store)
-        used = [parts["client"].model, SYSTEM, parts["index"].info.model_dump()]
-        used.append([(q.id, q.question) for q in questions])
-        settings_id = hashlib.sha256(json.dumps(used).encode()).hexdigest()[:16]
+        facts = [e.model_dump_json() for q in questions for e in lookup(q.question, store)]
+        search = parts["index"].info.model_dump_json() + RERANKER_REVISION
+        used = settings_id(questions, parts["client"].model, search, facts)
 
         def answer_one(question: str):
             time.sleep(5)  # stays under 15 requests a minute
             return answer(question, **parts)
 
         try:
-            finished = run(questions, answer_one, path, settings_id)
-        except SettingsChanged as error:
+            finished = run(questions, answer_one, path, used)
+        except (RunDamaged, SettingsChanged) as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from None
     if not finished:

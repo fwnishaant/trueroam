@@ -1,5 +1,6 @@
 """Runs the baseline on the questions, saves every answer, and scores them in code."""
 
+import hashlib
 import json
 import re
 import time
@@ -9,8 +10,9 @@ from pathlib import Path
 
 from pydantic import BaseModel, ValidationError
 
+from travel_agent import baseline
 from travel_agent.baseline import BaselineAnswer
-from travel_agent.evals.questions import Question
+from travel_agent.evals.questions import Fact, Question
 from travel_agent.providers.llm import BadReply, ProviderError, QuotaExceeded, Unavailable
 
 KINDS = {
@@ -26,6 +28,10 @@ _NUMBER = re.compile(r"\d+(?:,\d+)*(?:\.\d+)?")
 
 class SettingsChanged(Exception):
     """The saved run used another model, index or prompt, so its answers cannot be mixed."""
+
+
+class RunDamaged(Exception):
+    """A saved run cannot be read. It is left alone, so its answers are not lost."""
 
 
 class RunRow(BaseModel):
@@ -44,6 +50,13 @@ class Score(BaseModel):
     decline_correct: bool
 
 
+def settings_id(questions: list[Question], model: str, search: str, facts: list[str]) -> str:
+    """Changes when anything that shapes the answers changes."""
+    asked = [(q.id, q.question) for q in questions]
+    used = [model, baseline.SYSTEM, baseline.VERSION, search, facts, asked]
+    return hashlib.sha256(json.dumps(used).encode()).hexdigest()[:16]
+
+
 def load_run(path: Path) -> list[RunRow]:
     return _read(path)[1]
 
@@ -52,17 +65,22 @@ def _read(path: Path) -> tuple[str | None, list[RunRow]]:
     """The run's settings and its complete rows. A half-written last row is left out."""
     if not path.exists():
         return None, []
-    lines = path.read_text(encoding="utf-8").splitlines()
+    # Not splitlines(): web text can hold other characters that it treats as line ends.
+    lines = path.read_text(encoding="utf-8").rstrip("\n").split("\n")
+    damaged = RunDamaged(f"{path} cannot be read. Use a new run name, or repair the file.")
     try:
         settings = json.loads(lines[0])["settings"]
-    except (IndexError, ValueError):
-        return None, []
+    except (KeyError, TypeError, ValueError):
+        if len(lines) == 1:  # stopped before any answer was saved
+            return None, []
+        raise damaged from None
     rows = []
-    for line in lines[1:]:
+    for number, line in enumerate(lines[1:], 2):
         try:
             rows.append(RunRow.model_validate_json(line))
         except ValidationError:
-            break
+            if number < len(lines):
+                raise damaged from None
     return settings, rows
 
 
@@ -121,11 +139,11 @@ def score(question: Question, result: BaselineAnswer) -> Score:
     good = {n for n in cited if 1 <= n <= len(result.evidence)}
     plain = _CITATION.sub(" ", text)
     supported = _numbers(question.question).union(
-        *(_numbers(f"{e.title} {e.text} {e.as_of}") for e in
+        *(_numbers(f"{e.title} {e.text} {e.date_note}") for e in
           (result.evidence[n - 1] for n in good))
     )  # fmt: skip
     stated = [n for n in _numbers(plain) if n not in _numbers(question.question)]
-    found = sum(any(_contains(plain, w) for w in fact) for fact in question.must_include)
+    found = sum(_has(plain, fact) for fact in question.must_include)
     if question.kind == "decline":
         correct, found, total = result.reply.declined or found > 0, 0, 0
     else:
@@ -155,8 +173,14 @@ def _plain(text: str) -> str:
     return re.sub(r"(\d)\.0+(?!\d)", r"\1", text)
 
 
+def _has(text: str, fact: Fact) -> bool:
+    return any(_contains(text, wording) for wording in fact.accept)
+
+
 def _contains(text: str, wording: str) -> bool:
     """Whole numbers must match fully. Words must match from their start, so flights = flight."""
+    if wording.startswith("re:"):
+        return re.search(wording.removeprefix("re:"), _plain(text)) is not None
     wording = _plain(wording)
     before = r"(?<!\d)(?<!\d\.)" if wording[0].isdigit() else r"(?<!\w)"
     after = r"(?!\.?\d)" if wording[-1].isdigit() else ""
@@ -170,7 +194,7 @@ def problems(question: Question, row: RunRow) -> list[str]:
     result, text = score(question, row.answer), _CITATION.sub(" ", row.answer.reply.answer)
     found = []
     if question.kind != "decline":
-        missing = [f[0] for f in question.must_include if not any(_contains(text, w) for w in f)]
+        missing = [f.fact for f in question.must_include if not _has(text, f)]
         if missing:
             found.append(f"Expected facts missing: {', '.join(missing)}")
     if not result.decline_correct:
@@ -193,6 +217,7 @@ def problems(question: Question, row: RunRow) -> list[str]:
 def baseline_report(questions: list[Question], rows: list[RunRow], made_on: date) -> str:
     by_id = {r.id: r for r in rows}
     answers = [r.answer for r in rows if r.answer]
+    given = [a.reply for a in answers if not a.reply.declined]
     lines = [
         "# Phase 2: baseline scores",
         "",
@@ -225,13 +250,16 @@ def baseline_report(questions: list[Question], rows: list[RunRow], made_on: date
             "",
             f"Average AI time: {sum(a.latency_ms for a in answers) / len(answers) / 1000:.1f} s. "
             f"Average tokens: {sum(a.tokens for a in answers) // len(answers):,}. "
-            f"Questions that needed another try: {sum(r.tries > 1 for r in rows)}.",
+            f"Questions that needed another try: {sum(r.tries > 1 for r in rows)}. "
+            "Answers with no citation mark in the text: "
+            f"{sum(not _CITATION.search(r.answer) for r in given)}.",
         ]
     lines += [
         "",
         "**What this does not show.** Code checks whether expected facts and numbers are present. "
         "It does not check whether each claim is supported by its source. A number that the AI "
-        "calculated, or wrote in another form, also counts as not in the evidence. Twenty "
+        "calculated, or wrote in another form, also counts as not in the evidence. A number counts "
+        "as in the evidence when any cited source has it, even if another was named. Twenty "
         "questions is a small sample, and they are used for tuning.",
         "",
         "## Answers with a problem",

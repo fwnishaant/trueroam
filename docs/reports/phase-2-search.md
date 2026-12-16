@@ -5,9 +5,9 @@ Created 2026-12-16. 9 of the 20 development questions need a guide passage, 13 p
 | Search | Expected passages found | Mean reciprocal rank | Time per question |
 |---|---|---|---|
 | Keywords only | 10 of 13 | 0.48 | 4 ms |
-| Meaning only | 12 of 13 | 0.70 | 43 ms |
-| Both joined | 12 of 13 | 0.68 | 49 ms |
-| Both joined, then re-ranked | 13 of 13 | 0.82 | 415 ms |
+| Meaning only | 12 of 13 | 0.70 | 44 ms |
+| Both joined | 12 of 13 | 0.68 | 50 ms |
+| Both joined, then re-ranked | 13 of 13 | 0.82 | 431 ms |
 
 Mean reciprocal rank is 1.00 when every expected passage comes first. Questions that need two passages cannot reach it.
 

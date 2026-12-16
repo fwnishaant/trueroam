@@ -2,21 +2,34 @@
 
 Claude read all 20 saved answers against the evidence they cite, on 2026-12-16. The owner has not checked this. The scores made by code are in [the baseline report](phase-2-baseline.md).
 
+## Two runs
+
+| Run | All expected facts, on 16 questions with an answer | Decline or correct |
+|---|---|---|
+| First | 14 of 16 | 4 of 4 |
+| Second (the one to beat) | 15 of 16 | 4 of 4 |
+
+The second run was needed because the first told the AI that every web page was dated the day it was read. It now says "fetched 2026-12-16, page date unknown". The one extra point, for Leh in January, may be chance: the AI's answers and the web results change between runs. A difference of one question therefore proves nothing.
+
+The answer key was also made stricter after the first run, because a review showed it accepted some wrong answers. The expected facts are the same. Each value must now be next to its subject, and every question has a wrong example that the tests must refuse. The first run still scored 14 of 16 with the stricter key.
+
 ## Where the code's score is wrong
 
-- **m5-bangkok-pai is correct.** It says the minivan takes "3 to 4 hours". The code accepted only "3 hours". By hand, 6 of 7 multi-source answers are complete, not 5. The code's score was left as it is, because changing the answer key after seeing the answers would not be fair.
+- **m5-bangkok-pai is correct.** It says the minivan takes "3 to 4 hours". The key accepts only "3 hours". By hand, all 16 have their expected facts. The key was not loosened after seeing the answers, because that would not be fair.
 - **m1-phuket-samui is correct.** 87.3 mm is a right calculation (223.1 - 135.8), not an unsupported number.
+- **s2-majuli-ferry is supported.** Its "1.5 hours" is written as "1½ hr" in the guide.
 
 ## Real weaknesses the agent should fix
 
 | Weakness | Where |
 |---|---|
-| Current prices were right, but no answer cited the official site. All used travel blogs, or a 2024 guide note | c1, c2, c3 |
-| It mixed blogs with our own data, so the result is vague: "-13.4 °C and -15 °C (or reaching down to -24 °C)" instead of -13.5 °C | m4 |
-| It listed several conflicting times without saying which to trust | m7 |
-| It gave facts with no citation mark in the text | s3, m1 |
-| It used a blog for plugs and voltage, although the database has them | m2 |
-| It added a claim from blogs that we did not check: the Chichu Art Museum is closed from 12 January to 19 March 2027 | m6 |
+| Current prices were right, but no answer cited the official site. They cite blogs, a video and a 2024 guide note | c1, c2, c3 |
+| It lists several conflicting values without saying which to trust | s2, m3, m4, m7 |
+| It mixes blogs with our own weather data, such as a high of "-5.2 °C to 1.9 °C" | m4 |
+| No citation mark in the text | s3, c1, c2, c3, d3 |
+| It gives an old guide price without warning that it may have changed | s3 |
+| It declined correctly, but the answer was blank, with no explanation | d2, d4 |
+| It repeats blog claims that we did not check, such as extra ambulance numbers and museum closing dates | s4, m6 |
 
 ## What this means for Phase 3
 

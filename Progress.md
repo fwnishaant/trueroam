@@ -20,6 +20,11 @@
 - **2026-12-16, six Indian guides missing.** Malda, Gour, Pandua, Kakdwip, Jaynagar Majilpur and Palnadu had unclear or broken parent links. All are now loaded, and unclear links are reported.
 - **2026-12-16, a wrong number.** "3 to 4 ft" was saved as "3 ft" in the Varanasi guide.
 - **2026-12-16, Ko Samui's weather was about 3 °C too cool.** The guide's position is 481 m up in the island's hills. It now uses the airport's position, from `config/climate_points.yaml`. The heights of the other 29 places were checked and look right.
+- **2026-12-16, the answer key accepted some wrong answers.** For example, it gave full marks for saying Ko Samui was drier than Phuket. Found by a fresh review. Values are now tied to their subject, and tests refuse a wrong example for every question with an answer.
+- **2026-12-16, old web pages looked new.** Web results were dated the day they were read. They now say that the page's own date is unknown, and the baseline was run again.
+- **2026-12-16, a stopped guide reload could leave an old search index in use.** Search now refuses until `tra index` is run.
+- **2026-12-16, rare characters in web text could lose saved answers.** Saved runs now read them correctly, and a damaged file is refused, not overwritten.
+- **2026-12-16, a paused test could continue with changed data.** It now refuses if the search index, stored facts or prompt changed.
 
 ## Known small gaps
 - Dates of 12 festival entries, fax numbers and image names are not saved.
@@ -29,3 +34,5 @@
 - The ten model test cases are too easy to separate the best models.
 - Weather and country facts are found only when a place name has its capital letter. The Phase 3 planner should fix this.
 - The baseline is already strong on the 20 questions, so Phase 3 needs harder measures, such as citing official sites.
+- A correct decline is scored by its flag, so a decline with a blank or wrong explanation still counts.
+- If web search fails during a scored run, each try still uses one Gemini request before the run pauses.

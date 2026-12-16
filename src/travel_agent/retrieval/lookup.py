@@ -17,14 +17,22 @@ class Evidence(BaseModel):
     text: str
     source_url: str
     as_of: date | None
+    fetched: date | None = None  # for web pages, whose own date is unknown
+
+    @property
+    def date_note(self) -> str:
+        if self.as_of:
+            return f"as of {self.as_of}"
+        return f"fetched {self.fetched}, page date unknown" if self.fetched else "date unknown"
 
 
 _MONTHS = {name: n for names in (month_name, month_abbr) for n, name in enumerate(names) if name}
 _MONTHS["Sept"] = 9
 _MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_PART = r"(?:(?:early|mid|late)[ -])?"
 _MONTH_OR_RANGE = re.compile(
-    rf"\bbetween (?P<a>{_MONTH}) and (?P<b>{_MONTH})\b"
-    rf"|\b(?P<c>{_MONTH})(?: to | until | through |\s?[-–]\s?)(?P<d>{_MONTH})\b"
+    rf"\bbetween {_PART}(?P<a>{_MONTH})\.? and {_PART}(?P<b>{_MONTH})\b"
+    rf"|\b(?P<c>{_MONTH})\.?(?: to | until | through |\s?[-–]\s?){_PART}(?P<d>{_MONTH})\b"
     rf"|\b(?P<e>{_MONTH})\b"
 )
 _STARTS_WITH_MAY = re.compile(r"(^|[.!?]\s+)May\b(?= (I|we|you|he|she|they|it|my|the)\b)")

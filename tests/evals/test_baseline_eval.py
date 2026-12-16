@@ -5,12 +5,14 @@ import pytest
 
 from travel_agent.baseline import BaselineAnswer, BaselineReply
 from travel_agent.evals.baseline_eval import (
+    RunDamaged,
     RunRow,
     SettingsChanged,
     baseline_report,
     load_run,
     run,
     score,
+    settings_id,
 )
 from travel_agent.evals.questions import Question
 from travel_agent.providers.llm import BadReply, QuotaExceeded, Unavailable
@@ -181,3 +183,54 @@ def test_report_counts_failed_replies_and_shows_every_problem():
     assert "### q3" in text and "bad twice" in text
     assert "### d1" in text and "should have declined" in text
     assert "### q1" not in text
+
+
+@pytest.mark.parametrize("character", ["\u2028", "\u0085", "\x0c"])
+def test_unusual_line_characters_do_not_split_a_saved_answer(tmp_path, character):
+    path = tmp_path / "r.jsonl"
+    assert go(Replies(reply(evidence=[f"a{character}b"]), reply()), path)
+    assert [r.id for r in load_run(path)] == ["q1", "q2"]
+    assert go(Replies(), path)
+
+
+def test_a_damaged_run_is_refused_and_left_alone(tmp_path):
+    path = tmp_path / "r.jsonl"
+    go(Replies(reply(), reply()), path)
+    header, first, second = path.read_text(encoding="utf-8").splitlines()
+    for damaged in ([header, first[:-40], second], [header[:-5], first, second]):
+        text = "\n".join(damaged) + "\n"
+        path.write_text(text, encoding="utf-8", newline="\n")
+        with pytest.raises(RunDamaged):
+            go(Replies(), path)
+        assert path.read_text(encoding="utf-8") == text
+
+
+def test_report_separates_partly_right_answers_and_unsupported_numbers():
+    asked = [question("m1", kind="multi", must_include=[["500"], ["900"]])]
+    text = baseline_report(asked, [RunRow(id="m1", answer=reply("¥500, ¥700 [1]"))], date.today())
+    assert "| Multi-source | 1 | 0 of 1 | 1 of 2 | 1 of 1 | 1 of 2 |" in text
+
+
+def test_report_counts_answers_without_citation_marks():
+    rows = [RunRow(id="q1", answer=reply()), RunRow(id="q2", answer=reply("It costs ¥500."))]
+    assert "no citation mark in the text: 1" in baseline_report(TWO, rows, date.today())
+
+
+def test_settings_id_changes_with_anything_that_changes_answers(monkeypatch):
+    from travel_agent import baseline
+
+    def made(questions=TWO, model="m", index="i", facts=("f",)):
+        return settings_id(questions, model, index, list(facts))
+
+    ids = [
+        made(),
+        made(questions=[question("q1")]),
+        made(model="m2"),
+        made(index="i2"),
+        made(facts=("g",)),
+    ]
+    for name, value in (("SYSTEM", "x"), ("VERSION", 99)):
+        monkeypatch.setattr(baseline, name, value)
+        ids.append(made())
+    assert len(set(ids)) == len(ids)
+    assert made() == made()

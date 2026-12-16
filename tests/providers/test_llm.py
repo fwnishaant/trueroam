@@ -135,12 +135,13 @@ def test_unreadable_replies_become_provider_errors():
         client.generate("x")
 
 
-def test_503_is_unavailable():
+@pytest.mark.parametrize("status", [500, 502, 503, 504])
+def test_busy_or_broken_service_is_unavailable(status):
     gemini = GeminiClient("key", "m")
-    gemini._create = raising(gemini_errors.ServerError(503, {"error": {"code": 503}}))
-    response = httpx.Response(503, request=httpx.Request("POST", "https://x.test"))
+    gemini._create = raising(gemini_errors.ServerError(status, {"error": {"code": status}}))
+    response = httpx.Response(status, request=httpx.Request("POST", "https://x.test"))
     groq = GroqClient("key", "m")
     groq._create = raising(InternalServerError("busy", response=response, body=None))
     for client in (gemini, groq):
-        with pytest.raises(Unavailable, match="503"):
+        with pytest.raises(Unavailable, match=str(status)):
             client.generate("hi")

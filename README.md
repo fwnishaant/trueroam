@@ -13,7 +13,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 - Monthly climate from ten years of daily weather (2016 to 2025) for all 30 featured places
 - A source link, version and date for stored guides, and a report of known gaps
 - Local search over 65,368 passages. It found 13 of 13 expected passages in a small test
-- A simple AI answer with sources, which the agent must beat. It scored 14 of 16 on questions with an answer, and 4 of 4 on questions to decline or correct
+- A simple AI answer with sources, which the agent must beat. It scored 15 of 16 on questions with an answer, and 4 of 4 on questions to decline or correct
 
 [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
 

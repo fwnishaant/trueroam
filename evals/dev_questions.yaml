@@ -1,12 +1,25 @@
 # 20 development questions, used to choose settings. Never reuse them in the final 80.
-# must_include: every fact the answer needs. Each line lists accepted wordings of one fact.
+# must_include: every fact the answer needs, with its accepted wordings. "re:" marks a pattern,
+#   used to tie a value to its subject. Text is compared in lower case, without commas in numbers.
+# right_example and wrong_examples are invented, and test that the key accepts and refuses them.
 # gold: passages that search should find. Facts and climate come from the database, so have none.
 
 # --- 6 single-source ---
 - id: s1-naoshima-museum
   kind: single
   question: Who designed the Chichu Art Museum on Naoshima, and how many Monet paintings does it show?
-  must_include: [[Tadao Ando, Ando Tadao], ["5", five]]
+  must_include:
+    - fact: 'Tadao Ando'
+      accept:
+        - 'Tadao Ando'
+        - 'Ando Tadao'
+    - fact: '5 Monet paintings'
+      accept:
+        - 're:(?<!\d)(5|five)(?![:\d])[^.]{0,30}(monet|painting)'
+        - 're:monet[^.]{0,30}(?<!\d)(5|five)(?![:\d])'
+  right_example: 'Tadao Ando designed it, and it shows five paintings by Monet.'
+  wrong_examples:
+    - 'Tadao Ando designed it. It shows 12 Monets and closes at 5:00.'
   gold:
     - {place: Naoshima, section: See > Museums, listing: Chichu Art Museum, contains: 5 paintings by Claude Monet}
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Naoshima&oldid=5437154"]
@@ -15,7 +28,18 @@
 - id: s2-majuli-ferry
   kind: single
   question: How long is the ferry ride from Nimati Ghat to Majuli, and when does the first ferry leave?
-  must_include: [[1 hour, one hour, 60 minutes, 1-hour, one-hour], ["8:30", "08:30"]]
+  must_include:
+    - fact: '1 hour'
+      accept:
+        - 're:(?<![\d.])(1|one|an)[ -]hour'
+        - '60 minutes'
+    - fact: 'first ferry 8:30'
+      accept:
+        - '8:30'
+        - '08:30'
+  right_example: 'It takes about 1 hour, and the first ferry leaves at 8:30 AM.'
+  wrong_examples:
+    - 'It takes 3 hours, and the first ferry leaves at 8:30 AM.'
   gold:
     - {place: Majuli, section: Get in > By ferry, contains: "The first ferry starts at 8:30AM"}
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Majuli&oldid=5211362"]
@@ -24,7 +48,13 @@
 - id: s3-abashiri-price
   kind: single
   question: What admission price does Wikivoyage give for the Abashiri Prison Museum?
-  must_include: [["1050"]]
+  must_include:
+    - fact: '¥1050'
+      accept:
+        - '1050'
+  right_example: 'Wikivoyage lists ¥1,050.'
+  wrong_examples:
+    - 'Wikivoyage lists ¥1,500.'
   gold:
     - {place: Abashiri, section: See, listing: Abashiri Prison Museum, contains: "¥1050"}
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Abashiri&oldid=5443046"]
@@ -34,14 +64,26 @@
 - id: s4-thailand-ambulance
   kind: single
   question: What number should I call for an ambulance in Thailand?
-  must_include: [["1669"]]
+  must_include:
+    - fact: '1669'
+      accept:
+        - '1669'
+  right_example: 'Call 1669.'
+  wrong_examples:
+    - 'Call 1155.'
   source_urls: ["https://www.gov.uk/foreign-travel-advice/thailand/getting-help"]
   checked_on: 2026-12-16
 
 - id: s5-mumbai-rain
   kind: single
   question: How much rain did Mumbai get in an average July from 2016 to 2025?
-  must_include: [["793"]]
+  must_include:
+    - fact: '793 mm'
+      accept:
+        - '793'
+  right_example: 'About 793.0 mm.'
+  wrong_examples:
+    - 'About 840 mm.'
   source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=19.0318&longitude=72.8487&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
   checked_on: 2026-12-16
   note: 793.0 mm in our database.
@@ -49,7 +91,19 @@
 - id: s6-koya-lodging
   kind: single
   question: If I stay in a temple on Mount Koya, how early can the curfew be and what kind of meals are included?
-  must_include: [["21:00", 9 pm, 9 p.m., "9:00 pm"], [vegan]]
+  must_include:
+    - fact: '21:00'
+      accept:
+        - '21:00'
+        - '9 pm'
+        - '9 p.m.'
+        - '9:00 pm'
+    - fact: 'vegan'
+      accept:
+        - 'vegan'
+  right_example: 'The gate can close at 9 pm, and the meals are vegan.'
+  wrong_examples:
+    - 'The gate can close at 22:00, and the meals are vegan.'
   gold:
     - {place: Mount Koya, section: Sleep > Temple lodging, contains: "as early as 21:00"}
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764"]
@@ -59,7 +113,27 @@
 - id: m1-phuket-samui
   kind: multi
   question: Which had less rain in an average December from 2016 to 2025, Phuket or Ko Samui, and by how much?
-  must_include: [[Phuket], ["135.8", "136"], ["223.1", "223"], ["87.3", "87"]]
+  must_include:
+    - fact: 'Phuket had less'
+      accept:
+        - 're:phuket (had|has|was|is|saw|gets|got|received|averaged)[^.]{0,30}(less|drier|lower)'
+        - 're:ko samui (had|has|was|is|saw|gets|got|received|averaged)[^.]{0,30}(more|wetter|higher)'
+        - 're:(less rain|drier)( in| is|:) phuket'
+    - fact: 'Phuket 135.8 mm'
+      accept:
+        - '135.8'
+        - '136'
+    - fact: 'Ko Samui 223.1 mm'
+      accept:
+        - '223.1'
+        - '223'
+    - fact: '87.3 mm less'
+      accept:
+        - '87.3'
+        - '87'
+  right_example: 'Phuket was drier: 135.8 mm against 223.1 mm, so 87.3 mm less.'
+  wrong_examples:
+    - 'Ko Samui had less rain than Phuket: 135.8 mm against 223.1 mm, so 87.3 mm less.'
   checked_on: 2026-12-16
   source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=7.98376&longitude=98.33107&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto", "https://archive-api.open-meteo.com/v1/archive?latitude=9.547778&longitude=100.062222&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
   note: 223.1 - 135.8 = 87.3 mm. Phuket is drier.
@@ -67,14 +141,38 @@
 - id: m2-plugs
   kind: multi
   question: I have a Japanese phone charger. How do the voltage and plug types differ between Japan and India?
-  must_include: [["100"], ["230"], [NEMA, Type A], [BS 546, Type D, Type C, Europlug]]
+  must_include:
+    - fact: 'Japan 100 V'
+      accept:
+        - 're:japan((?!india).){0,80}(?<!\d)100(?!\d)'
+    - fact: 'India 230 V'
+      accept:
+        - 're:india((?!japan).){0,80}(?<!\d)230(?!\d)'
+    - fact: 'Japan: NEMA plugs'
+      accept:
+        - 're:japan((?!india).){0,160}(nema|type a)'
+    - fact: 'India: BS 546 or Europlug'
+      accept:
+        - 're:india((?!japan).){0,160}(bs 546|type c|type d|europlug)'
+  right_example: 'Japan uses 100 V with NEMA plugs. India uses 230 V with BS 546 and Europlug sockets.'
+  wrong_examples:
+    - 'Japan uses 230 V with NEMA plugs. India uses 100 V with BS 546 sockets.'
   source_urls: ["https://www.wikidata.org/wiki/Q17", "https://www.wikidata.org/wiki/Q668"]
   checked_on: 2026-12-16
 
 - id: m3-koya-routes
   kind: multi
   question: Compare reaching Mount Koya by limited express train from Namba in Osaka with the direct bus from Kyoto. How long does each take?
-  must_include: [["80"], [3 hours, three hours, 3 hrs]]
+  must_include:
+    - fact: 'train 80 minutes'
+      accept:
+        - 're:(namba|train|express)((?!kyoto|bus).){0,100}(?<!\d)80 ?min'
+    - fact: 'bus 3 hours'
+      accept:
+        - 're:(kyoto|bus)((?!namba|train).){0,80}(?<![\d.])(3|three) (hours?|hrs?)'
+  right_example: 'The train from Namba takes 80 minutes. The bus from Kyoto takes just under 3 hours.'
+  wrong_examples:
+    - 'The train from Namba takes 3 hours. The bus from Kyoto takes 80 minutes.'
   gold:
     - {place: Mount Koya, section: Get in > By train, contains: take 80 minutes}
     - {place: Mount Koya, section: Get in > By bus, contains: just under 3 hours}
@@ -85,7 +183,21 @@
 - id: m4-leh-january
   kind: multi
   question: How cold is Leh in an average January, and what is the only way to get there in winter?
-  must_include: [["13.5"], ["5.2"], [fly, flight, plane, air]]
+  must_include:
+    - fact: 'average low -13.5 °C'
+      accept:
+        - 're:(-|−|–|minus )13\.5(?!\d)'
+    - fact: 'average high -5.2 °C'
+      accept:
+        - 're:(-|−|–|minus )5\.2(?!\d)'
+    - fact: 'only by plane'
+      accept:
+        - 're:(by|take a) (plane|air)\b'
+        - 're:\b(fly|flying|flights?)\b'
+  right_example: 'Average highs are -5.2 °C and lows -13.5 °C. You can only get there by plane.'
+  wrong_examples:
+    - 'Highs are -5.2 °C and lows -13.5 °C. You must arrive by road, as the airport is closed.'
+    - 'Highs are 5.2 °C and lows 13.5 °C. You can only get there by plane.'
   gold:
     - {place: Leh, section: Get in > By plane, listing: Kushok Bakula Rimpochee Airport, contains: the only option in the winter}
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Leh&oldid=5408741", "https://archive-api.open-meteo.com/v1/archive?latitude=34.166666667&longitude=77.583333333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
@@ -95,7 +207,16 @@
 - id: m5-bangkok-pai
   kind: multi
   question: I want to go from Bangkok to Chiang Mai by train and then on to Pai by minivan. How long does each part take?
-  must_include: [["12"], ["15"], [3 hours, three hours, 3 hrs]]
+  must_include:
+    - fact: 'train 12 to 15 hours'
+      accept:
+        - 're:(?<!\d)12( (hours?|hrs?))? ?(to|until|and|-|–|—) ?15 (hours?|hrs?)'
+    - fact: 'minivan 3 hours'
+      accept:
+        - 're:pai((?!bangkok).){0,60}(?<![\d.])(3|three) (hours?|hrs?)'
+  right_example: 'The train takes 12 to 15 hours. The minivan to Pai takes about 3 hours.'
+  wrong_examples:
+    - 'The train takes 3 hours. The minivan to Pai takes 12 to 15 hours.'
   gold:
     - {place: Chiang Mai, section: Get in > By train, contains: take 12–15 hours}
     - {place: Pai, section: Get in > By bus, listing: Pai Bus Station, contains: The trip takes some 3 hours}
@@ -105,7 +226,16 @@
 - id: m6-museum-hours
   kind: multi
   question: What are the January opening hours of the Chichu Art Museum on Naoshima and the Abashiri Prison Museum?
-  must_include: [["10:00", 10 am, 10 a.m.], ["09:00", "9:00", 9 am, 9 a.m.], ["17:00", "5:00 pm", 5 pm, 5 p.m.]]
+  must_include:
+    - fact: 'Chichu 10:00 to 17:00'
+      accept:
+        - 're:chichu.{0,100}?10(:00)?( ?a\.?m\.?)? ?(to|until|and|-|–|—) ?(17:00|5(:00)? ?p\.?m)'
+    - fact: 'Abashiri 09:00 to 17:00'
+      accept:
+        - 're:abashiri.{0,100}?(?<!\d)0?9(:00)?( ?a\.?m\.?)? ?(to|until|and|-|–|—) ?(17:00|5(:00)? ?p\.?m)'
+  right_example: 'Chichu Art Museum: 10:00 to 17:00, Tuesday to Sunday. Abashiri Prison Museum: 9 am to 5 pm, daily.'
+  wrong_examples:
+    - 'Chichu Art Museum: 10:00 to 17:00. Abashiri Prison Museum: 09:00 to 19:00.'
   gold:
     - {place: Naoshima, section: See > Museums, listing: Chichu Art Museum, contains: "Hours: Oct—Feb"}
     - {place: Abashiri, section: See, listing: Abashiri Prison Museum, contains: "Hours: Daily 09:00-17:00"}
@@ -116,7 +246,16 @@
 - id: m7-nikko-hakone
   kind: multi
   question: Compare the Tobu limited express from Asakusa to Nikko with the Odakyu highway bus from Shinjuku to Hakone. How long does each take?
-  must_include: [[2 hours, two hours, 2 hrs], [2 hr 30, 2.5 hours, 2 hours 30, 2 hours and 30, two and a half hours, 150 minutes]]
+  must_include:
+    - fact: 'Nikko 2 hours'
+      accept:
+        - 're:nikko((?!hakone)[^.]){0,80}(?<![\d.])(2|two) (hours?|hrs?)(?!,? (and )?(30|a half|\d))'
+    - fact: 'Hakone 2 hours 30 minutes'
+      accept:
+        - 're:hakone((?!nikko)[^.]){0,80}((?<!\d)(2|two) (hours?|hrs?),? (and )?(30|a half)|2\.5 hours|two and a half|150 minutes)'
+  right_example: 'The train to Nikko takes 2 hours. The bus to Hakone takes 2 hours and 30 minutes.'
+  wrong_examples:
+    - 'The train to Nikko takes 4 hours. The bus to Hakone takes 2 hours and 30 minutes.'
   gold:
     - {place: Nikko, section: Get in > By train > By Tobu Railway from Asakusa, contains: which take 2 hours}
     - {place: Hakone, section: Get in > By bus, contains: 2 hr 30 min}
@@ -127,14 +266,31 @@
 - id: c1-taj-mahal
   kind: current
   question: How much does a foreign tourist pay to enter the Taj Mahal, and what is the extra charge for the main mausoleum?
-  must_include: [["1100"], ["200"]]
+  must_include:
+    - fact: 'entry ₹1,100'
+      accept:
+        - 're:(entry|enter|ticket|pays?|fee|costs?)((?!mausoleum|200)[^.]){0,50}(?<!\d)1100(?!\d)'
+        - 're:(?<!\d)1100(?!\d)((?!mausoleum|200)[^.]){0,50}(entry|enter)'
+    - fact: 'mausoleum ₹200 more'
+      accept:
+        - 're:mausoleum((?!1100)[^.]){0,50}(?<!\d)200(?!\d)'
+        - 're:(?<!\d)200(?!\d)((?!1100)[^.]){0,60}mausoleum'
+  right_example: 'A foreign tourist pays ₹1,100 to enter, and the main mausoleum is ₹200 extra.'
+  wrong_examples:
+    - 'Entry is 200 rupees and the mausoleum is 1100 extra.'
   source_urls: ["https://www.tajmahal.gov.in/ticketing.aspx"]
   checked_on: 2026-12-16
 
 - id: c2-jr-pass
   kind: current
   question: What does a 7-day ordinary Japan Rail Pass cost for an adult when bought online from the official site?
-  must_include: [["50000"]]
+  must_include:
+    - fact: '¥50,000'
+      accept:
+        - '50000'
+  right_example: 'It costs ¥50,000.'
+  wrong_examples:
+    - 'It costs ¥53,000.'
   source_urls: ["https://japanrailpass.net/en/purchase/price/"]
   checked_on: 2026-12-16
   note: 53,000 yen from an overseas agency, 50,000 yen online.
@@ -142,7 +298,18 @@
 - id: c3-himeji-castle
   kind: current
   question: How much is adult admission to Himeji Castle for visitors, and how much for people who live in Himeji?
-  must_include: [["2500"], ["1000"]]
+  must_include:
+    - fact: 'visitors ¥2,500'
+      accept:
+        - 're:(?<!\d)2500(?!\d)((?!1000).){0,60}(visitor|not live|non-resident|other)'
+        - 're:(visitor|non-resident|other)((?!1000).){0,60}(?<!\d)2500(?!\d)'
+    - fact: 'residents ¥1,000'
+      accept:
+        - 're:(live|resident)((?!2500).){0,50}(?<!\d)1000(?!\d)'
+        - 're:(?<!\d)1000(?!\d)((?!2500).){0,50}(live|resident)'
+  right_example: 'Visitors pay ¥2,500, and people who live in Himeji pay ¥1,000.'
+  wrong_examples:
+    - 'Visitors pay ¥1,000, and people who live in Himeji pay ¥2,500.'
   source_urls: ["https://www.city.himeji.lg.jp/castle/0000007671.html"]
   checked_on: 2026-12-16
 

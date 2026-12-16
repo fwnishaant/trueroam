@@ -3,6 +3,7 @@ import pytest
 from conftest import make_guide
 
 from travel_agent.models import Listing, Section
+from travel_agent.retrieval import index as index_module
 from travel_agent.retrieval.index import GuideIndex, IndexNotReady, build_index
 
 WORDS = ["golden", "train", "noodles", "beach"]
@@ -40,7 +41,6 @@ def loaded(store):
     ]
     listing = Listing(kind="see", name="Kinkaku-ji", section_path="See", description="Golden.")
     store.replace_guides("Japan", [make_guide(sections=sections, listings=[listing])])
-    store.record_run("guides", "v1", {})
     return store
 
 
@@ -90,10 +90,27 @@ def test_question_without_known_words_is_not_an_error(index):
     assert index.search("zzz", mode="keyword") == []
 
 
-def test_reloaded_guides_make_the_index_out_of_date(built, loaded):
-    loaded.record_run("guides", "v1", {})  # a reload can keep the same dump version
+def test_reloaded_guides_make_the_index_out_of_date(index, built, loaded):
+    # No finished run is recorded, as when a reload stops after the first country.
+    loaded.replace_guides("Japan", [make_guide()])
     with pytest.raises(IndexNotReady, match="tra index"):
         GuideIndex(built, loaded, FakeEmbedder())
+    with pytest.raises(IndexNotReady, match="tra index"):
+        index.search("Kyoto")  # an index that was already open
+
+
+def test_every_batch_is_indexed(loaded, tmp_path, monkeypatch):
+    monkeypatch.setattr(index_module, "BATCH", 3)
+    assert build_index(loaded, ["Japan"], FakeEmbedder(), tmp_path / "i") == 4
+    index = GuideIndex(tmp_path / "i", loaded, FakeEmbedder())
+    assert index.table.count_rows() == 4
+
+
+def test_hybrid_uses_keywords_and_puts_the_best_first(index):
+    # "Buckwheat" means nothing to the fake embedder, so only keywords can rank it first.
+    hits = index.search("buckwheat", mode="hybrid")
+    assert hits[0].passage.section == "Eat"
+    assert [h.score for h in hits] == sorted((h.score for h in hits), reverse=True)
 
 
 def test_another_embedding_model_makes_the_index_out_of_date(built, loaded):

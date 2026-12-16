@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Literal, Self
 
 import yaml
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, field_validator, model_validator
 
 from travel_agent.retrieval.passages import Passage, build_passages
 from travel_agent.store import Store
@@ -30,17 +30,28 @@ class Gold(BaseModel):
         return " > ".join(filter(None, [self.place, self.section, self.listing]))
 
 
+class Fact(BaseModel):
+    fact: str  # shown in reports
+    accept: list[str]  # wordings, or patterns that start with "re:"
+
+
 class Question(BaseModel):
     id: str
     kind: Literal["single", "multi", "current", "decline"]
     question: str
-    # Every fact the answer needs; each is a list of accepted wordings.
-    # For "decline", these are wordings that correct the question's mistake.
-    must_include: list[list[str]] = []
+    # Every fact the answer needs. For "decline", wordings that correct the question's mistake.
+    must_include: list[Fact] = []
+    right_example: str = ""  # invented answers that test the answer key itself
+    wrong_examples: list[str] = []
     gold: list[Gold] = []
     source_urls: list[str] = []
     checked_on: date
     note: str = ""
+
+    @field_validator("must_include", mode="before")
+    @classmethod
+    def plain_lists(cls, value: list) -> list:
+        return [{"fact": v[0], "accept": v} if isinstance(v, list) else v for v in value]
 
     @model_validator(mode="after")
     def has_an_answer(self) -> Self:

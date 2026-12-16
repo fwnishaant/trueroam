@@ -70,3 +70,25 @@ def test_search_without_an_index_says_what_to_run(cli):
 def test_search_rejects_an_unknown_mode(cli):
     result = cli("search", "temples", "--mode", "magic")
     assert result.exit_code == 2
+
+
+def test_a_paused_baseline_run_refuses_changed_settings(cli, monkeypatch):
+    from types import SimpleNamespace
+
+    from travel_agent import baseline
+    from travel_agent.providers.llm import QuotaExceeded
+
+    def paused(*args, **kwargs):
+        raise QuotaExceeded("used up")
+
+    info = SimpleNamespace(model_dump_json=lambda: "index")
+    parts = {"client": SimpleNamespace(model="m"), "index": SimpleNamespace(info=info)}
+    monkeypatch.setattr(cli_module, "baseline_parts", lambda store: parts)
+    monkeypatch.setattr(cli_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(baseline, "answer", paused)
+    question = SimpleNamespace(id="q", question="Where?")
+    monkeypatch.setattr(cli_module, "checked_questions", lambda store: [question])
+    assert "Run the same command later" in cli("eval-baseline").output
+    parts["client"].model = "other"
+    result = cli("eval-baseline")
+    assert result.exit_code == 1 and "Run the same command later" not in result.output

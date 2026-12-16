@@ -58,3 +58,11 @@ def test_old_names_find_the_guide_but_real_titles_win(store):
 
 def test_a_second_command_waits_for_the_first(store):
     assert store._db.execute("PRAGMA busy_timeout").fetchone()[0] == 60_000
+
+
+def test_a_guide_title_wins_over_another_guides_old_name(store):
+    store.replace_guides(
+        "Japan",
+        [make_guide(other_titles=["Nara"]), make_guide(title="Nara", page_id=2)],
+    )
+    assert store.all_titles()["Nara"] == "Nara"

@@ -103,6 +103,16 @@ class Store:
     def replace_guides(self, country: str, guides: list[StoredGuide]) -> None:
         """Swap all of a country's guides at once. If anything fails, nothing changes."""
         with self._db:
+            # Saved together with the guides, so the search index can tell that it is old.
+            self._insert(
+                "ingest_runs",
+                {
+                    "step": "guides_changed",
+                    "finished_at": datetime.now(UTC).isoformat(),
+                    "source_version": "",
+                    "details": json.dumps({"country": country}),
+                },
+            )
             self._db.execute("DELETE FROM places WHERE country = ?", (country,))
             for guide in guides:
                 self._insert_guide(guide)

@@ -43,6 +43,9 @@ def test_places_in(question, expected):
         ("between June and August", [6, 7, 8]),
         ("Is early Dec or late Jan better?", [12, 1]),
         ("Kyoto weather", []),
+        ("Nov. to Feb. in Goa", [11, 12, 1, 2]),
+        ("from early November to late February", [11, 12, 1, 2]),
+        ("mid-June until early August", [6, 7, 8]),
     ],
 )
 def test_months_in(question, expected):

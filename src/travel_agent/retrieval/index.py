@@ -18,6 +18,7 @@ from travel_agent.store import Store
 Mode = Literal["keyword", "meaning", "hybrid", "reranked"]
 MODES = get_args(Mode)
 TABLE = "passages"
+BATCH = 4096
 CANDIDATES = 30  # taken from each ranking before they are joined
 RRF_K = 60  # the usual constant for joining rankings
 
@@ -45,7 +46,7 @@ def build_index(store: Store, countries: Iterable[str], embedder: Embedder, inde
     """Rebuild the whole index. Until it finishes, searches say it is not ready."""
     index_dir.mkdir(parents=True, exist_ok=True)
     _info_path(index_dir).unlink(missing_ok=True)
-    guides_run = store.latest_run_id("guides")
+    guides_run = store.latest_run_id("guides_changed")
     passages = [
         passage
         for country in countries
@@ -53,7 +54,7 @@ def build_index(store: Store, countries: Iterable[str], embedder: Embedder, inde
         for passage in build_passages(store.get_place(place.title))
     ]
     db, table = lancedb.connect(index_dir), None
-    for batch in batched(passages, 4096):
+    for batch in batched(passages, BATCH):
         vectors = embedder.passages([p.search_text for p in batch])
         rows = pa.table(
             {
@@ -73,6 +74,8 @@ def build_index(store: Store, countries: Iterable[str], embedder: Embedder, inde
         "search_text",
         config=FTS(language="English", stem=True, remove_stop_words=True, ascii_folding=True),
     )
+    if table.count_rows() != len(passages):
+        raise RuntimeError(f"Only {table.count_rows()} of {len(passages)} passages were saved.")
     info = IndexInfo(guides_run=guides_run, embedder=embedder.name, passages=len(passages))
     _info_path(index_dir).write_text(info.model_dump_json(), encoding="utf-8")
     return len(passages)
@@ -85,12 +88,17 @@ class GuideIndex:
         if not _info_path(index_dir).exists():
             raise IndexNotReady("The search index is missing or unfinished. Run `tra index`.")
         info = IndexInfo(**json.loads(_info_path(index_dir).read_text(encoding="utf-8")))
-        if (info.guides_run, info.embedder) != (store.latest_run_id("guides"), embedder.name):
-            raise IndexNotReady("The search index is out of date. Run `tra index`.")
-        self.info, self.embedder, self.reranker = info, embedder, reranker
+        self.info, self.store, self.embedder, self.reranker = info, store, embedder, reranker
+        self._check_current()
         self.table = lancedb.connect(index_dir).open_table(TABLE)
 
+    def _check_current(self) -> None:
+        now = (self.store.latest_run_id("guides_changed"), self.embedder.name)
+        if (self.info.guides_run, self.info.embedder) != now:
+            raise IndexNotReady("The search index is out of date. Run `tra index`.")
+
     def search(self, question: str, *, mode: Mode = "reranked", limit: int = 8) -> list[Hit]:
+        self._check_current()
         if mode == "keyword":
             return self._keyword(question, limit)
         if mode == "meaning":

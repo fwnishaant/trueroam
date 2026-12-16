@@ -10,6 +10,7 @@ from travel_agent.retrieval.index import GuideIndex
 from travel_agent.retrieval.lookup import Evidence, lookup
 from travel_agent.store import Store
 
+VERSION = 2  # raise after any change to the prompt layout, search or web settings
 WRITER = "gemini-3.5-flash-lite"
 SYSTEM = (
     "Answer the travel question using only the numbered evidence. Put the number of the "
@@ -62,7 +63,8 @@ def answer(
                     title=result.title,
                     text=result.content,
                     source_url=result.url,
-                    as_of=result.fetched_at.date(),
+                    as_of=None,
+                    fetched=result.fetched_at.date(),
                 )
             )
     except ProviderError:
@@ -80,8 +82,5 @@ def answer(
 
 
 def _prompt(question: str, evidence: list[Evidence]) -> str:
-    items = [
-        f"[{n}] {e.title} ({f'as of {e.as_of}' if e.as_of else 'date unknown'})\n{e.text}"
-        for n, e in enumerate(evidence, 1)
-    ]
+    items = [f"[{n}] {e.title} ({e.date_note})\n{e.text}" for n, e in enumerate(evidence, 1)]
     return f"Question: {question}\n\nEvidence:\n\n" + "\n\n".join(items)
