@@ -24,6 +24,7 @@ from travel_agent.ingest.pipeline import (
 )
 from travel_agent.providers.check import check_keys, load_cases, run_case
 from travel_agent.providers.llm import GeminiClient, GroqClient, ProviderError
+from travel_agent.providers.search import search_web
 from travel_agent.reports.coverage import (
     assess,
     coverage_report,
@@ -346,6 +347,83 @@ def eval_search() -> None:
     text = search_report(scores, asked, index.info.passages, date.today())
     path.write_text(text, encoding="utf-8", newline="\n")
     typer.echo(f"{text}\nWritten: {path}")
+
+
+def baseline_parts(store: Store) -> dict:
+    from travel_agent.baseline import WRITER
+
+    settings = get_settings()
+    if settings.gemini_api_key is None or settings.tavily_api_key is None:
+        typer.echo("A key is missing. Run `tra check-keys`.", err=True)
+        raise typer.Exit(1)
+    tavily = settings.tavily_api_key.get_secret_value()
+    return {
+        "index": open_index(store),
+        "store": store,
+        "client": GeminiClient(settings.gemini_api_key.get_secret_value(), WRITER),
+        "web": lambda question: search_web(tavily, question),
+    }
+
+
+@app.command("ask-baseline")
+def ask_baseline(question: str) -> None:
+    """Answer with simple RAG. Uses one Gemini request and one Tavily credit."""
+    from travel_agent.baseline import answer
+
+    with Store(get_settings().db_path) as store:
+        try:
+            result = answer(question, **baseline_parts(store))
+        except ProviderError as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+    if result.reply.declined:
+        typer.echo("The evidence does not fully answer this question.\n")
+    typer.echo(result.reply.answer)
+    if result.web_failed:
+        typer.echo("\nThe web search failed, so current facts were not checked.")
+    typer.echo("\nSources")
+    for number in sorted(set(result.reply.citations)):
+        if 1 <= number <= len(result.evidence):
+            e = result.evidence[number - 1]
+            typer.echo(f"  [{number}] {e.title} (as of {e.as_of or 'unknown date'})")
+            typer.echo(f"      {e.source_url}")
+    typer.echo(f"\n{result.model}, {result.tokens:,} tokens, {result.latency_ms / 1000:.1f} s")
+
+
+@app.command("eval-baseline")
+def eval_baseline(
+    name: Annotated[str, typer.Option(help="Run name. A paused run continues.")] = "phase-2",
+) -> None:
+    """Answer and score the development questions. Uses 20 Gemini requests and 20 credits."""
+    import hashlib
+    import json
+
+    from travel_agent.baseline import SYSTEM, answer
+    from travel_agent.evals.baseline_eval import SettingsChanged, baseline_report, load_run, run
+
+    path = get_settings().runs_dir / f"baseline-{name}.jsonl"
+    with Store(get_settings().db_path) as store:
+        questions, parts = checked_questions(store), baseline_parts(store)
+        used = [parts["client"].model, SYSTEM, parts["index"].info.model_dump()]
+        used.append([(q.id, q.question) for q in questions])
+        settings_id = hashlib.sha256(json.dumps(used).encode()).hexdigest()[:16]
+
+        def answer_one(question: str):
+            time.sleep(5)  # stays under 15 requests a minute
+            return answer(question, **parts)
+
+        try:
+            finished = run(questions, answer_one, path, settings_id)
+        except SettingsChanged as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+    if not finished:
+        typer.echo("Run the same command later to continue.")
+        raise typer.Exit(1)
+    text = baseline_report(questions, load_run(path), date.today())
+    report = REPORTS_DIR / "phase-2-baseline.md"
+    report.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"{text}\nAnswers: {path}\nWritten: {report}")
 
 
 @app.command("search")

@@ -3,7 +3,7 @@ from types import SimpleNamespace as Fake
 import httpx
 import pytest
 from google.genai import errors as gemini_errors
-from groq import BadRequestError, RateLimitError
+from groq import BadRequestError, InternalServerError, RateLimitError
 from pydantic import BaseModel
 
 from travel_agent.providers.llm import (
@@ -14,6 +14,7 @@ from travel_agent.providers.llm import (
     QuotaExceeded,
     RawReply,
     StructuredClient,
+    Unavailable,
 )
 
 
@@ -132,3 +133,14 @@ def test_unreadable_replies_become_provider_errors():
     client._create = raising(BadRequestError("no", response=response, body={"error": "text"}))
     with pytest.raises(ProviderError, match="400"):
         client.generate("x")
+
+
+def test_503_is_unavailable():
+    gemini = GeminiClient("key", "m")
+    gemini._create = raising(gemini_errors.ServerError(503, {"error": {"code": 503}}))
+    response = httpx.Response(503, request=httpx.Request("POST", "https://x.test"))
+    groq = GroqClient("key", "m")
+    groq._create = raising(InternalServerError("busy", response=response, body=None))
+    for client in (gemini, groq):
+        with pytest.raises(Unavailable, match="503"):
+            client.generate("hi")

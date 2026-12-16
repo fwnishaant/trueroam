@@ -24,6 +24,13 @@ class QuotaExceeded(ProviderError):
         self.retry_after_s = retry_after_s
 
 
+class Unavailable(ProviderError):
+    """The service is busy or broken for now, so the same request may work later."""
+
+
+TEMPORARY = {500, 502, 503, 504}
+
+
 class BadReply(ProviderError):
     """The model's reply was empty or did not match the requested format, twice."""
 
@@ -116,7 +123,8 @@ class GeminiClient(StructuredClient):
         except gemini_errors.APIError as error:
             if error.code == 429:
                 raise QuotaExceeded(self.provider, _gemini_wait(error.details)) from None
-            raise ProviderError(f"gemini request failed (status {error.code}).") from None
+            kind = Unavailable if error.code in TEMPORARY else ProviderError
+            raise kind(f"gemini request failed (status {error.code}).") from None
         except Exception as error:
             raise ProviderError(f"gemini request failed ({type(error).__name__}).") from None
 
@@ -176,6 +184,7 @@ class GroqClient(StructuredClient):
         except groq.APIStatusError as error:
             if "json_validate_failed" in str(error.body):
                 return RawReply("", 0, 0)  # unusable reply: the shared retry handles it
-            raise ProviderError(f"groq request failed (status {error.status_code}).") from None
+            kind = Unavailable if error.status_code in TEMPORARY else ProviderError
+            raise kind(f"groq request failed (status {error.status_code}).") from None
         except Exception as error:
             raise ProviderError(f"groq request failed ({type(error).__name__}).") from None

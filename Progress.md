@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 2, tasks 1 to 4 are built. Waiting for the owner to check the [20 questions](evals/dev_questions.yaml).
+**Now:** Phase 2, building and scoring the simple AI answers. The owner approved the 20 questions on 2026-12-16.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
