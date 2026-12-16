@@ -43,7 +43,7 @@ class Settings(BaseSettings):
 
     @property
     def models_dir(self) -> Path:
-        return self.data_dir / "hf-cache" / "hub"
+        return self.data_dir / "hf-cache"
 
     @property
     def runs_dir(self) -> Path:

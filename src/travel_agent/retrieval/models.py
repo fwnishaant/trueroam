@@ -30,7 +30,7 @@ class Reranker(Protocol):
 
 def _options(settings: Settings, revision: str) -> dict:
     # Set before the model libraries load, because they read these only once.
-    os.environ["HF_HUB_CACHE"] = str(settings.models_dir)
+    os.environ["HF_HOME"] = str(settings.models_dir)
     os.environ["HF_HUB_DISABLE_SYMLINKS_WARNING"] = "1"
     import torch  # slow to load, so only when a model is needed
     from transformers.utils.logging import disable_progress_bar

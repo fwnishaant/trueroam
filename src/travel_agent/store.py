@@ -172,6 +172,14 @@ class Store:
             climate_source=ClimateSource(**dict(source)) if source else None,
         )
 
+    def all_titles(self) -> dict[str, str]:
+        """Every title and other title, with the guide it leads to."""
+        rows = self._db.execute(
+            "SELECT o.title, p.title FROM other_titles AS o JOIN places AS p USING (page_id) "
+            "UNION ALL SELECT title, title FROM places"
+        )
+        return {title: guide for title, guide in rows}  # real titles come last, so they win
+
     def list_places(self, country: str) -> list[PlaceSummary]:
         rows = self._db.execute(
             "SELECT title, country, kind, quality, featured FROM places WHERE country = ? "

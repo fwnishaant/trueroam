@@ -1,0 +1,93 @@
+"""Finds stored country facts and climate for the places named in a question."""
+
+import re
+from calendar import month_abbr, month_name
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel
+
+from travel_agent.models import PlaceProfile
+from travel_agent.store import Store
+
+
+class Evidence(BaseModel):
+    kind: Literal["guide", "fact", "climate", "web"]
+    title: str
+    text: str
+    source_url: str
+    as_of: date | None
+
+
+_MONTHS = {name: n for names in (month_name, month_abbr) for n, name in enumerate(names) if name}
+_MONTHS["Sept"] = 9
+_MONTH = "|".join(sorted(_MONTHS, key=len, reverse=True))
+_MONTH_OR_RANGE = re.compile(
+    rf"\bbetween (?P<a>{_MONTH}) and (?P<b>{_MONTH})\b"
+    rf"|\b(?P<c>{_MONTH})(?: to | until | through |\s?[-–]\s?)(?P<d>{_MONTH})\b"
+    rf"|\b(?P<e>{_MONTH})\b"
+)
+_STARTS_WITH_MAY = re.compile(r"(^|[.!?]\s+)May\b(?= (I|we|you|he|she|they|it|my|the)\b)")
+
+
+def places_in(question: str, titles: dict[str, str]) -> list[str]:
+    """Guides named in the question, in order. Capitals must match, and longer names win."""
+    # Codes such as "In" for India would match ordinary words.
+    longest_first = sorted((t for t in titles if len(t) > 2), key=len, reverse=True)
+    names = "|".join(re.escape(t) for t in longest_first)
+    found = re.findall(rf"(?<!\w)(?:{names})(?!\w)", question)
+    return list(dict.fromkeys(titles[name] for name in found))
+
+
+def months_in(question: str) -> list[int]:
+    """Months named in the question, with ranges such as "November to February" filled in."""
+    months: list[int] = []
+    for match in _MONTH_OR_RANGE.finditer(_STARTS_WITH_MAY.sub(" ", question)):
+        first, last = match["a"] or match["c"], match["b"] or match["d"]
+        if first:
+            start, end = _MONTHS[first], _MONTHS[last]
+            months += [(start - 1 + i) % 12 + 1 for i in range((end - start) % 12 + 1)]
+        else:
+            months.append(_MONTHS[match["e"]])
+    return list(dict.fromkeys(months))
+
+
+def lookup(question: str, store: Store) -> list[Evidence]:
+    places = [store.get_place(title) for title in places_in(question, store.all_titles())]
+    months = months_in(question) or list(range(1, 13))
+    evidence = [_climate(place, months) for place in places if place.climate]
+    for country in dict.fromkeys(place.country for place in places):
+        for fact in store.get_facts(country):
+            name = fact.name.replace("_", " ")
+            note = f" ({fact.note})" if fact.note else ""
+            evidence.append(
+                Evidence(
+                    kind="fact",
+                    title=f"{country}: {name}",
+                    text=f"{country} {name}: {fact.value}{note}",
+                    source_url=fact.source_url,
+                    as_of=fact.retrieved_at.date(),
+                )
+            )
+    return evidence
+
+
+def _climate(place: PlaceProfile, months: list[int]) -> Evidence:
+    source, by_month = place.climate_source, {m.month: m for m in place.climate}
+    lines = [
+        f"{place.title}, {place.country}: monthly averages for "
+        f"{source.first_day.year} to {source.last_day.year}. "
+        "Rainy days are a weather model's estimate and can be too high."
+    ]
+    for m in (by_month[n] for n in months if n in by_month):
+        lines.append(
+            f"{month_name[m.month]}: average high {m.avg_high_c} °C, average low {m.avg_low_c} °C, "
+            f"rain {m.avg_rain_mm} mm, {m.avg_rainy_days} rainy days"
+        )
+    return Evidence(
+        kind="climate",
+        title=f"{place.title}: climate",
+        text="\n".join(lines),
+        source_url=source.source_url,
+        as_of=source.retrieved_at.date(),
+    )
