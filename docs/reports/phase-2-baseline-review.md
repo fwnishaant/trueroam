@@ -29,7 +29,8 @@ The answer key was also made stricter after the first run, because a review show
 | No citation mark in the text | s3, c1, c2, c3, d3 |
 | It gives an old guide price without warning that it may have changed | s3 |
 | It declined correctly, but the answer was blank, with no explanation | d2, d4 |
-| It repeats blog claims that we did not check, such as extra ambulance numbers and museum closing dates | s4, m6 |
+| It repeats blog claims that we did not check, such as extra ambulance numbers | s4 |
+| It cited a blog for the Chichu Art Museum closing dates. They are right: the [official site](https://benesse-artsite.jp/en/news/20260525-3517.html) says the same | m6 |
 
 ## What this means for Phase 3
 

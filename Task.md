@@ -20,11 +20,12 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Try the Phase 1 result and approve Phase 2
 - [x] Review the [Phase 2 plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
 - [x] Check the [20 development questions](evals/dev_questions.yaml) and their expected answers
-- [ ] Try the Phase 2 result and approve Phase 3
+- [x] Approve Phase 2
+- [ ] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 
 ## Later phases
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
-- [ ] 3. Agent
+- [ ] 3. Agent: [plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [ ] 4. Checking and safety
 - [ ] 5. Guides and interface
 - [ ] 6. All countries
