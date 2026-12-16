@@ -4,7 +4,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 > "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
 
-**Status:** Phase 1 of 8, the travel database, is built. Search and the agent come next. See [Progress.md](Progress.md).
+**Status:** Phase 2 of 8 is built: the travel database, local search and a simple baseline. The agent comes next. See [Progress.md](Progress.md).
 
 ## What works now
 
@@ -12,8 +12,10 @@ Answers hard travel questions by planning the research, checking the evidence an
 - Current country facts, with emergency numbers checked against official pages
 - Monthly climate from ten years of daily weather (2016 to 2025) for all 30 featured places
 - A source link, version and date for stored guides, and a report of known gaps
+- Local search over 65,368 passages. It found 13 of 13 expected passages in a small test
+- A simple AI answer with sources, which the agent must beat. It scored 14 of 16 on questions with an answer, and 4 of 4 on questions to decline or correct
 
-[Models and limits](docs/decisions/001-models-and-quotas.md) | [Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
+[Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
 
 ## Set up (Windows PowerShell)
 
@@ -28,11 +30,14 @@ uv run tra download
 uv run tra ingest guides
 uv run tra ingest facts
 uv run tra ingest climate
+uv run tra index
 ```
 
 Run the first two lines in every new terminal, from the project folder. The first lets local scripts run in that window only.
 
 The climate step takes about two hours because it respects a free service's limits. It can be stopped and run again.
+
+Search downloads about 2.4 GB of local models the first time, plus about 3 GB of Python packages. It was tested on an NVIDIA GPU with 6 GB of memory, where it used about 2 GB.
 
 ## Commands
 
@@ -40,6 +45,11 @@ The climate step takes about two hours because it respects a free service's limi
 |---|---|
 | `uv run tra show Kyoto` | Everything stored about a place |
 | `uv run tra download --refresh` | Gets newer Wikivoyage files, if there are any |
+| `uv run tra search "night train to Chiang Mai"` | Searches the stored guides |
+| `uv run tra ask-baseline "Is Jaipur hotter than Udaipur in May?"` | A simple AI answer with sources |
+| `uv run tra index` | Rebuilds the search index after guides are reloaded |
+| `uv run tra eval-search` | Scores search on the development questions |
+| `uv run tra eval-baseline` | Scores the simple AI answers. Uses free AI and web quota |
 | `uv run tra coverage` | Writes the coverage report |
 | `uv run tra spot-check` | Writes 30 random values to check |
 | `uv run tra check-keys` | Tests the API keys in `.env` |

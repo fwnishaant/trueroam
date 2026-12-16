@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 2, building and scoring the simple AI answers. The owner approved the 20 questions on 2026-12-16.
+**Now:** Phase 2 is built. Waiting for the owner to try it and approve Phase 3.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -11,6 +11,7 @@
 - **2026-12-16:** Keys work. Models chosen after a ten-case test: [decision 001](docs/decisions/001-models-and-quotas.md).
 - **2026-12-16:** The owner tried Phase 1 and approved it.
 - **2026-12-16:** Local search works over 65,368 passages. Re-ranked search found 13 of 13 expected passages: [search scores](docs/reports/phase-2-search.md).
+- **2026-12-16:** The owner approved the 20 development questions. The baseline was scored on them: [scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md).
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
@@ -26,3 +27,5 @@
 - A few map positions are wrong in Wikivoyage itself.
 - Rainy days look too high in monsoon months, such as 31 for Mumbai in July. The averages match Open-Meteo, but its data comes from a weather model. Do not present them as exact counts.
 - The ten model test cases are too easy to separate the best models.
+- Weather and country facts are found only when a place name has its capital letter. The Phase 3 planner should fix this.
+- The baseline is already strong on the 20 questions, so Phase 3 needs harder measures, such as citing official sites.
