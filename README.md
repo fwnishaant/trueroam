@@ -20,6 +20,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 Needs [uv](https://docs.astral.sh/uv/). The scripts keep everything on drive D. Change `TRA_DATA_DIR` in `.env` and the path in `scripts/env.ps1` to use another place.
 
 ```powershell
+Set-ExecutionPolicy -Scope Process RemoteSigned -Force
 . .\scripts\env.ps1
 uv sync
 Copy-Item .env.example .env
@@ -28,6 +29,8 @@ uv run tra ingest guides
 uv run tra ingest facts
 uv run tra ingest climate
 ```
+
+Run the first two lines in every new terminal, from the project folder. The first lets local scripts run in that window only.
 
 The climate step takes about two hours because it respects a free service's limits. It can be stopped and run again.
 
