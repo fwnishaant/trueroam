@@ -140,6 +140,8 @@ class GeminiClient(StructuredClient):
             raise kind(f"gemini request failed (status {error.code}).") from None
         except httpx.TimeoutException:
             raise Unavailable("gemini did not answer in time.") from None
+        except httpx.TransportError as error:
+            raise Unavailable(f"gemini request failed ({type(error).__name__}).") from None
         except Exception as error:
             raise ProviderError(f"gemini request failed ({type(error).__name__}).") from None
 
@@ -203,5 +205,7 @@ class GroqClient(StructuredClient):
             raise kind(f"groq request failed (status {error.status_code}).") from None
         except groq.APITimeoutError:
             raise Unavailable("groq did not answer in time.") from None
+        except groq.APIConnectionError:
+            raise Unavailable("groq could not be reached.") from None
         except Exception as error:
             raise ProviderError(f"groq request failed ({type(error).__name__}).") from None

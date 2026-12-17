@@ -63,6 +63,7 @@ class AgentAnswer(BaseModel):
     trace: Trace
     model: str
     web_failed: bool
+    warnings: list[str] = []  # failures that the user should know about
 
     def as_baseline(self) -> BaselineAnswer:
         parts = [f"{c.text} {' '.join(f'[{i}]' for i in c.evidence_ids)}" for c in self.claims]
@@ -98,6 +99,7 @@ class State(TypedDict, total=False):
     calculations: list[Calculation]
     retry: list[Step]
     notes: Annotated[list[str], operator.add]
+    warnings: Annotated[list[str], operator.add]
     stopped_early: str
     claims: list[Claim]
     removed: list[Removed]
@@ -134,6 +136,7 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
         ),
         model=parts.client.model,
         web_failed=sources.web_error is not None,
+        warnings=list(dict.fromkeys([*caller.notes, *end.get("warnings", [])])),
     )
 
 
@@ -167,21 +170,32 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
         try:
             result = grade(state["question"], {i: state["evidence"][i] for i in ids}, caller)
         except LimitReached as limit:
-            return {"retry": [], "stopped_early": state.get("stopped_early") or str(limit)}
+            return {
+                "retry": [],
+                "message": "" if state["useful"] else NOT_GRADED,
+                "stopped_early": state.get("stopped_early") or str(limit),
+            }
         except ProviderError as error:
             if parts.strict and not isinstance(error, BadReply):
                 raise
-            message = "" if state["useful"] else NOT_GRADED
-            return {"retry": [], "notes": [str(error)], "message": message}
+            return {
+                "retry": [],
+                "message": "" if state["useful"] else NOT_GRADED,
+                "warnings": [f"{error} Some evidence could not be checked and was not used."],
+            }
         # A calculation may use evidence that the AI forgot to call useful, but not rejected.
         refused = {r.evidence_id for r in result.rejected}
         usable = {i: state["evidence"][i] for i in ids if i not in refused}
-        used = [v.evidence_id for c in result.calculations for v in c.values]
-        useful = dict.fromkeys([*result.useful, *(i for i in used if i in usable)])
+        # What an earlier round found stays, unless it is rejected now.
+        earlier = state.get("calculations", [])
+        calculations = earlier + [c for c in result.calculations if c not in earlier]
+        used = [v.evidence_id for c in calculations for v in c.values]
+        wanted = [*state["useful"], *result.useful, *used]
+        useful = dict.fromkeys(i for i in wanted if i in usable)
         return {
             "useful": list(useful),
             "rejected": result.rejected,
-            "calculations": result.calculations,
+            "calculations": calculations,
             "retry": result.retry,
         }
 
@@ -221,7 +235,7 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
         except ProviderError as error:
             if parts.strict and not isinstance(error, BadReply):
                 raise
-            return {"declined": True, "message": NOT_WRITTEN, "notes": [str(error)]}
+            return {"declined": True, "message": NOT_WRITTEN, "warnings": [str(error)]}
         claims, removed = apply_rules(draft, useful)
         declined = draft.declined or not claims
         return {

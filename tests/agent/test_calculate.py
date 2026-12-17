@@ -103,3 +103,16 @@ def test_a_difference_takes_exactly_two():
     three = [value(9, "135.8", "mm"), value(10, "223.1", "mm"), value(14, "135.8", "mm")]
     assert isinstance(run("difference", *three), str)
     assert isinstance(run("convert", to_unit="°F"), str)
+
+
+@pytest.mark.parametrize(
+    "text, number, unit",
+    [
+        ("The bus takes 2 hours 30 minutes.", "30", "hours"),
+        ("Adults 200 baht 300 seats", "300", "baht"),
+    ],
+)
+def test_a_unit_that_belongs_to_the_number_before_is_refused(text, number, unit):
+    evidence = {1: Evidence(kind="guide", title="t", text=text, source_url="https://g", as_of=None)}
+    item = Calculation(kind="sum", values=[value(1, number, unit)] * 2)
+    assert isinstance(calculate(item, evidence), str)

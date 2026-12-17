@@ -1,6 +1,7 @@
 """Carries out one research step: stored guides, country facts, climate or the web."""
 
 import re
+from collections import defaultdict
 from collections.abc import Callable
 from typing import Literal
 from urllib.parse import urlsplit
@@ -35,12 +36,18 @@ _MONTH = (
     r"(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec|january|february|march|april|"
     r"august|september|october|november|december)\b\.?"
 )
+_THAI_MONTH = (
+    r"ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.|"
+    r"มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม"
+)
 _DATE = re.compile(
-    rf"\b\d{{1,2}}(?:st|nd|rd|th)? {_MONTH},? \d{{4}}\b"
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {_MONTH},? \d{{4}}\b"
     rf"|\b{_MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}\b"
     r"|\b(?:19|20)\d\d([-/.])\d{1,2}\1\d{1,2}\b"
     r"|\b\d{1,2}([-/.])\d{1,2}\2(?:19|20)\d\d\b"
-    r"|(?:19|20)\d\d年\d{1,2}月\d{1,2}日",
+    rf"|\b{_MONTH},? (?:19|20)\d\d\b"
+    r"|(?:(?:19|20)\d\d|令和\d{1,2}|平成\d{1,2})年\d{1,2}月(?:\d{1,2}日)?"
+    rf"|\b\d{{1,2}} (?:{_THAI_MONTH}) 2[45]\d\d\b",  # Thai years are 543 higher
     re.IGNORECASE,
 )
 
@@ -87,11 +94,23 @@ class Sources:
         self.web_error: ProviderError | None = None
         self._titles = store.all_titles()
         self._seen: set[tuple[str, str]] = set()
+        # "Kochi" in India and "Kochi (Shikoku)" in Japan share one name.
+        self._same_name = defaultdict(set)
+        for title, guide in self._titles.items():
+            self._same_name[fold(re.sub(r" \(.*\)$", "", title))].add(guide)
 
     def run(self, step: Step, retry: bool = False) -> tuple[list[Evidence], list[str]]:
         """Evidence, and notes for the trace. A web retry is not limited to official sites."""
-        places, unknown = match_places(step.places, self._titles)
-        notes = [f"No stored guide is named {name!r}." for name in unknown]
+        notes, names = [], []
+        for name in map(str.strip, step.places):
+            guides = sorted(self._same_name.get(fold(name), ()))
+            if len(self._countries(guides)) > 1:
+                notes.append(f"{name!r} is in more than one country: {', '.join(guides)}.")
+                if name not in self._titles:
+                    continue  # never guess which one is meant
+            names.append(name)
+        places, unknown = match_places(names, self._titles)
+        notes += [f"No stored guide is named {name!r}." for name in unknown]
         if step.source == "guide":
             hits = self.index.search(step.question, limit=GUIDE_LIMIT)
             found = [guide_evidence(hit.passage) for hit in hits if hit.score >= MIN_SCORE]

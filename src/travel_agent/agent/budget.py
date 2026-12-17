@@ -90,9 +90,14 @@ class Caller:
         try:
             try:
                 return send(self.main)
-            except Unavailable:
+            except Unavailable as busy:
                 self._sleep(WAIT_S)
-                return send(self.main)
+                try:
+                    return send(self.main)
+                except LimitReached:
+                    if self.backup is None:  # the service is the cause, so a scored run pauses
+                        raise busy from None
+                    raise
         except (QuotaExceeded, Unavailable) as error:
             if self.backup is None:
                 raise

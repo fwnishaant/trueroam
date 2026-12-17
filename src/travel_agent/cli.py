@@ -440,6 +440,8 @@ def ask_command(
         typer.echo(result.message)
     if result.not_found:
         typer.echo(f"\nNot found: {'; '.join(result.not_found)}")
+    for warning in result.warnings:
+        typer.echo(f"\nWarning: {warning}")
     if result.web_failed:
         typer.echo("\nA web search failed, so current facts may not have been checked.")
     cited = {i for claim in result.claims for i in claim.evidence_ids}

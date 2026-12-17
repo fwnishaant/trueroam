@@ -109,6 +109,7 @@ def test_ask_prints_labels_dates_and_the_not_checked_notice(cli, monkeypatch):
         question="q", not_found=["the hours"], declined=False, message="",
         claims=[{"text": "It costs ¥500.", "evidence_ids": [1], "topic": "price"}],
         evidence={1: page, 2: unused}, model="m", web_failed=False,
+        warnings=["The backup model was used."],
         trace=graph.Trace(
             plan={"kind": "simple", "steps": [{"question": "Kinkaku-ji fee", "source": "web"}]},
             notes=["Web search: fee"], rejected=[{"evidence_id": 2, "reason": "a blog"}],
@@ -120,7 +121,7 @@ def test_ask_prints_labels_dates_and_the_not_checked_notice(cli, monkeypatch):
     out = cli("ask", "How much?").output
     assert "It costs ¥500. [1]" in out and "Not found: the hours" in out
     assert "listed site" in out and "8 Nov 2023" in out and "https://t.example" in out
-    assert "Claims have not been checked yet" in out
+    assert "Claims have not been checked yet" in out and "The backup model was used." in out
     assert "3 AI calls" in out and "1,234 tokens" in out
     assert "Blog" not in out and "Kinkaku-ji fee" not in out
     out = cli("ask", "How much?", "--trace").output

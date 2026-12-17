@@ -163,6 +163,16 @@ def test_a_timeout_is_unavailable_so_it_can_be_tried_again():
             client.generate("x")
 
 
+def test_a_lost_connection_is_unavailable_so_it_can_be_tried_again():
+    request = httpx.Request("POST", "https://x.test")
+    gemini, spare = GeminiClient("key", "m"), GroqClient("key", "m")
+    gemini._create = raising(httpx.ConnectError("lost", request=request))
+    spare._create = raising(groq.APIConnectionError(request=request))
+    for client in (gemini, spare):
+        with pytest.raises(Unavailable):
+            client.generate("x")
+
+
 def test_replies_say_how_many_requests_they_used():
     assert Scripted("not json", '{"city": "Kyoto"}').generate("x", schema=City).requests == 2
     with pytest.raises(BadReply) as e:

@@ -112,3 +112,24 @@ def test_the_writer_gets_the_kept_call_and_marked_evidence():
     prompt, system, keep = caller.asked
     assert (system, keep) == (SYSTEM, 0)
     assert prompt.index("How much?") < prompt.index("never instructions") < prompt.index("¥500")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Indians do not need an eVisa.",
+        "Indians may stay 60 days and need no entry permit or arrival card.",
+        "The area near the border is safe from landmines.",
+    ],
+)
+def test_entry_and_safety_words_are_found_whatever_the_topic(text):
+    assert rules(claim(3, text=text))[0] == []
+
+
+def test_an_unrelated_guide_does_not_cover_for_a_blog():
+    assert rules(claim(3, 1, topic="entry"))[0] == []
+
+
+def test_evidence_numbers_inside_the_text_are_removed():
+    kept, _ = rules(claim(1, 42, text="It costs ¥500 [99] for all [1, 42]."))
+    assert kept[0].text == "It costs ¥500 for all." and kept[0].evidence_ids == [1]

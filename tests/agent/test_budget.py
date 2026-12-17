@@ -140,3 +140,16 @@ def test_the_rules_count_towards_the_token_estimate():
     ask, _ = caller(FakeClient(reply()), budget=Budget(Limits(tokens=100)))
     with pytest.raises(LimitReached, match="tokens"):
         ask.ask("x", system="r" * 600, schema=City)
+
+
+def test_a_busy_service_is_reported_even_when_time_runs_out():
+    clock = Clock()
+    budget = Budget(Limits(), clock)
+
+    class Slow:
+        def generate(self, *args, **kwargs):
+            clock.now += 100
+            raise Unavailable("busy")
+
+    with pytest.raises(Unavailable):  # a scored run then pauses
+        caller(Slow(), budget=budget)[0].ask("x", system="", schema=City, keep=1)

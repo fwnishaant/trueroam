@@ -115,11 +115,12 @@ def _stands_in(text: str, amount: Decimal, unit: str) -> bool:
     for found in re.finditer(rf"(?<![\d.,])((?<!\w)[-−–])?({_NUMBER})(?![\d]|[.,]\d)", text):
         if _amount(found[1] or "", found[2]) != amount:
             continue
+        # Only money comes before its number, and "200 baht 300" gives 200 its unit, not 300.
         # The unit can also follow a range, such as "3-5 km".
         after = rf"(?:\s?(?:[-–—]|to)\s?{_NUMBER})?[\s-]?(?:{names})(?!\w)"
-        before = rf"(?<!\w)(?:{names})\s?$"
-        if re.match(after, text[found.end() :], re.IGNORECASE) or re.search(
-            before, text[: found.start()], re.IGNORECASE
+        before = rf"(?<!\w)(?<!\d\s)(?:{names})\s?$"
+        if re.match(after, text[found.end() :], re.IGNORECASE) or (
+            unit in MONEY and re.search(before, text[: found.start()], re.IGNORECASE)
         ):
             return True
     return False

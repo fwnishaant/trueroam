@@ -204,7 +204,13 @@ def test_the_web_limit_is_raised_before_searching(filled):
         ("Published 2023-11-08 and 08/11/2023", ["2023-11-08", "08/11/2023"]),
         ("更新日 2026年11月25日", ["2026年11月25日"]),
         ("From 1st March 2026, again from 1st March 2026", ["1st March 2026"]),
+        ("Last updated March 2019", ["March 2019"]),
+        ("Updated: 8th of November 2023", ["8th of November 2023"]),
+        ("2019年4月 and 令和5年4月1日", ["2019年4月", "令和5年4月1日"]),
+        ("ปรับปรุง 8 พ.ย. 2566", ["8 พ.ย. 2566"]),
+        ("ปรับปรุง 8 พฤศจิกายน 2566", ["8 พฤศจิกายน 2566"]),
         ("Open daily 9:00-17:00, fee 2500 yen", []),
+        ("ราคา 8 บาท 2500 คน", []),
         ("", []),
     ],
 )
@@ -225,3 +231,15 @@ def test_passages_with_a_low_score_are_left_out(filled):
     ]
     found, notes = sources(filled, index=index).run(step("guide"))
     assert len(found) == 1 and "1 " in notes[0]
+
+
+def test_a_name_shared_by_two_countries_is_not_guessed(filled):
+    shikoku = make_guide(title="Kochi (Shikoku)", page_id=8)
+    filled.replace_guides("Japan", [shikoku])
+    filled.replace_guides("India", [make_guide(title="Kochi", page_id=9, country="India")])
+    for name in ("Kōchi", "kochi"):
+        found, notes = sources(filled).run(step("climate", places=[name]))
+        assert found == [] and "more than one country" in notes[0]
+    _, notes = sources(filled).run(step("climate", places=["Kochi"]))
+    assert "more than one country" in notes[0]  # spelled as the title, so it is used, with a note
+    assert "No climate is stored for Kochi." in notes[1]

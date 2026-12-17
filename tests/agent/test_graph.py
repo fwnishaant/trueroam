@@ -236,3 +236,42 @@ def test_a_decline_keeps_its_reason_in_the_baseline_format(make):
     reply = ask("x", parts).as_baseline().reply
     assert (reply.answer, reply.declined, reply.citations) == (
         "Live prices are not covered.", True, [])  # fmt: skip
+
+
+def test_a_limit_before_grading_says_that_sources_were_found(make):
+    result = ask("x", make(plan(GUIDE)), Limits(ai_calls=2))
+    assert "could not be checked" in result.message and result.evidence
+    assert "2 AI calls" in result.trace.stopped_early
+
+
+def test_a_second_grading_keeps_what_was_useful_before(make):
+    values = [{"label": "A", "evidence_id": 1, "number": "500", "unit": "yen"}] * 2
+    item = {"kind": "sum", "values": values}
+    parts = make(
+        plan(GUIDE, GUIDE), grade(1, 2, retry=[GUIDE], calculations=[item]), grade(3), draft(4)
+    )
+    ask("x", parts)
+    assert all(f"[{i}]" in parts.client.prompts[-1] for i in (1, 2, 3))
+    assert "= 1000 yen" in parts.client.prompts[-1]
+
+
+def test_a_later_rejection_still_removes_evidence(make):
+    no = {"evidence_id": 1, "reason": "old"}
+    parts = make(plan(GUIDE), grade(1, retry=[GUIDE]), grade(2, rejected=[no]), draft(2))
+    ask("x", parts)
+    assert "[1]" not in parts.client.prompts[-1]
+
+
+def test_the_user_is_told_about_evidence_that_was_not_checked(make):
+    parts = make(plan(GUIDE), grade(1, retry=[GUIDE]), BadReply("unusable"), draft(1))
+    result = ask("x", parts)
+    assert result.claims and any("unusable" in w for w in result.warnings)
+
+
+def test_the_user_is_told_why_nothing_was_written_and_about_the_backup(make):
+    parts = make(plan(GUIDE), grade(1), QuotaExceeded("gemini"))
+    parts.backup = FakeClient(QuotaExceeded("backup"))
+    result = ask("x", parts)
+    assert result.declined and "written" in result.message
+    assert any("backup model was used" in w for w in result.warnings)
+    assert any("backup" in w and "was used" not in w for w in result.warnings)
