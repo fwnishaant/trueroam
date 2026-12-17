@@ -73,3 +73,4 @@ def test_score_counts_found_passages_and_their_rank(kyoto):
     assert (result.found, result.total) == (1, 2)
     assert result.mean_reciprocal_rank == 0.25
     assert result.missed == ["q1: Kyoto > See"]
+    assert result.lowest_score == 1

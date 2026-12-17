@@ -1,0 +1,105 @@
+import pytest
+
+from travel_agent.agent.calculate import Calculation, calculate
+from travel_agent.retrieval.lookup import Evidence
+
+
+def climate(text):
+    return Evidence(kind="climate", title="t", text=text, source_url="https://o", as_of=None)
+
+
+EVIDENCE = {
+    9: climate("Phuket. December: average high 29.3 °C, rain 135.8 mm, 12.5 rainy days"),
+    10: climate("Ko Samui. December: rain 223.1 mm"),
+    11: climate("Leh. January: average high -5.2 °C, average low -13.5 °C, rain 35.0 mm"),
+    12: climate("Entry costs ¥2,500, or 1,000 yen for residents. The walk is 3-5 km."),
+    13: climate("Sapporo: average low −10.1 °C. Altitude 3,096 m. Pass 300 baht."),
+    14: climate("Krabi: rain 135.8 mm"),
+}
+
+
+def value(evidence_id, number, unit, label="A"):
+    return {"label": label, "evidence_id": evidence_id, "number": number, "unit": unit}
+
+
+def run(kind, *values, to_unit=""):
+    return calculate(Calculation(kind=kind, values=values, to_unit=to_unit), EVIDENCE)
+
+
+def test_difference_is_exact():
+    result = run(
+        "difference", value(9, "135.8", "mm", "Phuket"), value(10, "223.1", "mm", "Ko Samui")
+    )
+    assert result.text == "Ko Samui 223.1 mm [10] - Phuket 135.8 mm [9] = 87.3 mm"
+    assert (result.kind, result.inputs) == ("calculation", [10, 9])
+    assert "[9]" in result.date_note and "[10]" in result.date_note
+
+
+def test_difference_of_negative_numbers():
+    result = run("difference", value(11, "-13.5", "°C"), value(13, "-10.1", "C"))
+    assert result.text.endswith("= 3.4 °C")
+
+
+def test_sum_and_average():
+    values = [value(9, "135.8", "mm"), value(10, "223.1", "mm"), value(14, "135.8", "mm")]
+    assert run("sum", *values).text.endswith("= 494.7 mm")
+    assert run("average", *values).text.endswith("= 164.9 mm")
+
+
+def test_rank_orders_and_keeps_ties():
+    text = run("rank", value(9, "135.8", "mm", "Phuket"), value(10, "223.1", "mm", "Ko Samui"),
+               value(14, "135.8", "mm", "Krabi"), value(11, "35.0", "mm", "Leh")).text  # fmt: skip
+    assert text == (
+        "Highest to lowest: 1. Ko Samui 223.1 mm [10]; 2. Phuket 135.8 mm [9]; "
+        "2. Krabi 135.8 mm [14]; 4. Leh 35.0 mm [11]"
+    )
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        value(9, "136", "mm"),  # rounded
+        value(9, "35.8", "mm"),  # part of another number
+        value(11, "13.5", "°C"),  # lost its minus sign
+        value(99, "135.8", "mm"),  # no such evidence
+        value(9, "about 135.8", "mm"),
+        value(9, "135.8", "°C"),  # the evidence gives it in mm
+        value(12, "-5", "km"),  # "3-5 km" is a range
+        value(9, "", "mm"),
+    ],
+)
+def test_a_number_not_in_its_evidence_is_refused(bad):
+    result = run("difference", value(10, "223.1", "mm"), bad)
+    assert isinstance(result, str) and result
+
+
+def test_thousands_and_money_signs_are_read():
+    result = run("difference", value(12, "¥2,500", "yen"), value(12, "1,000", "yen"))
+    assert result.text.endswith("= 1500 yen")
+
+
+def test_mixed_units_and_currency_are_refused():
+    assert "unit" in run("sum", value(9, "135.8", "mm"), value(9, "29.3", "°C"))
+    assert "unit" in run("sum", value(12, "2,500", "yen"), value(13, "300", "baht"))
+    assert "exchange" in run("convert", value(12, "2,500", "yen"), to_unit="USD")
+    assert isinstance(run("convert", value(9, "135.8", "mm"), to_unit="°F"), str)
+
+
+def test_convert_handles_negative_temperatures():
+    assert run("convert", value(11, "-13.5", "°C"), to_unit="°F").text == "A -13.5 °C [11] = 7.7 °F"
+
+
+def test_convert_lengths():
+    assert run("convert", value(13, "3,096", "m"), to_unit="feet").text.endswith("= 10157.5 ft")
+    assert run("convert", value(12, "5", "km"), to_unit="miles").text.endswith("= 3.1 mi")
+
+
+@pytest.mark.parametrize("kind", ["difference", "sum", "average", "rank"])
+def test_one_value_is_not_enough(kind):
+    assert "two" in run(kind, value(9, "135.8", "mm"))
+
+
+def test_a_difference_takes_exactly_two():
+    three = [value(9, "135.8", "mm"), value(10, "223.1", "mm"), value(14, "135.8", "mm")]
+    assert isinstance(run("difference", *three), str)
+    assert isinstance(run("convert", to_unit="°F"), str)

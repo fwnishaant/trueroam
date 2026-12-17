@@ -216,3 +216,12 @@ def test_the_same_page_under_two_addresses_is_kept_once(filled):
     web = FakeWeb(["https://www.mofa.go.jp/visa", "https://mofa.go.jp/visa?page=2"])
     found, _ = sources(filled, web).run(step("web", topic="entry"))
     assert [e.source_url for e in found] == ["https://www.mofa.go.jp/visa"]
+
+
+def test_passages_with_a_low_score_are_left_out(filled):
+    index = FakeIndex(build_passages(filled.get_place("Kyoto"))[:2])
+    index.search = lambda question, limit: [
+        Hit(passage=p, score=s) for p, s in zip(index.passages, (0.9, 0.05), strict=True)
+    ]
+    found, notes = sources(filled, index=index).run(step("guide"))
+    assert len(found) == 1 and "1 " in notes[0]

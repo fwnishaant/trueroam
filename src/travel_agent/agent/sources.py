@@ -20,6 +20,9 @@ from travel_agent.retrieval.lookup import (
 from travel_agent.store import Store
 
 GUIDE_LIMIT = 6
+# The highest cut-off that keeps every expected passage of the development questions. The lowest of
+# them scores 0.416. `tra eval-search` shows this number.
+MIN_SCORE = 0.41
 # Anyone can publish on these, so an address there says nothing about who wrote the page.
 SHARED_HOSTS = {
     "facebook.com", "instagram.com", "youtube.com", "twitter.com", "x.com", "tiktok.com",
@@ -91,7 +94,9 @@ class Sources:
         notes = [f"No stored guide is named {name!r}." for name in unknown]
         if step.source == "guide":
             hits = self.index.search(step.question, limit=GUIDE_LIMIT)
-            found = [guide_evidence(hit.passage) for hit in hits]
+            found = [guide_evidence(hit.passage) for hit in hits if hit.score >= MIN_SCORE]
+            if weak := len(hits) - len(found):
+                notes.append(f"{weak} guide passages were too far from {step.question!r}.")
         elif step.source == "facts":
             found = [e for c in self._countries(places) for e in country_facts(c, self.store)]
         elif step.source == "climate":

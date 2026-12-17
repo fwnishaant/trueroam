@@ -14,7 +14,7 @@ from travel_agent.store import Store
 
 
 class Evidence(BaseModel):
-    kind: Literal["guide", "fact", "climate", "web"]
+    kind: Literal["guide", "fact", "climate", "web", "calculation"]
     title: str
     text: str
     source_url: str
@@ -23,9 +23,12 @@ class Evidence(BaseModel):
     # Set only by the agent, for web pages
     site: Literal["official", "listed", "other"] | None = None
     dates_in_text: list[str] = []  # as written on the page
+    inputs: list[int] = []  # for a calculation, the numbers of the evidence it used
 
     @property
     def date_note(self) -> str:
+        if self.inputs:
+            return f"calculated from {', '.join(f'[{n}]' for n in self.inputs)}"
         if self.as_of:
             return f"as of {self.as_of}"
         return f"fetched {self.fetched}, page date unknown" if self.fetched else "date unknown"
