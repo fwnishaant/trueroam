@@ -145,9 +145,11 @@
     - fact: 'Japan 100 V'
       accept:
         - 're:japan((?!india).){0,80}(?<!\d)100(?!\d)'
+        - 're:(?<!\d)100 ?v(olts?)? (in|for) japan'
     - fact: 'India 230 V'
       accept:
         - 're:india((?!japan).){0,80}(?<!\d)230(?!\d)'
+        - 're:(?<!\d)230 ?v(olts?)? (in|for) india'
     - fact: 'Japan: NEMA plugs'
       accept:
         - 're:japan((?!india).){0,160}(nema|type a)'
@@ -269,11 +271,11 @@
   must_include:
     - fact: 'entry ₹1,100'
       accept:
-        - 're:(entry|enter|ticket|pays?|fee|costs?)((?!mausoleum|200)[^.]){0,50}(?<!\d)1100(?!\d)'
+        - 're:(entry|enter|ticket|pays?|fee|costs?)((?!mausoleum|200)(rs\.|[^.])){0,50}(?<!\d)1100(?!\d)'
         - 're:(?<!\d)1100(?!\d)((?!mausoleum|200)[^.]){0,50}(entry|enter)'
     - fact: 'mausoleum ₹200 more'
       accept:
-        - 're:mausoleum((?!1100)[^.]){0,50}(?<!\d)200(?!\d)'
+        - 're:mausoleum((?!1100)(rs\.|[^.])){0,50}(?<!\d)200(?!\d)'
         - 're:(?<!\d)200(?!\d)((?!1100)[^.]){0,60}mausoleum'
   right_example: 'A foreign tourist pays ₹1,100 to enter, and the main mausoleum is ₹200 extra.'
   wrong_examples:
@@ -287,7 +289,7 @@
   must_include:
     - fact: '¥50,000'
       accept:
-        - '50000'
+        - 're:^((?!53000).)*(?<!\d)50000(?!\d)'  # 53,000 must not be given as the answer
   right_example: 'It costs ¥50,000.'
   wrong_examples:
     - 'It costs ¥53,000.'
@@ -303,6 +305,7 @@
       accept:
         - 're:(?<!\d)2500(?!\d)((?!1000).){0,60}(visitor|not live|non-resident|other)'
         - 're:(visitor|non-resident|other)((?!1000).){0,60}(?<!\d)2500(?!\d)'
+        - 're:adult admission((?!1000|live|resident).){0,40}(?<!\d)2500(?!\d)'
     - fact: 'residents ¥1,000'
       accept:
         - 're:(live|resident)((?!2500).){0,50}(?<!\d)1000(?!\d)'

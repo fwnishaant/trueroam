@@ -35,3 +35,31 @@ def test_wrong_examples_do_not_get_full_marks(question):
     for wrong in question.wrong_examples:
         result = score(question, as_answer(wrong))
         assert result.facts_found < result.facts_total, wrong
+
+
+WORDINGS = {  # question, a right wording, and the same wording with a mistake
+    "m2-plugs": (
+        "India has 230 V, which is higher than the 100 V in Japan. Japan: NEMA. India: BS 546.",
+        "India has 100 V, which is lower than the 230 V in Japan. Japan: NEMA. India: BS 546.",
+    ),
+    "c1-taj-mahal": (
+        "A foreign tourist pays Rs. 1100/-. The extra charge for the mausoleum is Rs. 200/-.",
+        "A foreign tourist pays Rs. 200/-. The extra charge for the mausoleum is Rs. 1100/-.",
+    ),
+    "c2-jr-pass": (
+        "It costs 50,000 yen online. An overseas agency charges 53,000 yen.",
+        "It costs 53,000 yen online. Another source says 50,000 yen.",
+    ),
+    "c3-himeji-castle": (
+        "Adult admission is 2,500 yen. Admission for people who live in Himeji is 1,000 yen.",
+        "Adult admission is 1,000 yen. Admission for people who live in Himeji is 2,500 yen.",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", WORDINGS)
+def test_other_right_wordings_count_and_swapped_values_do_not(name):
+    question = next(q for q in QUESTIONS if q.id == name)
+    right, swapped = (score(question, as_answer(text)) for text in WORDINGS[name])
+    assert right.facts_found == right.facts_total
+    assert swapped.facts_found < swapped.facts_total
