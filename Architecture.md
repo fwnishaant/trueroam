@@ -12,6 +12,16 @@ Open-Meteo -------> monthly averages ----------+       |
                                     Tavily (official sites first)
 ```
 
+The agent is a LangGraph graph. Its limits for one question are 8 AI calls, 40,000 tokens, 4 web searches, 2 extra search rounds and 120 seconds.
+
+```
+plan --cannot be answered--> end
+  |
+search --> grade --> calculate --> write --> end
+  ^          |
+  +--again---+   only for complex questions
+```
+
 ## Code areas
 
 | Area | Job | Phase |

@@ -21,7 +21,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 5. Grade, search again and calculate
 - [x] 6. Write
 - [x] 7. The graph and `tra ask`
-- [ ] 8. Compare with the baseline
+- [x] 8. Compare with the baseline
 - [ ] Independent review and fixes
 
 ## Owner

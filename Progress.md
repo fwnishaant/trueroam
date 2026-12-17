@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3 is being built. The owner approved the 8 hard questions and the official sites list on 2026-12-17.
+**Now:** Phase 3 is built and scored. The independent review comes next.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -16,6 +16,8 @@
 - **2026-12-17:** The owner approved the Phase 3 plan. The 8 hard questions and the official sites list are written, and every answer was checked against the database or the official page.
 - **2026-12-17:** Phase 3 tasks 2 to 6 are built: limits, planner, sources, grading, calculations and writing. Tried by a test script on six development questions: the four answers have the right numbers, and the other two were declined correctly.
 - **2026-12-17:** `tra ask` works (task 7). Three new questions, in neither question file, were answered correctly against their evidence in 10 to 28 seconds with 3 AI calls each.
+- **2026-12-17:** The owner approved the 8 hard questions and the official sites list.
+- **2026-12-17:** Both systems answered all 28 questions twice. **The agent does not beat the baseline on the 8 unseen questions** (9 of 16 against 11 of 16). It does better at citing official sites (3 of 3 against 0 of 3): [what reading the answers showed](docs/reports/phase-3-agent.md).
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
@@ -29,6 +31,14 @@
 - **2026-12-16, a stopped guide reload could leave an old search index in use.** Search now refuses until `tra index` is run.
 - **2026-12-16, rare characters in web text could lose saved answers.** Saved runs now read them correctly, and a damaged file is refused, not overwritten.
 - **2026-12-16, a paused test could continue with changed data.** It now refuses if the search index, stored facts or prompt changed.
+- **2026-12-17, a fix that made an answer wrong.** Telling the answer writer today's date made it give the wrong rail pass price in 8 of 8 tests. The date was removed.
+- **2026-12-17, the answer key accepted a wrong rail pass price.** It passed any answer that contained 50,000. It now refuses 53,000 as the answer.
+
+## Known gaps in the agent
+- It sometimes throws away evidence for one part of a question, and does not search again for it.
+- It gives normal opening hours from guides and misses temporary closures.
+- It can add a condition from the question to a source that does not state it, such as "bought online". Phase 4's claim check should catch this.
+- It declines a question with a wrong idea in it, but does not explain what is wrong.
 
 ## Known small gaps
 - Dates of 12 festival entries, fax numbers and image names are not saved.
