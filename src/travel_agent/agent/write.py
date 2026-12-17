@@ -1,6 +1,7 @@
 """Writes the answer as separate claims, and applies the rules that the AI cannot skip."""
 
 import re
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
@@ -26,7 +27,10 @@ Choosing between sources:
 sites.
 - When sources disagree, give the value of the best source first. Then add a claim that says which \
 source gives another value.
-- An old page is not current. Do not call a value current when a date on its page is old.
+- An old page is not current. Do not call a value current when a date on its page is old. A \
+change dated before today has already happened.
+- When a price or rule depends on where or how something is bought, or on who is asking, give the \
+one that fits the question, and say what any other one is for.
 
 topic: entry for visas and border rules, safety for warnings, health and emergency numbers, price \
 for costs, hours for opening times and closing days, and other for the rest.
@@ -62,8 +66,8 @@ class Removed(BaseModel):
     reason: str
 
 
-def write(question: str, evidence: dict[int, Evidence], caller: Caller) -> Draft:
-    prompt = f"Question: {question}\n\n{evidence_block(evidence)}"
+def write(question: str, evidence: dict[int, Evidence], caller: Caller, today: date) -> Draft:
+    prompt = f"Today is {today}. Question: {question}\n\n{evidence_block(evidence)}"
     return caller.ask(prompt, system=SYSTEM, schema=Draft)
 
 

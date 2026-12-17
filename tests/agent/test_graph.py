@@ -199,6 +199,18 @@ def test_no_evidence_is_a_decline_without_more_ai_calls(make):
     assert result.trace.ai_calls == 1
 
 
+def test_a_decline_says_what_was_searched_for(make):
+    parts = make(plan(GUIDE, GUIDE), grade(rejected=[{"evidence_id": 1, "reason": "other"}]))
+    assert "Searched for: Kinkaku-ji price" in ask("x", parts).message
+    assert ask("x", make(plan(GUIDE), grade())).message.count("Kinkaku-ji") == 1
+
+
+def test_the_writer_knows_todays_date(make):
+    parts = make(plan(GUIDE), grade(1), draft(1))
+    ask("x", parts)
+    assert "Today is 2026-12-17" in parts.client.prompts[-1]
+
+
 def test_online_tracing_is_off_even_when_the_computer_turns_it_on(make, monkeypatch):
     from langsmith import utils
 

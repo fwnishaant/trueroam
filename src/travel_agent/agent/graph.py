@@ -209,11 +209,12 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
         if not state["useful"]:
             # The first note can say that a place has no guide, which explains the gap.
             unknown = [n for n in state["notes"] if n.startswith("No stored guide is named")]
-            reason = "No source with an answer was found."
+            asked = "; ".join(dict.fromkeys(s.question for s in state["plan"].steps))
+            reason = f"No source with an answer was found. Searched for: {asked}"
             return {"declined": True, "message": " ".join([reason, *dict.fromkeys(unknown)])}
         useful = {i: state["evidence"][i] for i in sorted(state["useful"])}
         try:
-            draft = write(state["question"], useful, caller)
+            draft = write(state["question"], useful, caller, parts.today)
         except LimitReached as limit:
             stopped = state.get("stopped_early") or str(limit)
             return {"declined": True, "message": NOT_WRITTEN, "stopped_early": stopped}
