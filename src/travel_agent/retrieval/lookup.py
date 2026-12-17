@@ -62,32 +62,41 @@ def months_in(question: str) -> list[int]:
 
 def lookup(question: str, store: Store) -> list[Evidence]:
     places = [store.get_place(title) for title in places_in(question, store.all_titles())]
-    months = months_in(question) or list(range(1, 13))
-    evidence = [_climate(place, months) for place in places if place.climate]
+    months = months_in(question)
+    evidence = [item for place in places if (item := climate(place, months))]
     for country in dict.fromkeys(place.country for place in places):
-        for fact in store.get_facts(country):
-            name = fact.name.replace("_", " ")
-            note = f" ({fact.note})" if fact.note else ""
-            evidence.append(
-                Evidence(
-                    kind="fact",
-                    title=f"{country}: {name}",
-                    text=f"{country} {name}: {fact.value}{note}",
-                    source_url=fact.source_url,
-                    as_of=fact.retrieved_at.date(),
-                )
-            )
+        evidence += country_facts(country, store)
     return evidence
 
 
-def _climate(place: PlaceProfile, months: list[int]) -> Evidence:
+def country_facts(country: str, store: Store) -> list[Evidence]:
+    evidence = []
+    for fact in store.get_facts(country):
+        name = fact.name.replace("_", " ")
+        note = f" ({fact.note})" if fact.note else ""
+        evidence.append(
+            Evidence(
+                kind="fact",
+                title=f"{country}: {name}",
+                text=f"{country} {name}: {fact.value}{note}",
+                source_url=fact.source_url,
+                as_of=fact.retrieved_at.date(),
+            )
+        )
+    return evidence
+
+
+def climate(place: PlaceProfile, months: list[int]) -> Evidence | None:
+    """Monthly averages, for all twelve months when none is named."""
+    if not place.climate:
+        return None
     source, by_month = place.climate_source, {m.month: m for m in place.climate}
     lines = [
         f"{place.title}, {place.country}: monthly averages for "
         f"{source.first_day.year} to {source.last_day.year}. "
         "Rainy days are a weather model's estimate and can be too high."
     ]
-    for m in (by_month[n] for n in months if n in by_month):
+    for m in (by_month[n] for n in months or range(1, 13) if n in by_month):
         lines.append(
             f"{month_name[m.month]}: average high {m.avg_high_c} °C, average low {m.avg_low_c} °C, "
             f"rain {m.avg_rain_mm} mm, {m.avg_rainy_days} rainy days"

@@ -4,7 +4,8 @@ import pytest
 from conftest import make_guide
 
 from travel_agent.models import ClimateMonth, ClimateSource, CountryFact
-from travel_agent.retrieval.lookup import lookup, months_in, places_in
+from travel_agent.retrieval.lookup import climate as climate_evidence
+from travel_agent.retrieval.lookup import country_facts, lookup, months_in, places_in
 
 TITLES = {
     "Goa": "Goa", "Mumbai": "Mumbai", "Bombay": "Mumbai", "Chiang Mai": "Chiang Mai",
@@ -127,3 +128,32 @@ def test_country_and_old_name_are_recognised(filled):
 
 def test_question_without_a_known_place_finds_nothing(filled):
     assert lookup("What should I pack?", filled) == []
+
+
+CURRENCY = "Japan currency: yen"
+EMERGENCY = "Japan emergency number: 119 (ambulance and fire)"
+JULY = (
+    "Kyoto, Japan: monthly averages for 2016 to 2025. Rainy days are a weather model's estimate "
+    "and can be too high.\nJuly: average high 27.0 °C, average low 10.0 °C, rain 50.5 mm, "
+    "7.1 rainy days"
+)
+
+
+@pytest.mark.parametrize(
+    "question, expected",
+    [
+        ("Is Kyoto wet in July?", [JULY, CURRENCY, EMERGENCY]),
+        ("Nara in July", [CURRENCY, EMERGENCY]),
+        ("is kyoto wet in july?", []),
+    ],
+)
+def test_baseline_lookup_is_unchanged(filled, question, expected):
+    assert [e.text for e in lookup(question, filled)] == expected
+
+
+def test_facts_and_climate_can_be_asked_for_alone(filled):
+    assert [e.text for e in country_facts("Japan", filled)] == [CURRENCY, EMERGENCY]
+    assert country_facts("Atlantis", filled) == []
+    assert climate_evidence(filled.get_place("Kyoto"), [7]).text == JULY
+    assert len(climate_evidence(filled.get_place("Kyoto"), []).text.split("\n")) == 13
+    assert climate_evidence(filled.get_place("Nara"), [7]) is None

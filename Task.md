@@ -16,7 +16,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 ## Phase 3: Agent
 - [x] 1. Harder questions and official sites (the owner's check is still open)
 - [x] 2. Limits and dependable AI calls
-- [ ] 3. Plan
+- [x] 3. Plan
 - [ ] 4. Sources
 - [ ] 5. Grade, search again and calculate
 - [ ] 6. Write
