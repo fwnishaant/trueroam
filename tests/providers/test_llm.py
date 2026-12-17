@@ -1,5 +1,6 @@
 from types import SimpleNamespace as Fake
 
+import groq
 import httpx
 import pytest
 from google.genai import errors as gemini_errors
@@ -145,3 +146,25 @@ def test_busy_or_broken_service_is_unavailable(status):
     for client in (gemini, groq):
         with pytest.raises(Unavailable, match=str(status)):
             client.generate("hi")
+
+
+def test_requests_time_out_after_a_minute():
+    assert GeminiClient("key", "m").client._api_client._http_options.timeout == 60_000
+    assert GroqClient("key", "m").client.timeout == 60
+
+
+def test_a_timeout_is_unavailable_so_it_can_be_tried_again():
+    request = httpx.Request("POST", "https://x.test")
+    gemini, spare = GeminiClient("key", "m"), GroqClient("key", "m")
+    gemini._create = raising(httpx.ReadTimeout("slow", request=request))
+    spare._create = raising(groq.APITimeoutError(request=request))
+    for client in (gemini, spare):
+        with pytest.raises(Unavailable):
+            client.generate("x")
+
+
+def test_replies_say_how_many_requests_they_used():
+    assert Scripted("not json", '{"city": "Kyoto"}').generate("x", schema=City).requests == 2
+    with pytest.raises(BadReply) as e:
+        Scripted("bad", "bad").generate("x", schema=City)
+    assert (e.value.requests, e.value.tokens) == (2, 30)

@@ -4,7 +4,7 @@ from collections.abc import Callable
 
 from pydantic import BaseModel
 
-from travel_agent.providers.llm import LLMClient, ProviderError
+from travel_agent.providers.llm import LLMClient, ProviderError, QuotaExceeded
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import GuideIndex
 from travel_agent.retrieval.lookup import Evidence, lookup
@@ -67,6 +67,8 @@ def answer(
                     fetched=result.fetched_at.date(),
                 )
             )
+    except QuotaExceeded:  # stop before the AI call, so no Gemini request is wasted
+        raise
     except ProviderError:
         web_failed = True
     reply = client.generate(_prompt(question, evidence), system=SYSTEM, schema=BaselineReply)

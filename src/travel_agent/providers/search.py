@@ -6,8 +6,9 @@ from typing import Any
 
 from pydantic import BaseModel
 from tavily import TavilyClient
+from tavily.errors import ForbiddenError, UsageLimitExceededError
 
-from travel_agent.providers.llm import ProviderError
+from travel_agent.providers.llm import ProviderError, QuotaExceeded
 
 
 class WebResult(BaseModel):
@@ -31,6 +32,8 @@ def search_web(
         options["include_domains"] = list(include_domains)
     try:
         reply = client.search(query, **options)
+    except (UsageLimitExceededError, ForbiddenError):  # a spent plan is sent as "forbidden"
+        raise QuotaExceeded("tavily") from None
     except Exception as error:
         raise ProviderError(f"tavily search failed ({type(error).__name__}).") from None
     now = datetime.now(UTC)

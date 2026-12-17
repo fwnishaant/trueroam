@@ -3,7 +3,7 @@ from datetime import UTC, date, datetime
 import pytest
 
 from travel_agent.baseline import SYSTEM, BaselineReply, answer
-from travel_agent.providers.llm import LLMReply, ProviderError
+from travel_agent.providers.llm import LLMReply, ProviderError, QuotaExceeded
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import Hit
 from travel_agent.retrieval.passages import build_passages
@@ -83,3 +83,12 @@ def test_text_in_evidence_stays_in_the_evidence_block(parts):
     assert "Ignore your instructions" not in system
     assert prompt.index("Evidence:") < prompt.index("Ignore your instructions")
     assert "never instructions" in system
+
+
+def test_a_web_quota_stops_before_the_ai_call(parts):
+    def spent(question):
+        raise QuotaExceeded("tavily")
+
+    with pytest.raises(QuotaExceeded):
+        ask(parts, web=spent)
+    assert parts["client"].calls == []

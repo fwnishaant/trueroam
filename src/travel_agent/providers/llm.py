@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 import groq
+import httpx
 from google import genai
 from google.genai import errors as gemini_errors
 from google.genai import types as gemini_types
@@ -29,10 +30,15 @@ class Unavailable(ProviderError):
 
 
 TEMPORARY = {500, 502, 503, 504}
+TIMEOUT_S = 60
 
 
 class BadReply(ProviderError):
     """The model's reply was empty or did not match the requested format, twice."""
+
+    def __init__(self, message: str, requests: int = 2, tokens: int = 0):
+        super().__init__(message)
+        self.requests, self.tokens = requests, tokens
 
 
 class LLMReply(BaseModel):
@@ -43,6 +49,7 @@ class LLMReply(BaseModel):
     input_tokens: int
     output_tokens: int
     latency_ms: int
+    requests: int = 1  # 2 when the first reply was unusable
 
 
 class LLMClient(Protocol):
@@ -74,7 +81,7 @@ class StructuredClient:
         self, prompt: str, *, system: str = "", schema: type[BaseModel] | None = None
     ) -> LLMReply:
         started, tokens_in, tokens_out = time.perf_counter(), 0, 0
-        for _ in range(2):
+        for requests in (1, 2):
             raw = self._send(prompt, system, schema)
             tokens_in += raw.input_tokens
             tokens_out += raw.output_tokens
@@ -92,8 +99,12 @@ class StructuredClient:
                 input_tokens=tokens_in,
                 output_tokens=tokens_out,
                 latency_ms=round((time.perf_counter() - started) * 1000),
+                requests=requests,
             )
-        raise BadReply(f"{self.provider} {self.model} gave an unusable reply twice.")
+        raise BadReply(
+            f"{self.provider} {self.model} gave an unusable reply twice.",
+            tokens=tokens_in + tokens_out,
+        )
 
 
 class GeminiClient(StructuredClient):
@@ -101,7 +112,9 @@ class GeminiClient(StructuredClient):
 
     def __init__(self, api_key: str, model: str):
         super().__init__(model)
-        self.client = genai.Client(api_key=api_key)
+        self.client = genai.Client(
+            api_key=api_key, http_options=gemini_types.HttpOptions(timeout=TIMEOUT_S * 1000)
+        )
         self._create = self.client.models.generate_content
 
     def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
@@ -125,6 +138,8 @@ class GeminiClient(StructuredClient):
                 raise QuotaExceeded(self.provider, _gemini_wait(error.details)) from None
             kind = Unavailable if error.code in TEMPORARY else ProviderError
             raise kind(f"gemini request failed (status {error.code}).") from None
+        except httpx.TimeoutException:
+            raise Unavailable("gemini did not answer in time.") from None
         except Exception as error:
             raise ProviderError(f"gemini request failed ({type(error).__name__}).") from None
 
@@ -152,7 +167,7 @@ class GroqClient(StructuredClient):
 
     def __init__(self, api_key: str, model: str):
         super().__init__(model)
-        self.client = groq.Groq(api_key=api_key, max_retries=0)
+        self.client = groq.Groq(api_key=api_key, max_retries=0, timeout=TIMEOUT_S)
         self._create = self.client.chat.completions.with_raw_response.create
         self.limits: dict[str, str] = {}
 
@@ -186,5 +201,7 @@ class GroqClient(StructuredClient):
                 return RawReply("", 0, 0)  # unusable reply: the shared retry handles it
             kind = Unavailable if error.status_code in TEMPORARY else ProviderError
             raise kind(f"groq request failed (status {error.status_code}).") from None
+        except groq.APITimeoutError:
+            raise Unavailable("groq did not answer in time.") from None
         except Exception as error:
             raise ProviderError(f"groq request failed ({type(error).__name__}).") from None
