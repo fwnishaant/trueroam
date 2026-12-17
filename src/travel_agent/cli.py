@@ -43,6 +43,7 @@ OVERRIDES_FILE = PROJECT_ROOT / "config" / "fact_overrides.yaml"
 PARENTS_FILE = PROJECT_ROOT / "config" / "parent_overrides.yaml"
 CLIMATE_POINTS_FILE = PROJECT_ROOT / "config" / "climate_points.yaml"
 QUESTIONS_FILE = PROJECT_ROOT / "evals" / "dev_questions.yaml"
+HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 

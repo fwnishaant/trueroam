@@ -13,6 +13,17 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 8. Place profiles, coverage report and accuracy check
 - [x] Independent review and fixes
 
+## Phase 3: Agent
+- [x] 1. Harder questions and official sites (the owner's check is still open)
+- [ ] 2. Limits and dependable AI calls
+- [ ] 3. Plan
+- [ ] 4. Sources
+- [ ] 5. Grade, search again and calculate
+- [ ] 6. Write
+- [ ] 7. The graph and `tra ask`
+- [ ] 8. Compare with the baseline (needs the owner's check of task 1)
+- [ ] Independent review and fixes
+
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
 - [x] Add them to `.env`
@@ -21,7 +32,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Review the [Phase 2 plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
 - [x] Check the [20 development questions](evals/dev_questions.yaml) and their expected answers
 - [x] Approve Phase 2
-- [ ] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
+- [x] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
+- [ ] Check the [8 hard questions](evals/hard_questions.yaml), their answers and the [official sites](config/official_sites.yaml)
 
 ## Later phases
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)

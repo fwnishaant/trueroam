@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 2 is approved. Waiting for the owner to review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md).
+**Now:** Phase 3 is being built. Waiting for the owner to check the [8 hard questions](evals/hard_questions.yaml) and the [official sites](config/official_sites.yaml).
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -13,6 +13,7 @@
 - **2026-12-16:** Local search works over 65,368 passages. Re-ranked search found 13 of 13 expected passages: [search scores](docs/reports/phase-2-search.md).
 - **2026-12-16:** The owner approved the 20 development questions. The baseline was scored on them: [scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md).
 - **2026-12-16:** The owner approved Phase 2. Five test searches showed that free web search can read official sites, and that official pages can be old.
+- **2026-12-17:** The owner approved the Phase 3 plan. The 8 hard questions and the official sites list are written, and every answer was checked against the database or the official page.
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.

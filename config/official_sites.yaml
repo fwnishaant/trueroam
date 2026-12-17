@@ -1,0 +1,54 @@
+# Official sites by country and topic. A site counts with all its subdomains.
+# Each was opened on 2026-12-17, and is run by the government, or by the operator or sight itself.
+# Left out because who runs them could not be confirmed: immigration.go.th, dnp.go.th and
+# railway.co.th (blocked or not answering), transport.co.th, asi.gov.in and aai.aero.
+# Sites needed only by the hard questions are left out too, so the list does not favour the agent.
+Japan:
+  entry:
+    - mofa.go.jp  # Ministry of Foreign Affairs
+    - moj.go.jp  # Immigration Services Agency, under the Ministry of Justice
+    - customs.go.jp  # Japan Customs
+    - digital.go.jp  # Digital Agency, for Visit Japan Web
+  advice:
+    - japan.travel  # Japan National Tourism Organization
+    - jma.go.jp  # Japan Meteorological Agency
+  transport:
+    - japanrailpass.net  # JR Group, Japan Rail Pass
+    - jreast.co.jp  # JR East
+    - jr-central.co.jp  # JR Central
+    - westjr.co.jp  # JR West
+    - jrhokkaido.co.jp  # JR Hokkaido
+    - jr-shikoku.co.jp  # JR Shikoku
+    - jrkyushu.co.jp  # JR Kyushu
+  sights:
+    - himejicastle.jp  # Himeji Castle
+    - city.himeji.lg.jp  # Himeji City, which runs the castle
+    - kunaicho.go.jp  # Imperial Household Agency, for the palaces
+    - bunka.go.jp  # Agency for Cultural Affairs
+Thailand:
+  entry:
+    - mfa.go.th  # Ministry of Foreign Affairs
+    - thaievisa.go.th  # Thailand e-Visa
+    - tdac.immigration.go.th  # Thailand Digital Arrival Card
+  advice:
+    - tourismthailand.org  # Tourism Authority of Thailand
+    - tat.or.th  # Tourism Authority of Thailand
+    - tmd.go.th  # Thai Meteorological Department
+  transport:
+    - airportthai.co.th  # Airports of Thailand
+  sights:
+    - finearts.go.th  # Fine Arts Department, for historical parks and museums
+India:
+  entry:
+    - indianvisaonline.gov.in  # Indian e-Visa
+    - mha.gov.in  # Ministry of Home Affairs, with the Bureau of Immigration
+    - mea.gov.in  # Ministry of External Affairs
+  advice:
+    - incredibleindia.gov.in  # Ministry of Tourism
+    - imd.gov.in  # India Meteorological Department
+  transport:
+    - indianrail.gov.in  # Indian Railways
+    - irctc.co.in  # Indian Railways ticket sales
+  sights:
+    - tajmahal.gov.in  # Taj Mahal
+    - asi.nic.in  # Archaeological Survey of India

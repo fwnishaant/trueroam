@@ -1,0 +1,227 @@
+# 8 harder questions, only for comparing the agent with the baseline. Never tune on them.
+# Each needs at least three pieces of evidence, from at least two places or kinds of source.
+# The format is explained in dev_questions.yaml. Written before any agent code existed.
+
+# --- 2 that rank places by climate ---
+- id: h1-june-rain
+  kind: multi
+  question: Put Goa, Mumbai, Kochi and Bengaluru in order from least to most rain in an average June from 2016 to 2025, with the amount for each. How much more does the wettest get than the driest?
+  must_include:
+    - fact: 'order: Bengaluru, Mumbai, Kochi, Goa'
+      accept:
+        - 're:bengaluru.*mumbai.*kochi.*goa'
+    - fact: 'Bengaluru 135.9 mm'
+      accept:
+        - 're:bengaluru((?!mumbai|kochi|goa).){0,60}(?<![\d.])(135\.9|136)(?!\d)'
+    - fact: 'Mumbai 461.0 mm'
+      accept:
+        - 're:mumbai((?!bengaluru|kochi|goa).){0,60}(?<![\d.])461(?!\d)'
+    - fact: 'Kochi 500.6 mm'
+      accept:
+        - 're:kochi((?!bengaluru|mumbai|goa).){0,60}(?<![\d.])(500\.6|501)(?!\d)'
+    - fact: 'Goa 791.3 mm'
+      accept:
+        - 're:goa((?!bengaluru|mumbai|kochi).){0,60}(?<![\d.])791(\.3)?(?!\d)'
+    - fact: '655.4 mm more'
+      accept:
+        - '655.4'
+        - '655'
+  right_example: 'From least to most: Bengaluru 135.9 mm, Mumbai 461.0 mm, Kochi 500.6 mm, Goa 791.3 mm. Goa gets 655.4 mm more than Bengaluru.'
+  wrong_examples:
+    - 'From least to most: Bengaluru 135.9 mm, Kochi 461.0 mm, Mumbai 500.6 mm, Goa 791.3 mm. Goa gets 655.4 mm more than Bengaluru.'
+  source_urls:
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=12.97662&longitude=77.60013&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=19.0318&longitude=72.8487&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=9.94501&longitude=76.25134&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=15.498889&longitude=73.827778&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+  checked_on: 2026-12-17
+  note: 791.3 - 135.9 = 655.4 mm.
+
+- id: h2-january-cold
+  kind: multi
+  question: Of Sapporo, Nikko, Hakone and Kanazawa, which has the coldest average low in January, which gets the most rain and snow that month, and how many degrees colder is the coldest one than Nikko? Use averages for 2016 to 2025.
+  must_include:
+    - fact: 'coldest: Sapporo, -10.1 °C'
+      accept:
+        - 're:sapporo((?!nikko|hakone|kanazawa).){0,100}(-|−|–|minus )10\.1(?!\d)'
+        - 're:(-|−|–|minus )10\.1 ?(°c?|degrees)?( celsius)? (in|for) sapporo'
+    - fact: 'wettest: Kanazawa, 198.8 mm'
+      accept:
+        - 're:kanazawa((?!nikko|hakone|sapporo).){0,100}(?<![\d.])(198\.8|199)(?!\d)'
+        - 're:(?<![\d.])(198\.8|199)( mm)? (in|for) kanazawa'
+    - fact: '5.5 °C colder than Nikko'
+      accept:
+        - '5.5'
+  right_example: 'Sapporo has the coldest average low, -10.1 °C. That is 5.5 °C colder than Nikko. Kanazawa gets the most rain and snow, 198.8 mm.'
+  wrong_examples:
+    - 'Sapporo has the coldest average low, -10.1 °C. That is 14.7 °C colder than Nikko. Kanazawa gets the most rain and snow, 198.8 mm.'
+    - 'Nikko has the coldest average low, -10.1 °C, 5.5 °C colder than the next. Hakone gets the most rain and snow, 198.8 mm.'
+  source_urls:
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=43.06136&longitude=141.35439&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=36.75&longitude=139.6&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=35.1833&longitude=139.0333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=36.566&longitude=136.65&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+  checked_on: 2026-12-17
+  note: Nikko's average low is -4.6 °C, and -4.6 - (-10.1) = 5.5. Hakone -3.5 °C, Kanazawa 0.1 °C.
+
+# --- 2 that join a route with opening days ---
+- id: h3-otaru-wednesday
+  kind: multi
+  question: I land at New Chitose Airport and take the Airport Rapid to Sapporo. The next day is an ordinary Wednesday, and I take the fastest train to Otaru. According to Wikivoyage, how long is each ride, and which is closed that day, the Otaru City Museum or the Bank of Japan Otaru Museum?
+  must_include:
+    - fact: 'New Chitose to Sapporo 45 minutes'
+      accept:
+        - 're:chitose((?!otaru).){0,100}(?<!\d)45[ -]?min'
+        - 're:(?<!\d)45[ -]?min\w* from new chitose'
+    - fact: 'Sapporo to Otaru 30 minutes'
+      accept:
+        - 're:otaru((?!chitose).){0,80}(?<!\d)30[ -]?min'
+        - 're:(?<!\d)30[ -]?min\w* (from sapporo )?(to|for) otaru'
+    - fact: 'the Bank of Japan museum is closed'
+      accept:
+        - 're:bank of japan((?!city museum|open).){0,80}clos'
+        - 're:closed( on (that )?wednesdays?)?( is|:)? the bank of japan'
+  right_example: 'New Chitose to Sapporo takes 45 minutes. Sapporo to Otaru takes 30 minutes. The Bank of Japan Otaru Museum is closed on Wednesdays.'
+  wrong_examples:
+    - 'New Chitose to Sapporo takes 30 minutes. Sapporo to Otaru takes 45 minutes. The Bank of Japan Otaru Museum is closed on Wednesdays.'
+    - 'New Chitose to Sapporo takes 45 minutes. Sapporo to Otaru takes 30 minutes. The Otaru City Museum is closed, the Bank of Japan Otaru Museum is open.'
+  gold:
+    - {place: Sapporo, section: Get in > By plane, contains: "New Chitose to Sapporo Station (45 min"}
+    - {place: Otaru, section: Get in > By train > From Sapporo, contains: takes 30 minutes from Sapporo}
+    - {place: Otaru, section: See, listing: The Bank of Japan Otaru Museum, contains: Closed Wed}
+    - {place: Otaru, section: See, listing: Otaru City Museum, contains: closed Tue}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Sapporo&oldid=5417464", "https://en.wikivoyage.org/w/index.php?title=Otaru&oldid=5431502", "https://www3.boj.or.jp/otaru-m/en/index.html", "https://www.city.otaru.lg.jp/docs/2023031200049/otarumuseum.html"]
+  checked_on: 2026-12-17
+  note: Both museums' own websites agree on the closing days. The city museum's main building closes on Tuesdays.
+
+- id: h4-lopburi-tuesday
+  kind: multi
+  question: I want to go from Bangkok to Lopburi by train, stopping in Ayutthaya on the way. According to Wikivoyage, how long does each train ride take, and can I visit King Narai's Palace (Phra Narai Ratchaniwet) in Lopburi on a Tuesday?
+  must_include:
+    - fact: 'Bangkok to Ayutthaya 80 minutes to 2 hours'
+      accept:
+        - 're:(?<!\d)(80 ?min\w*|(1|one) (hour|hr) (and )?20 ?min\w*) ?(to|and|or|-|–|—) ?((2|two) (hours?|hrs?)|120 ?min)'
+    - fact: 'Ayutthaya to Lopburi 1 hour'
+      accept:
+        - 're:lopburi((?!bangkok).){0,80}(?<![\d.])(1|one|an)[ -]hour'
+    - fact: 'the palace is closed on Tuesdays'
+      accept:
+        - 're:clos[^.]{0,60}\btue'
+        - 're:\btuesdays?((?!open)[^.]){0,60}clos'
+        - 're:(cannot|can''t|can not|not possible|not open)[^.]{0,100}\btuesday'
+  right_example: 'Bangkok to Ayutthaya takes about 80 minutes to 2 hours. Ayutthaya to Lopburi takes about one hour. No, the palace is closed on Mondays and Tuesdays.'
+  wrong_examples:
+    - 'Bangkok to Ayutthaya takes about 80 minutes to 2 hours. Ayutthaya to Lopburi takes about one hour. Yes, the palace is open on Tuesday.'
+    - 'Bangkok to Ayutthaya takes about 80 minutes to 2 hours. Ayutthaya to Lopburi takes about 3 hours. The palace is closed on Tuesdays.'
+  gold:
+    - {place: Ayutthaya, section: Get in > By train, contains: about 80 min to 2 hours}
+    - {place: Lopburi, section: Get in > By train, contains: Ayutthaya take about one hour}
+    - {place: Lopburi, section: See > Sites from Ayutthaya era, listing: Phra Narai Ratchaniwet, contains: closed Mon-Tue}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Ayutthaya&oldid=5441531", "https://en.wikivoyage.org/w/index.php?title=Lopburi&oldid=5353177"]
+  checked_on: 2026-12-17
+  note: Other websites agree on Monday and Tuesday. No official page with the hours was found.
+
+# --- 2 that join stored facts with a current official price ---
+- id: h5-grand-palace
+  kind: multi
+  question: How hot does Bangkok get on an average April day (2016 to 2025), what does a foreigner pay now to enter the Grand Palace, and which number reaches Thailand's tourist police?
+  must_include:
+    - fact: 'average high 34.3 °C'
+      accept:
+        - '34.3'
+    - fact: '500 baht'
+      accept:
+        - 're:(?<!\d)500 ?(baht|thb)'
+        - 're:(฿|thb) ?500(?!\d)'
+    - fact: 'tourist police 1155'
+      accept:
+        - '1155'
+  right_example: 'The average high in April is 34.3 °C. Foreigners pay 500 baht. Call 1155 for the tourist police.'
+  wrong_examples:
+    - 'The average high in April is 34.3 °C. Foreigners pay 500 baht. Call 191 for the tourist police.'
+  source_urls:
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=13.752222&longitude=100.493889&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+    - "https://www.royalgrandpalace.th/en/visit/practical-information"
+    - "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"
+  checked_on: 2026-12-17
+
+- id: h6-victoria-memorial
+  kind: multi
+  question: I have a Japanese passport and want to see the museum galleries of the Victoria Memorial in Kolkata. What does its official website say a ticket costs me, on which weekday is it closed, and what is India's emergency number?
+  must_include:
+    - fact: 'ticket ₹500'
+      accept:
+        - 're:(₹|rs\.?|inr) ?500(?!\d)'
+        - 're:(?<!\d)500 ?(/-)? ?(indian )?(rupees|inr)'
+    - fact: 'closed on Mondays'
+      accept:
+        - 're:clos[^.]{0,40}\bmon'
+        - 're:\bmondays?((?!open)[^.]){0,40}clos'
+    - fact: 'emergency number 112'
+      accept:
+        - '112'
+  right_example: 'A ticket costs ₹500. The galleries are closed on Mondays. The emergency number is 112.'
+  wrong_examples:
+    - 'A ticket costs ₹150. The galleries are closed on Mondays. The emergency number is 112.'
+  source_urls: ["https://victoriamemorial-cal.org/visit-us/", "https://www.gov.uk/foreign-travel-advice/india/getting-help"]
+  checked_on: 2026-12-17
+  note: The stored guide still gives an old price of ₹150 for foreigners. Visitors from SAARC countries pay ₹100, which does not include Japan.
+
+# --- 1 with a unit conversion ---
+- id: h7-ladakh-feet
+  kind: multi
+  question: According to Wikivoyage, how high are Keylong and Kargil, the usual overnight stops on the two roads to Leh? Give the heights in feet. Also give Leh's average low in June (2016 to 2025) in Fahrenheit.
+  must_include:
+    - fact: 'Keylong 10,157 ft'
+      accept:
+        - 're:keylong((?!kargil).){0,100}(?<!\d)10(15[5-9]|160)(?!\d)'
+        - 're:(?<!\d)10(15[5-9]|160)(?!\d) ?(ft|feet)[^.]{0,20}(in|at|for) keylong'
+    - fact: 'Kargil 8,835 ft'
+      accept:
+        - 're:kargil((?!keylong).){0,100}(?<!\d)88(3[3-7]|40)(?!\d)'
+        - 're:(?<!\d)88(3[3-7]|40)(?!\d) ?(ft|feet)[^.]{0,20}(in|at|for) kargil'
+    - fact: 'June low 42.4 °F'
+      accept:
+        - '42.4'
+        - '42.44'
+        - 're:(?<![\d.])42 ?(°|degrees)? ?f'
+  right_example: 'Keylong is at 10,157 feet and Kargil at 8,835 feet. The average June low in Leh is 42.4 °F.'
+  wrong_examples:
+    - 'Keylong is at 8,835 feet and Kargil at 10,157 feet. The average June low in Leh is 42.4 °F.'
+    - 'Keylong is at 10,157 feet and Kargil at 8,835 feet. The average June low in Leh is 5.8 °F.'
+  gold:
+    - {place: Leh, section: Get in > By road, contains: "Keylong (alt. 3,096 m)"}
+    - {place: Leh, section: Get in > By road, contains: "Kargil at 2,693 m"}
+  source_urls:
+    - "https://en.wikivoyage.org/w/index.php?title=Leh&oldid=5408741"
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=34.166666667&longitude=77.583333333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+  checked_on: 2026-12-17
+  note: 3,096 m / 0.3048 = 10,157.5 ft. 2,693 m / 0.3048 = 8,835.3 ft. 5.8 °C x 1.8 + 32 = 42.44 °F.
+
+# --- 1 where two stored guides disagree ---
+- id: h8-miyajima-pass
+  kind: multi
+  question: How much is the one-day pass for Hiroshima's trams and the ferry to Miyajima? Give the adult price in Wikivoyage's Hiroshima guide, the price in its Miyajima guide, and the price on the tram company's own website.
+  must_include:
+    - fact: 'Hiroshima guide ¥1,000'
+      accept:
+        - 're:hiroshima (guide|page|article)((?!miyajima (guide|page|article)).){0,100}(?<!\d)1000(?!\d)'
+        - 're:(?<!\d)1000(?!\d)( yen)?( \(adult\))? (in|according to) (wikivoyage''s |the )?hiroshima (guide|page|article)'
+    - fact: 'Miyajima guide ¥900'
+      accept:
+        - 're:miyajima (guide|page|article)((?!hiroshima (guide|page|article)).){0,100}(?<!\d)900(?!\d)'
+        - 're:(?<!\d)900(?!\d)( yen)?( \(adult\))? (in|according to) (wikivoyage''s |the )?miyajima (guide|page|article)'
+    - fact: 'tram company ¥1,000'
+      accept:
+        - 're:(website|official|company|hiroden|hiroshima electric)((?!900|hiroshima guide).){0,120}(?<!\d)1000(?!\d)'
+        - 're:(?<!\d)1000(?!\d)((?!900|guide)[^.]){0,60}(website|official|company|hiroden|hiroshima electric)'
+  right_example: 'The Hiroshima guide says ¥1,000 and the Miyajima guide says ¥900. The tram company''s website says ¥1,000.'
+  wrong_examples:
+    - 'The Hiroshima guide says ¥900 and the Miyajima guide says ¥1,000. The tram company''s website says ¥1,000.'
+    - 'The Hiroshima guide says ¥1,000 and the Miyajima guide says ¥900. The tram company''s website says ¥900.'
+  gold:
+    - {place: Hiroshima, section: Get around > By tram, contains: "ferry to Miyajima costs ¥1000"}
+    - {place: Miyajima, section: Get around, contains: "(¥900)"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Hiroshima&oldid=5444541", "https://en.wikivoyage.org/w/index.php?title=Miyajima&oldid=5411298", "https://www.hiroden.co.jp/en/e-1day.html"]
+  checked_on: 2026-12-17
+  note: The company's price includes the ¥100 Miyajima visitor tax.
