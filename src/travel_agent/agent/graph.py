@@ -82,6 +82,7 @@ class AgentAnswer(BaseModel):
             model=self.model,
             tokens=self.trace.tokens,
             latency_ms=round(self.trace.seconds * 1000),
+            trace=self.trace.model_dump(mode="json"),
         )
 
 

@@ -125,3 +125,44 @@ def test_ask_prints_labels_dates_and_the_not_checked_notice(cli, monkeypatch):
     assert "Blog" not in out and "Kinkaku-ji fee" not in out
     out = cli("ask", "How much?", "--trace").output
     assert "Kinkaku-ji fee" in out and "Web search: fee" in out and "a blog" in out
+
+
+def test_the_agent_run_pauses_without_the_backup_model(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from travel_agent.providers.llm import Unavailable
+
+    used = []
+
+    class Busy:
+        def __init__(self, key, model):
+            self.model = model
+
+        def generate(self, *args, **kwargs):
+            used.append(self.model)
+            raise Unavailable("busy")
+
+    settings = Settings(
+        data_dir=tmp_path, _env_file=None, gemini_api_key="fake", tavily_api_key="fake"
+    )
+    with Store(settings.db_path) as store:
+        store.replace_guides("Japan", [make_guide()])
+    index = SimpleNamespace(info=SimpleNamespace(model_dump_json=lambda: "index"))
+    question = SimpleNamespace(id="q", question="Where?")
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "open_index", lambda store: index)
+    monkeypatch.setattr(cli_module, "GeminiClient", Busy)
+    monkeypatch.setattr(cli_module, "checked_questions", lambda store, *f: [] if f else [question])
+    monkeypatch.setattr(cli_module.time, "sleep", lambda seconds: None)
+    result = CliRunner().invoke(
+        cli_module.app, ["eval-agent", "--name", "t"], catch_exceptions=False
+    )
+    assert result.exit_code == 1 and "Run the same command later" in result.output
+    assert used and set(used) == {"gemini-3.5-flash-lite"}
+    saved = (settings.runs_dir / "agent-t.jsonl").read_text(encoding="utf-8")
+    assert len(saved.splitlines()) == 1  # only the settings
+    assert cli_module.agent_parts(None).backup.model == "gemini-3.8-flash"
+
+
+def test_eval_agent_refuses_an_unknown_system(cli):
+    assert cli("eval-agent", "--name", "t", "--system", "other").exit_code == 2

@@ -5,6 +5,7 @@ import time
 from calendar import month_abbr
 from datetime import date
 from difflib import get_close_matches
+from pathlib import Path
 from typing import Annotated
 
 import httpx
@@ -45,6 +46,7 @@ CLIMATE_POINTS_FILE = PROJECT_ROOT / "config" / "climate_points.yaml"
 QUESTIONS_FILE = PROJECT_ROOT / "evals" / "dev_questions.yaml"
 HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
+SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
@@ -323,11 +325,11 @@ def open_index(store: Store):
         raise typer.Exit(1) from None
 
 
-def checked_questions(store: Store):
-    """The development questions, only if every expected passage is in the database."""
+def checked_questions(store: Store, *files: Path):
+    """The development questions by default, if every expected passage is in the database."""
     from travel_agent.evals.questions import check_gold, load_questions
 
-    questions = load_questions(QUESTIONS_FILE)
+    questions = [q for file in files or [QUESTIONS_FILE] for q in load_questions(file)]
     if problems := check_gold(questions, store):
         typer.echo("\n".join(problems), err=True)
         raise typer.Exit(1)
@@ -414,6 +416,7 @@ def agent_parts(store: Store, scored: bool = False):
         official=yaml.safe_load(SITES_FILE.read_text(encoding="utf-8")),
         today=date.today(),
         strict=scored,
+        sleep=time.sleep,
     )
 
 
@@ -510,6 +513,74 @@ def eval_baseline(
     report = REPORTS_DIR / "phase-2-baseline.md"
     report.write_text(text, encoding="utf-8", newline="\n")
     typer.echo(f"{text}\nAnswers: {path}\nWritten: {report}")
+
+
+@app.command("eval-agent")
+def eval_agent(
+    name: Annotated[str, typer.Option(help="Run name. A paused run continues.")],
+    system: Annotated[str, typer.Option(help="agent or baseline")] = "agent",
+    dev: Annotated[bool, typer.Option("--dev", help="Only the development questions.")] = False,
+) -> None:
+    """Answer and score the questions. Compares both systems when runs 1 and 2 are finished."""
+    from travel_agent import agent, baseline
+    from travel_agent.agent import graph
+    from travel_agent.evals import baseline_eval as evals
+    from travel_agent.evals.compare import comparison_report
+    from travel_agent.retrieval.lookup import lookup
+    from travel_agent.retrieval.models import RERANKER_REVISION
+
+    if system not in SYSTEMS:
+        raise typer.BadParameter("Choose agent or baseline", param_hint="--system")
+    runs_dir = get_settings().runs_dir
+    with Store(get_settings().db_path) as store:
+        tuned = checked_questions(store)
+        hard = [] if dev else checked_questions(store, HARD_FILE)
+        questions = [*tuned, *hard]
+        facts = [e.model_dump_json() for q in questions for e in lookup(q.question, store)]
+        code = []
+        if system == "agent":
+            parts = agent_parts(store, scored=True)
+            index, client = parts.index, parts.client
+            files = [*sorted(Path(agent.__file__).parent.glob("*.py")), SITES_FILE]
+            code = [file.read_text(encoding="utf-8") for file in files]
+        else:
+            parts = baseline_parts(store)
+            index, client = parts["index"], parts["client"]
+        search = index.info.model_dump_json() + RERANKER_REVISION
+        used = evals.settings_id(questions, client.model, search, facts, code)
+
+        def answer_one(question: str):
+            start = time.monotonic()
+            if system == "agent":
+                result = graph.ask(question, parts).as_baseline()
+            else:
+                result = baseline.answer(question, **parts)
+            # Both are timed from start to finish, with searches.
+            result.latency_ms = round((time.monotonic() - start) * 1000)
+            time.sleep(5 * (result.trace["ai_calls"] if result.trace else 1))  # 15 a minute
+            return result
+
+        try:
+            path = runs_dir / f"{system}-{name}.jsonl"
+            finished = evals.run(questions, answer_one, path, used, time.sleep)
+        except (evals.RunDamaged, evals.SettingsChanged) as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+    if not finished:
+        typer.echo("Run the same command later to continue.")
+        raise typer.Exit(1)
+    sites = yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))
+    both = {f"{s.title()} {n}": runs_dir / f"{s}-{n}.jsonl" for s in SYSTEMS for n in (1, 2)}
+    runs = {label: evals.load_run(file) for label, file in both.items()}
+    ready = not dev and name in ("1", "2") and all(len(r) == len(questions) for r in runs.values())
+    if not ready:
+        runs = {f"{system.title()} {name}": evals.load_run(path)}
+    text = comparison_report(tuned, hard, runs, sites, date.today())
+    typer.echo(text)
+    if ready:
+        report = REPORTS_DIR / "phase-3-scores.md"
+        report.write_text(text, encoding="utf-8", newline="\n")
+        typer.echo(f"Written: {report}")
 
 
 @app.command("search")

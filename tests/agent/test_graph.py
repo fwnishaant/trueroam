@@ -222,6 +222,7 @@ def test_the_result_fits_the_baseline_format(make):
     assert result.reply.answer == "It costs ¥500. (as of 2026-11-20) [2] Not found: the hours."
     assert result.reply.citations == [2] and len(result.evidence) == 2
     assert (result.tokens, result.web_failed, result.model) == (330, False, "m")
+    assert result.trace["plan"]["kind"] == "complex" and result.trace["ai_calls"] == 3
 
 
 def test_a_decline_keeps_its_reason_in_the_baseline_format(make):

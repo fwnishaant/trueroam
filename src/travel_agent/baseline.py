@@ -33,6 +33,7 @@ class BaselineAnswer(BaseModel):
     model: str
     tokens: int
     latency_ms: int
+    trace: dict | None = None  # how the agent made its answer
 
 
 def answer(

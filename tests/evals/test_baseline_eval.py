@@ -232,5 +232,6 @@ def test_settings_id_changes_with_anything_that_changes_answers(monkeypatch):
     for name, value in (("SYSTEM", "x"), ("VERSION", 99)):
         monkeypatch.setattr(baseline, name, value)
         ids.append(made())
-    assert len(set(ids)) == len(ids)
+    agent = [settings_id(TWO, "m", "i", ["f"], code) for code in (["a"], ["b"])]
+    assert len({*ids, *agent}) == len(ids) + 2
     assert made() == made()

@@ -50,10 +50,12 @@ class Score(BaseModel):
     decline_correct: bool
 
 
-def settings_id(questions: list[Question], model: str, search: str, facts: list[str]) -> str:
-    """Changes when anything that shapes the answers changes."""
+def settings_id(
+    questions: list[Question], model: str, search: str, facts: list[str], code: list[str] = ()
+) -> str:
+    """Changes when anything that shapes the answers changes. The agent gives its own code."""
     asked = [(q.id, q.question) for q in questions]
-    used = [model, baseline.SYSTEM, baseline.VERSION, search, facts, asked]
+    used = [model, *(code or [baseline.SYSTEM, baseline.VERSION]), search, facts, asked]
     return hashlib.sha256(json.dumps(used).encode()).hexdigest()[:16]
 
 
@@ -132,10 +134,15 @@ def _ask(question: Question, answer_one, sleep) -> RunRow:
     raise AssertionError("unreachable")
 
 
+def cited_numbers(result: BaselineAnswer) -> set[int]:
+    marks = _CITATION.findall(result.reply.answer)
+    return {int(n) for mark in marks for n in re.findall(r"\d+", mark)} | set(
+        result.reply.citations
+    )
+
+
 def score(question: Question, result: BaselineAnswer) -> Score:
-    text = result.reply.answer
-    marks = {int(n) for mark in _CITATION.findall(text) for n in re.findall(r"\d+", mark)}
-    cited = marks | set(result.reply.citations)
+    text, cited = result.reply.answer, cited_numbers(result)
     good = {n for n in cited if 1 <= n <= len(result.evidence)}
     plain = _CITATION.sub(" ", text)
     supported = _numbers(question.question).union(
