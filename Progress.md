@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3 is built and scored. The independent review comes next.
+**Now:** Phase 3 is built, scored and reviewed. One live check is left: after 13:30 on 2026-12-18 run `uv run --no-sync tra eval-agent --name after-review --dev`, which continues a paused run (about 50 Gemini requests), and read the answers. Then the owner tries `tra ask` and decides what comes next.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -18,6 +18,7 @@
 - **2026-12-17:** `tra ask` works (task 7). Three new questions, in neither question file, were answered correctly against their evidence in 10 to 28 seconds with 3 AI calls each.
 - **2026-12-17:** The owner approved the 8 hard questions and the official sites list.
 - **2026-12-17:** Both systems answered all 28 questions twice. **The agent does not beat the baseline on the 8 unseen questions** (9 of 16 against 11 of 16). It does better at citing official sites (3 of 3 against 0 of 3): [what reading the answers showed](docs/reports/phase-3-agent.md).
+- **2026-12-17:** A fresh review found no critical problem and eight important ones. All are fixed, each with a test: [list](docs/reports/phase-3-agent.md#changes-after-the-independent-review). The Gemini limit was reached before the fixes could be tried with real AI.
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
@@ -39,6 +40,11 @@
 - It gives normal opening hours from guides and misses temporary closures.
 - It can add a condition from the question to a source that does not state it, such as "bought online". Phase 4's claim check should catch this.
 - It declines a question with a wrong idea in it, but does not explain what is wrong.
+- Repeated AI calls can pass the limit of 8 calls or 120 seconds a little, and can leave no call for writing the answer.
+- A price that the AI does not label as a price gets no date.
+- Text in "Not found" is printed without a source check.
+- Two answer key patterns (c2, c3) still depend on word order.
+- A badly formed web address, such as one with a backslash, could be labelled official.
 
 ## Known small gaps
 - Dates of 12 festival entries, fax numbers and image names are not saved.

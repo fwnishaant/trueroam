@@ -34,8 +34,8 @@ Corrected by hand, the hard questions are **agent 10 of 16, baseline 13 of 16**.
 
 ## What the agent does better
 
-- Current prices cite the official site: 3 of 3 in both runs, against 0 of 3.
-- Every number was in its cited evidence or calculated by code: 99 of 99 and 96 of 96. This does not prove that every claim is supported, as c2 shows.
+- Current prices cite the official site: 3 of 3 in both runs, against 0 of 3. These were tuning questions, and their sites are on the list that the agent searches first. On the hard questions h5, h6 and h8, the sight's or company's own site was cited in 4 of 6 agent answers and 2 of 6 baseline answers.
+- Every number was in its cited evidence or calculated by code. The score says 99 of 99 and 96 of 96, but 27 and 30 of those are dates that code adds to claims. Without them it is 72 of 72 and 66 of 66. This does not prove that every claim is supported, as c2 shows.
 - It gives one clear value where the baseline lists several. For Phuket's rain, the baseline added two other differences from blogs.
 - Every price and opening time has a date, or says that none was found.
 - It uses about a quarter as many web searches, and slightly fewer tokens.
@@ -45,8 +45,8 @@ Corrected by hand, the hard questions are **agent 10 of 16, baseline 13 of 16**.
 | Weakness | Cause, from the saved traces | Where |
 |---|---|---|
 | Leaves out a part of the question | Grading threw away a passage that had the answer | h3 run 1, h4 run 2 |
-| Does not look again for the missing part | Grading did not ask for another search | h3 run 1, h4, h6 and h7 run 2, h8 run 1 |
-| Hides a good passage | The planner added "According to Wikivoyage" to its search. The passage with the answer fell from 0.89 to 0.29, under the 0.41 cut-off | h7 run 2 |
+| Does not look again for the missing part | Grading did not ask for another search | h3 run 1, h4 and h6 run 2, h8 run 1 |
+| Does not find a good passage | The search asked for the height "in feet", and the guide gives metres. "How high is Keylong?" finds the passage with a score of 0.89. With "in feet" it is not found at all | h7 run 2 |
 | Misses temporary closures | Opening hours come from the stored guide unless the question says "now" or "today" | m6 |
 | Does not correct a wrong idea | It says that no source was found. The baseline says that Chiang Mai is inland | d3 |
 | Slower | 2.8 AI calls instead of 1. The middle time was 6.6 and 20.2 seconds, against 4.5 and 5.7. Gemini was slower during the second run | all |
@@ -64,6 +64,21 @@ Nothing was changed after these answers were read.
 These scores use the final key. With the key from before tuning, rounds 2 and 3 scored 15 and 13.
 
 **The answer key was changed after seeing agent answers.** This was before the comparison runs, and only for development questions. Three patterns now accept right wordings they had refused (m2, c1, c3). One now refuses a wrong answer it had accepted (c2). The change helps only agent run 1. Phase 2 decided not to loosen a key after seeing answers, so scores with both keys are shown above.
+
+## Changes after the independent review
+
+A fresh reviewer found no critical problem and eight important ones. One was a wrong cause in this report (h7), now corrected. The others are fixed in the code, each with a test that failed first:
+
+- If a limit stopped the first evidence check, the answer said that no source was found. It now says that the sources could not be checked. A scored run now pauses when a busy service caused it.
+- Entry and safety claims from a blog could pass with words such as "eVisa", or beside an unrelated guide.
+- "Kōchi" in Japan led to Kochi in India. A name in two countries is no longer guessed.
+- Dates such as "March 2019", and Thai and Japanese dates, were missed.
+- "2 hours 30 minutes" could be read as 30 hours in a calculation.
+- A second evidence check could drop what the first one had found.
+- Failures and use of the backup model were not shown to the user.
+- Invented source numbers inside a sentence could be printed.
+
+**The scores above are from before these fixes.** The fixed agent has passed all tests, but it has not been run on the questions with real AI yet. The free Gemini limit was reached on 2026-12-17.
 
 ## Limits of this test
 

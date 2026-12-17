@@ -14,7 +14,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 - A source link, version and date for stored guides, and a report of known gaps
 - Local search over 65,368 passages. It found 13 of 13 expected passages in a small test
 - A simple AI answer with sources, which the agent must beat
-- A research agent that plans, searches official sites first, grades its evidence, calculates in code and cites every claim. It cited an official site for 3 of 3 current prices, against 0 of 3 for the baseline. On 8 unseen hard questions, asked twice, it had every expected fact in 9 of 16 answers, against 11 of 16: [what worked and what did not](docs/reports/phase-3-agent.md)
+- A research agent that plans, searches official sites first, grades its evidence, calculates in code and cites every claim. On 3 tuning questions about current prices it always cited the official site, and the baseline never did. On 8 unseen hard questions, asked twice, it had every expected fact in 9 of 16 answers, against 11 of 16: [what worked and what did not](docs/reports/phase-3-agent.md)
 
 [Agent and baseline scores](docs/reports/phase-3-scores.md) | [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
 

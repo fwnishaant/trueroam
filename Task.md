@@ -22,7 +22,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 6. Write
 - [x] 7. The graph and `tra ask`
 - [x] 8. Compare with the baseline
-- [ ] Independent review and fixes
+- [x] Independent review and fixes
+- [ ] Run the fixed agent on the 20 development questions (paused at the Gemini limit)
 
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
@@ -34,6 +35,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 2
 - [x] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [x] Check the [8 hard questions](evals/hard_questions.yaml), their answers and the [official sites](config/official_sites.yaml)
+- [ ] Try `tra ask`, read [the Phase 3 report](docs/reports/phase-3-agent.md), and choose the next step
 
 ## Later phases
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
