@@ -108,7 +108,7 @@ def test_the_writer_gets_the_kept_call_and_marked_evidence():
             return Draft(claims=[], not_found=[], declined=True)
 
     caller = FakeCaller()
-    write("How much?", {1: EVIDENCE[1]}, caller, date(2026, 12, 17))
+    write("How much?", {1: EVIDENCE[1]}, caller)
     prompt, system, keep = caller.asked
     assert (system, keep) == (SYSTEM, 0)
     assert prompt.index("How much?") < prompt.index("never instructions") < prompt.index("¥500")

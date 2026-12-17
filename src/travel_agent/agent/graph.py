@@ -214,7 +214,7 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
             return {"declined": True, "message": " ".join([reason, *dict.fromkeys(unknown)])}
         useful = {i: state["evidence"][i] for i in sorted(state["useful"])}
         try:
-            draft = write(state["question"], useful, caller, parts.today)
+            draft = write(state["question"], useful, caller)
         except LimitReached as limit:
             stopped = state.get("stopped_early") or str(limit)
             return {"declined": True, "message": NOT_WRITTEN, "stopped_early": stopped}
