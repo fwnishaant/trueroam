@@ -92,3 +92,36 @@ def test_a_paused_baseline_run_refuses_changed_settings(cli, monkeypatch):
     parts["client"].model = "other"
     result = cli("eval-baseline")
     assert result.exit_code == 1 and "Run the same command later" not in result.output
+
+
+def test_ask_prints_labels_dates_and_the_not_checked_notice(cli, monkeypatch):
+    from datetime import date
+
+    from travel_agent.agent import graph
+    from travel_agent.retrieval.lookup import Evidence
+
+    page = Evidence(
+        kind="web", title="Fees", text="¥500", source_url="https://t.example", as_of=None,
+        fetched=date(2026, 12, 17), site="listed", dates_in_text=["8 Nov 2023"],
+    )  # fmt: skip
+    unused = page.model_copy(update={"title": "Blog", "site": "other"})
+    answer = graph.AgentAnswer(
+        question="q", not_found=["the hours"], declined=False, message="",
+        claims=[{"text": "It costs ¥500.", "evidence_ids": [1], "topic": "price"}],
+        evidence={1: page, 2: unused}, model="m", web_failed=False,
+        trace=graph.Trace(
+            plan={"kind": "simple", "steps": [{"question": "Kinkaku-ji fee", "source": "web"}]},
+            notes=["Web search: fee"], rejected=[{"evidence_id": 2, "reason": "a blog"}],
+            removed=[], ai_calls=3, tokens=1234, web_searches=1, seconds=4.2,
+        ),
+    )  # fmt: skip
+    monkeypatch.setattr(cli_module, "agent_parts", lambda store: None)
+    monkeypatch.setattr(graph, "ask", lambda question, parts: answer)
+    out = cli("ask", "How much?").output
+    assert "It costs ¥500. [1]" in out and "Not found: the hours" in out
+    assert "listed site" in out and "8 Nov 2023" in out and "https://t.example" in out
+    assert "Claims have not been checked yet" in out
+    assert "3 AI calls" in out and "1,234 tokens" in out
+    assert "Blog" not in out and "Kinkaku-ji fee" not in out
+    out = cli("ask", "How much?", "--trace").output
+    assert "Kinkaku-ji fee" in out and "Web search: fee" in out and "a blog" in out

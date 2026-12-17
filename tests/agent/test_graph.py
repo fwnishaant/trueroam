@@ -1,0 +1,231 @@
+from datetime import UTC, date, datetime
+
+import pytest
+from conftest import make_guide
+
+from travel_agent.agent.budget import Limits
+from travel_agent.agent.grade import Grade
+from travel_agent.agent.graph import AgentParts, ask
+from travel_agent.agent.plan import Plan
+from travel_agent.agent.write import Draft
+from travel_agent.providers.llm import BadReply, LLMReply, ProviderError, QuotaExceeded
+from travel_agent.providers.search import WebResult
+from travel_agent.retrieval.index import Hit
+from travel_agent.retrieval.passages import build_passages
+
+NOW = datetime(2026, 12, 17, tzinfo=UTC)
+GUIDE = {"question": "Kinkaku-ji price", "source": "guide", "places": ["Kyoto"], "topic": "price"}
+WEB = GUIDE | {"source": "web"}
+
+
+def plan(*steps, kind="complex", message=""):
+    return Plan(kind=kind, steps=list(steps), message=message)
+
+
+def grade(*useful, retry=(), calculations=(), rejected=()):
+    return Grade(useful=list(useful), retry=list(retry), calculations=list(calculations),
+                 rejected=list(rejected))  # fmt: skip
+
+
+def draft(*ids, text="It costs ¥500.", topic="price", declined=False, not_found=()):
+    claims = [{"text": text, "evidence_ids": list(ids), "topic": topic}] if ids else []
+    return Draft(claims=claims, not_found=list(not_found), declined=declined)
+
+
+class FakeClient:
+    model = "m"
+
+    def __init__(self, *replies):
+        self.replies, self.prompts, self.schemas = list(replies), [], []
+
+    def generate(self, prompt, *, system="", schema=None):
+        self.prompts.append(prompt)
+        self.schemas.append(schema.__name__)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return LLMReply(text="x", parsed=reply, provider="gemini", model="m",
+                        input_tokens=100, output_tokens=10, latency_ms=1)  # fmt: skip
+
+
+class FakeIndex:
+    """Each search finds the next passage."""
+
+    def __init__(self, passages):
+        self.passages, self.asked = list(passages), []
+
+    def search(self, question, *, limit):
+        self.asked.append(question)
+        return [Hit(passage=self.passages.pop(0), score=1)] if self.passages else []
+
+
+class FakeWeb:
+    def __init__(self, error=None):
+        self.error, self.asked = error, []
+
+    def __call__(self, query, domains):
+        self.asked.append(query)
+        if self.error:
+            raise self.error
+        return [WebResult(url=f"https://mofa.go.jp/{len(self.asked)}", title="Page",
+                          content=f"Page {len(self.asked)}", fetched_at=NOW)]  # fmt: skip
+
+
+@pytest.fixture
+def make(store, kyoto):
+    store.replace_guides("Japan", [kyoto, make_guide(title="Nara", page_id=2)])
+    passages = sorted(build_passages(kyoto), key=lambda p: p.listing != "Kinkaku-ji")
+
+    def build(*replies, web=None, strict=False):
+        return AgentParts(
+            index=FakeIndex(passages), store=store, client=FakeClient(*replies), backup=None,
+            web=web or FakeWeb(), official={"Japan": {"entry": ["mofa.go.jp"]}},
+            today=date(2026, 12, 17), strict=strict, sleep=lambda seconds: None,
+        )  # fmt: skip
+
+    return build
+
+
+def test_an_answer_has_claims_with_evidence_and_a_trace(make):
+    result = ask("How much?", make(plan(GUIDE), grade(1), draft(1)))
+    assert result.claims[0].text == "It costs ¥500. (as of 2024-05-01)"
+    assert result.evidence[1].title == "Kyoto > See > Kinkaku-ji"
+    assert not result.declined and result.message == ""
+    assert (result.trace.ai_calls, result.trace.tokens, result.trace.web_searches) == (3, 330, 0)
+
+
+@pytest.mark.parametrize("kind", ["out_of_scope", "needs_detail"])
+def test_out_of_scope_uses_one_call_and_no_search(make, kind):
+    parts = make(plan(kind=kind, message="Which passport do you have?"))
+    result = ask("Do I need a visa?", parts)
+    assert (result.declined, result.message) == (True, "Which passport do you have?")
+    assert result.trace.ai_calls == 1 and parts.index.asked == [] and parts.web.asked == []
+
+
+def test_weak_evidence_is_searched_again_at_most_twice(make):
+    weak = grade(1, retry=[GUIDE])
+    parts = make(plan(GUIDE), weak, grade(1, retry=[WEB]), grade(1, retry=[GUIDE]), draft(1))
+    result = ask("x", parts)
+    assert len(parts.index.asked) == 2 and len(parts.web.asked) == 1
+    assert parts.client.schemas == ["Plan", "Grade", "Grade", "Grade", "Draft"]
+    assert list(result.evidence) == [1, 2, 3]
+
+
+def test_a_search_that_finds_nothing_new_is_not_graded_again(make):
+    parts = make(plan(GUIDE), grade(1, retry=[GUIDE]), draft(1))
+    parts.index.passages = parts.index.passages[:1]
+    assert ask("x", parts).claims
+    assert parts.client.schemas == ["Plan", "Grade", "Draft"]
+
+
+def test_a_simple_question_is_not_searched_again(make):
+    parts = make(plan(GUIDE, kind="simple"), grade(1, retry=[GUIDE]), draft(1))
+    assert ask("x", parts).claims
+    assert len(parts.index.asked) == 1
+
+
+def test_only_useful_evidence_reaches_the_writer(make):
+    no = {"evidence_id": 1, "reason": "another place"}
+    parts = make(plan(GUIDE, GUIDE), grade(2, rejected=[no]), draft(2))
+    result = ask("x", parts)
+    assert "[2]" in parts.client.prompts[-1] and "[1]" not in parts.client.prompts[-1]
+    assert result.trace.rejected[0].reason == "another place"
+
+
+def test_a_calculation_becomes_evidence_for_the_writer(make):
+    item = {"kind": "sum", "values": [
+        {"label": "A", "evidence_id": 1, "number": "500", "unit": "yen"}] * 2}  # fmt: skip
+    wrong = item | {
+        "kind": "average",
+        "values": [item["values"][0], item["values"][0] | {"number": "7"}],
+    }
+    parts = make(plan(GUIDE), grade(calculations=[item, wrong]), draft(2, text="Two cost ¥1,000."))
+    result = ask("x", parts)
+    assert result.evidence[2].text.endswith("= 1000 yen")
+    assert "[1]" in parts.client.prompts[-1]  # the numbers behind it are shown too
+    assert any("not calculated" in n for n in result.trace.notes)
+    assert result.claims[0].text.endswith("(as of 2024-05-01)")
+
+
+def test_a_limit_still_gives_an_answer_and_is_named(make):
+    parts = make(plan(GUIDE), grade(1, retry=[GUIDE]), draft(1))
+    result = ask("x", parts, Limits(ai_calls=3))
+    assert result.claims and "3 AI calls" in result.trace.stopped_early
+
+
+def test_the_web_limit_keeps_the_other_steps(make):
+    parts = make(plan(WEB, WEB, GUIDE), grade(1, 2), draft(1, 2))
+    result = ask("x", parts, Limits(web_searches=1))
+    assert "1 web search" in result.trace.stopped_early
+    assert [e.kind for e in result.evidence.values()] == ["web", "guide"]
+
+
+def test_no_room_for_the_writer_gives_sources_but_no_answer(make):
+    result = ask("x", make(plan(GUIDE), grade(1), BadReply("unusable")))
+    assert result.claims == [] and result.declined and "written" in result.message
+    assert result.evidence
+
+
+def test_web_failure_still_answers_stable_parts(make):
+    web = FakeWeb(ProviderError("tavily search failed (Timeout)."))
+    result = ask("x", make(plan(WEB, GUIDE), grade(1), draft(1), web=web))
+    assert result.claims and result.web_failed
+    assert any("tavily search failed" in n for n in result.trace.notes)
+
+
+@pytest.mark.parametrize("error", [BadReply("unusable"), QuotaExceeded("gemini")])
+def test_failed_grading_gives_sources_but_no_answer(make, error):
+    parts = make(plan(GUIDE), error)
+    result = ask("x", parts)
+    assert result.claims == [] and result.declined and "checked" in result.message
+    assert list(result.evidence) == [1]
+    assert "Draft" not in parts.client.schemas
+
+
+def test_a_scored_run_raises_instead_of_answering_with_less(make):
+    with pytest.raises(QuotaExceeded):
+        ask("x", make(plan(GUIDE), QuotaExceeded("gemini"), strict=True))
+    parts = make(plan(WEB), web=FakeWeb(QuotaExceeded("tavily")), strict=True)
+    with pytest.raises(QuotaExceeded):
+        ask("x", parts)
+    assert parts.client.schemas == ["Plan"]
+
+
+def test_no_evidence_is_a_decline_without_more_ai_calls(make):
+    climate = GUIDE | {"source": "climate", "places": ["Kyotto"]}
+    parts = make(plan(climate, kind="simple"))
+    result = ask("x", parts)
+    assert result.declined and "Kyotto" in result.message
+    assert result.trace.ai_calls == 1
+
+
+def test_online_tracing_is_off_even_when_the_computer_turns_it_on(make, monkeypatch):
+    from langsmith import utils
+
+    for name in ("LANGSMITH_TRACING", "LANGCHAIN_TRACING_V2"):
+        monkeypatch.setenv(name, "true")
+    utils.get_env_var.cache_clear()
+    parts, seen = make(plan(GUIDE), grade(1), draft(1)), []
+    real = parts.client.generate
+    parts.client.generate = lambda *a, **k: seen.append(utils.tracing_is_enabled()) or real(*a, **k)
+    try:
+        assert utils.tracing_is_enabled()
+        ask("x", parts)
+    finally:
+        utils.get_env_var.cache_clear()
+    assert seen == [False, False, False]
+
+
+def test_the_result_fits_the_baseline_format(make):
+    parts = make(plan(GUIDE, GUIDE), grade(2), draft(2, not_found=["the hours"]))
+    result = ask("How much?", parts).as_baseline()
+    assert result.reply.answer == "It costs ¥500. (as of 2026-11-20) [2] Not found: the hours."
+    assert result.reply.citations == [2] and len(result.evidence) == 2
+    assert (result.tokens, result.web_failed, result.model) == (330, False, "m")
+
+
+def test_a_decline_keeps_its_reason_in_the_baseline_format(make):
+    parts = make(plan(kind="out_of_scope", message="Live prices are not covered."))
+    reply = ask("x", parts).as_baseline().reply
+    assert (reply.answer, reply.declined, reply.citations) == (
+        "Live prices are not covered.", True, [])  # fmt: skip

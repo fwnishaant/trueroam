@@ -44,6 +44,8 @@ PARENTS_FILE = PROJECT_ROOT / "config" / "parent_overrides.yaml"
 CLIMATE_POINTS_FILE = PROJECT_ROOT / "config" / "climate_points.yaml"
 QUESTIONS_FILE = PROJECT_ROOT / "evals" / "dev_questions.yaml"
 HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
+SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
+AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -389,6 +391,83 @@ def ask_baseline(question: str) -> None:
             typer.echo(f"  [{number}] {e.title} ({e.date_note})")
             typer.echo(f"      {e.source_url}")
     typer.echo(f"\n{result.model}, {result.tokens:,} tokens, {result.latency_ms / 1000:.1f} s")
+
+
+def agent_parts(store: Store, scored: bool = False):
+    """Scored runs have no backup model, and pause when a service is out."""
+    from travel_agent.agent.graph import AgentParts
+    from travel_agent.baseline import WRITER
+
+    settings = get_settings()
+    if settings.gemini_api_key is None or settings.tavily_api_key is None:
+        typer.echo("A key is missing. Run `tra check-keys`.", err=True)
+        raise typer.Exit(1)
+    gemini, tavily = (
+        key.get_secret_value() for key in (settings.gemini_api_key, settings.tavily_api_key)
+    )
+    return AgentParts(
+        index=open_index(store),
+        store=store,
+        client=GeminiClient(gemini, WRITER),
+        backup=None if scored else GeminiClient(gemini, AGENT_BACKUP),
+        web=lambda query, domains: search_web(tavily, query, include_domains=domains),
+        official=yaml.safe_load(SITES_FILE.read_text(encoding="utf-8")),
+        today=date.today(),
+        strict=scored,
+    )
+
+
+@app.command("ask")
+def ask_command(
+    question: str,
+    trace: Annotated[bool, typer.Option("--trace", help="Show how the answer was made.")] = False,
+) -> None:
+    """Answer with the research agent. Uses 1 to 8 AI requests and 0 to 4 web searches."""
+    from travel_agent.agent import graph
+
+    with Store(get_settings().db_path) as store:
+        try:
+            result = graph.ask(question, agent_parts(store))
+        except ProviderError as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+    for claim in result.claims:
+        typer.echo(f"- {claim.text} {' '.join(f'[{i}]' for i in claim.evidence_ids)}")
+    if result.message:
+        typer.echo(result.message)
+    if result.not_found:
+        typer.echo(f"\nNot found: {'; '.join(result.not_found)}")
+    if result.web_failed:
+        typer.echo("\nA web search failed, so current facts may not have been checked.")
+    cited = {i for claim in result.claims for i in claim.evidence_ids}
+    cited |= {n for i in cited for n in result.evidence[i].inputs}
+    if shown := sorted(cited or result.evidence):
+        typer.echo("\nSources")
+    for number in shown:
+        e = result.evidence[number]
+        label = f"{e.site} site" if e.site else e.kind
+        typer.echo(f"  [{number}] {e.title} ({label}, {e.date_note})")
+        if e.dates_in_text:
+            typer.echo(f"      Dates on the page: {', '.join(e.dates_in_text)}")
+        typer.echo(f"      {e.source_url or e.text}")
+    t = result.trace
+    if t.stopped_early:
+        typer.echo(f"\nStopped early: {t.stopped_early}")
+    if trace:
+        typer.echo(f"\nPlan: {t.plan.kind}")
+        for step in t.plan.steps:
+            typer.echo(f"  {step.source}: {step.question}")
+        typer.echo("\n".join(["Notes", *(f"  {note}" for note in t.notes)]))
+        typer.echo("Rejected evidence")
+        for item in t.rejected:
+            typer.echo(f"  [{item.evidence_id}] {item.reason}")
+        typer.echo("Removed claims")
+        for item in t.removed:
+            typer.echo(f"  {item.claim.text} ({item.reason})")
+    typer.echo(
+        f"\nClaims have not been checked yet.\n{result.model}, {t.ai_calls} AI calls, "
+        f"{t.tokens:,} tokens, {t.web_searches} web searches, {t.seconds:.1f} s"
+    )
 
 
 @app.command("eval-baseline")
