@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from travel_agent.providers.llm import LLMClient, ProviderError, QuotaExceeded
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import GuideIndex
-from travel_agent.retrieval.lookup import Evidence, lookup
+from travel_agent.retrieval.lookup import Evidence, guide_evidence, lookup, web_evidence
 from travel_agent.store import Store
 
 VERSION = 2  # raise after any change to the prompt layout, search or web settings
@@ -43,30 +43,11 @@ def answer(
     client: LLMClient,
     web: Callable[[str], list[WebResult]],
 ) -> BaselineAnswer:
-    evidence = [
-        Evidence(
-            kind="guide",
-            title=" > ".join(filter(None, [p.place, p.section, p.listing])),
-            text=p.text,
-            source_url=p.source_url,
-            as_of=p.as_of,
-        )
-        for p in (hit.passage for hit in index.search(question))
-    ]
+    evidence = [guide_evidence(hit.passage) for hit in index.search(question)]
     evidence += lookup(question, store)
     web_failed = False
     try:
-        for result in web(question):
-            evidence.append(
-                Evidence(
-                    kind="web",
-                    title=result.title,
-                    text=result.content,
-                    source_url=result.url,
-                    as_of=None,
-                    fetched=result.fetched_at.date(),
-                )
-            )
+        evidence += [web_evidence(result) for result in web(question)]
     except QuotaExceeded:  # stop before the AI call, so no Gemini request is wasted
         raise
     except ProviderError:

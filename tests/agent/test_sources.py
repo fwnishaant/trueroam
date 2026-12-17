@@ -1,0 +1,218 @@
+from datetime import UTC, date, datetime
+
+import pytest
+from conftest import make_guide
+
+from travel_agent.agent.budget import Budget, LimitReached, Limits
+from travel_agent.agent.plan import Step
+from travel_agent.agent.sources import Sources, dates_in, site_kind
+from travel_agent.models import ClimateMonth, ClimateSource, CountryFact, Listing
+from travel_agent.providers.llm import ProviderError
+from travel_agent.providers.search import WebResult
+from travel_agent.retrieval.index import Hit
+from travel_agent.retrieval.passages import build_passages
+
+NOW = datetime(2026, 12, 17, tzinfo=UTC)
+OFFICIAL = {
+    "Japan": {"entry": ["mofa.go.jp"], "transport": ["japanrailpass.net"]},
+    "India": {"sights": ["tajmahal.gov.in"]},
+}
+
+
+class FakeIndex:
+    def __init__(self, passages=()):
+        self.passages, self.asked = passages, []
+
+    def search(self, question, *, limit):
+        self.asked.append((question, limit))
+        return [Hit(passage=p, score=1) for p in self.passages]
+
+
+class FakeWeb:
+    """Replies in order. Each item is a list of addresses, or an error."""
+
+    def __init__(self, *replies):
+        self.replies, self.asked = list(replies), []
+
+    def __call__(self, query, domains):
+        self.asked.append(list(domains))
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return [WebResult(url=u, title=u, content="Text", fetched_at=NOW) for u in reply]
+
+
+@pytest.fixture
+def filled(store):
+    def see(name, url, section="See"):
+        return Listing(kind="see", name=name, section_path=section, url=url)
+
+    kyoto = make_guide(
+        other_titles=["Kyōto"],
+        listings=[
+            see("Kinkaku-ji", "https://www.shokoku-ji.jp/en/kinkakuji/"),
+            see("Cafe Hana", "https://www.facebook.com/hana"),
+            see("Hana Garden", "http://hana.blogspot.in/"),
+            see("Temple", "http://wrong.example"),
+            see("Nishiki Temple", "nishiki.example/visit"),
+        ],
+    )
+    district = make_guide(
+        title="Kyoto/North", page_id=2, listings=[see("Ryoan-ji", "http://www.ryoanji.jp/")]
+    )
+    nara = make_guide(title="Nara", page_id=3)
+    store.replace_guides("Japan", [kyoto, district, nara])
+    store.replace_facts(
+        "Japan",
+        [CountryFact(name="currency", value="yen", source_url="https://w/1", retrieved_at=NOW)],
+    )
+    months = [
+        ClimateMonth(month=m, avg_high_c=m, avg_low_c=0, avg_rain_mm=5, avg_rainy_days=1, years=10)
+        for m in range(1, 13)
+    ]
+    source = ClimateSource(
+        source_url="https://open-meteo/1", first_day=date(2016, 1, 1),
+        last_day=date(2025, 12, 31), lat=35, lon=135.7, retrieved_at=NOW,
+    )  # fmt: skip
+    store.replace_climate(18579, months, source)
+    return store
+
+
+def sources(store, web=None, index=None, limits=None):
+    return Sources(
+        index or FakeIndex(), store, web or FakeWeb(), OFFICIAL, Budget(limits or Limits())
+    )
+
+
+def step(source, question="x", places=("Kyoto",), **more):
+    return Step(question=question, source=source, places=list(places), **more)
+
+
+@pytest.mark.parametrize(
+    "url, kind",
+    [
+        ("https://www.tajmahal.gov.in/ticketing.aspx", "official"),
+        ("https://TajMahal.gov.in:443/x", "official"),
+        ("https://himejicastle.jp/en/", "listed"),
+        ("https://tajmahal.gov.in.example.com/", "other"),
+        ("https://fakehimejicastle.jp/", "other"),
+        ("https://faketajmahal.gov.in/", "other"),
+        ("https://tajmahal.gov.in@example.com/", "other"),
+        ("https://example.com/tajmahal.gov.in", "other"),
+        ("not an address", "other"),
+        ("http://[broken", "other"),
+    ],
+)
+def test_look_alike_sites_are_not_official(url, kind):
+    assert site_kind(url, {"tajmahal.gov.in"}, {"himejicastle.jp"}) == kind
+
+
+def test_official_sites_are_searched_first(filled):
+    web = FakeWeb(["https://www.mofa.go.jp/visa"])
+    found, notes = sources(filled, web).run(step("web", topic="entry"))
+    assert [(e.site, e.fetched) for e in found] == [("official", date(2026, 12, 17))]
+    assert web.asked == [["mofa.go.jp"]]
+
+
+def test_an_open_search_follows_only_when_official_sites_have_nothing(filled):
+    web = FakeWeb([], ["https://blog.example/visa"])
+    found, notes = sources(filled, web).run(step("web", topic="entry"))
+    assert [e.site for e in found] == ["other"]
+    assert web.asked == [["mofa.go.jp"], []]
+    assert any("official" in n for n in notes)
+
+
+def test_a_retry_goes_straight_to_the_open_web(filled):
+    web = FakeWeb(["https://www.mofa.go.jp/visa"])
+    found, _ = sources(filled, web).run(step("web", topic="entry"), retry=True)
+    assert web.asked == [[]] and found[0].site == "official"
+
+
+def test_a_sights_own_website_is_listed_not_official(filled):
+    web = FakeWeb(["https://www.shokoku-ji.jp/en/", "https://www.ryoanji.jp/"])
+    question = "What does Kinkaku-ji in Kyoto cost, and RYŌAN-JI?"
+    found, _ = sources(filled, web).run(step("web", question, topic="price"))
+    assert [e.site for e in found] == ["listed", "listed"]
+    assert set(web.asked[0]) == {"japanrailpass.net", "shokoku-ji.jp", "ryoanji.jp"}
+
+
+def test_shared_hosts_are_never_listed(filled):
+    web = FakeWeb(["https://www.facebook.com/hana"])
+    question = "When are Cafe Hana and Hana Garden in Kyoto open?"
+    found, _ = sources(filled, web).run(step("web", question, topic="hours"))
+    assert web.asked == [["japanrailpass.net"]]
+    assert found[0].site == "other"
+
+
+def test_a_general_name_inside_a_longer_name_is_ignored(filled):
+    web = FakeWeb(["https://nishiki.example/visit"])
+    sources(filled, web).run(step("web", "Nishiki Temple in Kyoto price", topic="price"))
+    assert set(web.asked[0]) == {"japanrailpass.net", "nishiki.example"}
+
+
+def test_a_place_without_climate_gives_a_note_and_no_evidence(filled):
+    found, notes = sources(filled).run(step("climate", places=["Nara"]))
+    assert found == [] and "Nara" in notes[0]
+
+
+def test_climate_uses_the_months_and_every_place(filled):
+    found, notes = sources(filled).run(step("climate", places=["kyoto", "Nara"], months=[7]))
+    assert len(found) == 1 and "July" in found[0].text and "August" not in found[0].text
+    assert "Nara" in notes[0]
+
+
+def test_an_unknown_place_is_named_and_never_replaced(filled):
+    found, notes = sources(filled).run(step("climate", places=["Kyotto"]))
+    assert found == [] and "Kyotto" in notes[0]
+
+
+def test_facts_come_from_the_country_of_the_place(filled):
+    found, _ = sources(filled).run(step("facts"))
+    assert [e.text for e in found] == ["Japan currency: yen"]
+
+
+def test_guide_search_is_limited_and_repeats_are_kept_once(filled):
+    index = FakeIndex(build_passages(filled.get_place("Kyoto")))
+    used = sources(filled, index=index)
+    first, _ = used.run(step("guide", "Kinkaku-ji"))
+    again, _ = used.run(step("guide", "Kinkaku-ji price"))
+    assert first and again == []
+    assert index.asked == [("Kinkaku-ji", 6), ("Kinkaku-ji price", 6)]
+
+
+def test_web_failure_gives_a_note_and_keeps_other_evidence(filled):
+    used = sources(filled, FakeWeb(ProviderError("tavily search failed (Timeout).")))
+    kept, _ = used.run(step("facts"))
+    found, notes = used.run(step("web"))
+    assert kept and found == []
+    assert "tavily search failed" in notes[-1]
+    assert isinstance(used.web_error, ProviderError)
+
+
+def test_the_web_limit_is_raised_before_searching(filled):
+    web = FakeWeb([])
+    with pytest.raises(LimitReached):
+        sources(filled, web, limits=Limits(web_searches=0)).run(step("web"))
+    assert web.asked == []
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Updated 8 Nov 2023. Fees apply.", ["8 Nov 2023"]),
+        ("Last updated: November 8, 2023", ["November 8, 2023"]),
+        ("Published 2023-11-08 and 08/11/2023", ["2023-11-08", "08/11/2023"]),
+        ("更新日 2026年11月25日", ["2026年11月25日"]),
+        ("From 1st March 2026, again from 1st March 2026", ["1st March 2026"]),
+        ("Open daily 9:00-17:00, fee 2500 yen", []),
+        ("", []),
+    ],
+)
+def test_dates_on_the_page_are_kept(text, expected):
+    assert dates_in(text) == expected
+
+
+def test_the_same_page_under_two_addresses_is_kept_once(filled):
+    web = FakeWeb(["https://www.mofa.go.jp/visa", "https://mofa.go.jp/visa?page=2"])
+    found, _ = sources(filled, web).run(step("web", topic="entry"))
+    assert [e.source_url for e in found] == ["https://www.mofa.go.jp/visa"]

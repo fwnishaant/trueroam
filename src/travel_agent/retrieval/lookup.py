@@ -8,6 +8,8 @@ from typing import Literal
 from pydantic import BaseModel
 
 from travel_agent.models import PlaceProfile
+from travel_agent.providers.search import WebResult
+from travel_agent.retrieval.passages import Passage
 from travel_agent.store import Store
 
 
@@ -18,6 +20,9 @@ class Evidence(BaseModel):
     source_url: str
     as_of: date | None
     fetched: date | None = None  # for web pages, whose own date is unknown
+    # Set only by the agent, for web pages
+    site: Literal["official", "listed", "other"] | None = None
+    dates_in_text: list[str] = []  # as written on the page
 
     @property
     def date_note(self) -> str:
@@ -67,6 +72,27 @@ def lookup(question: str, store: Store) -> list[Evidence]:
     for country in dict.fromkeys(place.country for place in places):
         evidence += country_facts(country, store)
     return evidence
+
+
+def guide_evidence(passage: Passage) -> Evidence:
+    return Evidence(
+        kind="guide",
+        title=" > ".join(filter(None, [passage.place, passage.section, passage.listing])),
+        text=passage.text,
+        source_url=passage.source_url,
+        as_of=passage.as_of,
+    )
+
+
+def web_evidence(result: WebResult) -> Evidence:
+    return Evidence(
+        kind="web",
+        title=result.title,
+        text=result.content,
+        source_url=result.url,
+        as_of=None,
+        fetched=result.fetched_at.date(),
+    )
 
 
 def country_facts(country: str, store: Store) -> list[Evidence]:

@@ -1,0 +1,179 @@
+"""Carries out one research step: stored guides, country facts, climate or the web."""
+
+import re
+from collections.abc import Callable
+from typing import Literal
+from urllib.parse import urlsplit
+
+from travel_agent.agent.budget import Budget
+from travel_agent.agent.plan import Step, fold, match_places
+from travel_agent.providers.llm import ProviderError
+from travel_agent.providers.search import WebResult
+from travel_agent.retrieval.index import GuideIndex
+from travel_agent.retrieval.lookup import (
+    Evidence,
+    climate,
+    country_facts,
+    guide_evidence,
+    web_evidence,
+)
+from travel_agent.store import Store
+
+GUIDE_LIMIT = 6
+# Anyone can publish on these, so an address there says nothing about who wrote the page.
+SHARED_HOSTS = {
+    "facebook.com", "instagram.com", "youtube.com", "twitter.com", "x.com", "tiktok.com",
+    "pinterest.com", "linktr.ee", "line.me", "tripadvisor.com", "booking.com", "agoda.com",
+    "airbnb.com", "google.com", "goo.gl", "bit.ly", "wikipedia.org", "wikivoyage.org",
+    "tumblr.com", "weebly.com", "wixsite.com", "web.archive.org",
+}  # fmt: skip
+SHARED_NAMES = {"blogspot", "wordpress"}  # blogspot has an address for each country
+_MONTH = (
+    r"(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec|january|february|march|april|"
+    r"august|september|october|november|december)\b\.?"
+)
+_DATE = re.compile(
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)? {_MONTH},? \d{{4}}\b"
+    rf"|\b{_MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}\b"
+    r"|\b(?:19|20)\d\d([-/.])\d{1,2}\1\d{1,2}\b"
+    r"|\b\d{1,2}([-/.])\d{1,2}\2(?:19|20)\d\d\b"
+    r"|(?:19|20)\d\d年\d{1,2}月\d{1,2}日",
+    re.IGNORECASE,
+)
+
+
+def dates_in(text: str) -> list[str]:
+    """Dates as the page writes them, each once."""
+    return list(dict.fromkeys(m.group() for m in _DATE.finditer(text)))
+
+
+def _host(url: str) -> str:
+    try:
+        host = urlsplit(url if "//" in url else f"//{url}").hostname or ""
+    except ValueError:
+        return ""
+    return host.rstrip(".").removeprefix("www.")
+
+
+def _within(host: str, domains: set[str]) -> bool:
+    return any(host == d or host.endswith(f".{d}") for d in domains)
+
+
+def site_kind(
+    url: str, official: set[str], listed: set[str]
+) -> Literal["official", "listed", "other"]:
+    host = _host(url)
+    if _within(host, official):
+        return "official"
+    return "listed" if _within(host, listed) else "other"
+
+
+class Sources:
+    """One per question. Evidence that was already returned is not returned again."""
+
+    def __init__(
+        self,
+        index: GuideIndex,
+        store: Store,
+        web: Callable[[str, list[str]], list[WebResult]],
+        official: dict[str, dict[str, list[str]]],
+        budget: Budget,
+    ):
+        self.index, self.store, self.web = index, store, web
+        self.official, self.budget = official, budget
+        self.web_error: ProviderError | None = None
+        self._titles = store.all_titles()
+        self._seen: set[tuple[str, str]] = set()
+
+    def run(self, step: Step, retry: bool = False) -> tuple[list[Evidence], list[str]]:
+        """Evidence, and notes for the trace. A web retry is not limited to official sites."""
+        places, unknown = match_places(step.places, self._titles)
+        notes = [f"No stored guide is named {name!r}." for name in unknown]
+        if step.source == "guide":
+            hits = self.index.search(step.question, limit=GUIDE_LIMIT)
+            found = [guide_evidence(hit.passage) for hit in hits]
+        elif step.source == "facts":
+            found = [e for c in self._countries(places) for e in country_facts(c, self.store)]
+        elif step.source == "climate":
+            found = []
+            for place in places:
+                if item := climate(self.store.get_place(place), step.months):
+                    found.append(item)
+                else:
+                    notes.append(f"No climate is stored for {place}.")
+        else:
+            found, more = self._search_web(step, places, retry)
+            notes += more
+        if not found and not notes:
+            notes.append(f"Nothing found in {step.source} for {step.question!r}.")
+        new = []
+        for item in found:
+            # One web page can have several addresses, such as with and without "www".
+            page = _host(item.source_url) if item.kind == "web" else item.source_url
+            if (key := (page, item.text)) not in self._seen:
+                self._seen.add(key)
+                new.append(item)
+        return new, notes
+
+    def _countries(self, places: list[str]) -> list[str]:
+        return list(dict.fromkeys(self.store.get_place(p).country for p in places))
+
+    def _search_web(
+        self, step: Step, places: list[str], retry: bool
+    ) -> tuple[list[Evidence], list[str]]:
+        countries = self._countries(places) or list(self.official)
+        topics = [self.official.get(c, {}) for c in countries]
+        official = {site for country in topics for sites in country.values() for site in sites}
+        listed = self._listed_sites(step.question, places)
+        # Only government sites are searched for rules and warnings.
+        rules = step.topic in ("entry", "safety")
+        wanted = {
+            site
+            for country in topics
+            for topic, sites in country.items()
+            for site in sites
+            if rules == (topic == "entry") or topic == "advice"
+        } | (set() if rules else listed)
+        notes, results = [], []
+        for domains in ([] if retry else [sorted(wanted)]) + [[]]:
+            if domains == [] and wanted and not retry:
+                notes.append("Nothing on the official sites, so the open web was searched.")
+            self.budget.use_web()
+            notes.append(f"Web search: {step.question!r} on {len(domains) or 'all'} sites.")
+            try:
+                results = self.web(step.question, domains)
+            except ProviderError as error:
+                self.web_error = error
+                return [], [*notes, str(error)]
+            if results or not domains:
+                break
+        evidence = []
+        for result in results:
+            changes = {
+                "site": site_kind(result.url, official, listed),
+                "dates_in_text": dates_in(result.content),
+            }
+            evidence.append(web_evidence(result).model_copy(update=changes))
+        return evidence, notes
+
+    def _listed_sites(self, question: str, places: list[str]) -> set[str]:
+        """Websites that the guides, or their district guides, give for sights in the question."""
+        text, sites = fold(question), {}
+        for place in places:
+            guide = self.store.get_place(place)
+            names = [p.title for p in self.store.list_places(guide.country)]
+            districts = [n for n in names if n.startswith(f"{guide.title}/")]
+            for part in [guide, *map(self.store.get_place, districts)]:
+                for listing in part.listings:
+                    host = _host(listing.url or "")
+                    shared = _within(host, SHARED_HOSTS) or SHARED_NAMES & set(host.split("."))
+                    name = fold(listing.name)
+                    if (
+                        "." in host
+                        and not shared
+                        and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text)
+                    ):
+                        sites.setdefault(name, set()).add(host)
+        # "Temple" also fits inside "Nishiki Temple", so only the longest names count.
+        longest = [n for n in sites if not any(n != m and n in m for m in sites)]
+        return {host for name in longest for host in sites[name]}

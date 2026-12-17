@@ -95,11 +95,11 @@ def match_places(names: list[str], titles: dict[str, str]) -> tuple[list[str], l
     """Guides for the names, and the names that have none. Never a similar name."""
     folded = defaultdict(set)
     for title, guide in titles.items():
-        folded[_fold(title)].add(guide)
+        folded[fold(title)].add(guide)
     found, unknown = [], []
     for name in filter(None, (n.strip() for n in names)):
         # Codes such as "In" for India are titles too, but also ordinary words.
-        options = folded[_fold(name)] if len(name) > 2 else set()
+        options = folded[fold(name)] if len(name) > 2 else set()
         if options and name in titles:
             found.append(titles[name])
         elif len(options) == 1:
@@ -109,6 +109,6 @@ def match_places(names: list[str], titles: dict[str, str]) -> tuple[list[str], l
     return list(dict.fromkeys(found)), unknown
 
 
-def _fold(text: str) -> str:
+def fold(text: str) -> str:
     letters = unicodedata.normalize("NFKD", text.casefold())
     return "".join(c for c in letters if not unicodedata.combining(c))

@@ -17,7 +17,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 1. Harder questions and official sites (the owner's check is still open)
 - [x] 2. Limits and dependable AI calls
 - [x] 3. Plan
-- [ ] 4. Sources
+- [x] 4. Sources
 - [ ] 5. Grade, search again and calculate
 - [ ] 6. Write
 - [ ] 7. The graph and `tra ask`
