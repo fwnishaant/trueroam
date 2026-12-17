@@ -14,6 +14,7 @@
 - **2026-12-16:** The owner approved the 20 development questions. The baseline was scored on them: [scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md).
 - **2026-12-16:** The owner approved Phase 2. Five test searches showed that free web search can read official sites, and that official pages can be old.
 - **2026-12-17:** The owner approved the Phase 3 plan. The 8 hard questions and the official sites list are written, and every answer was checked against the database or the official page.
+- **2026-12-17:** Phase 3 tasks 2 to 6 are built: limits, planner, sources, grading, calculations and writing. Tried by a test script on six development questions: the four answers have the right numbers, and the other two were declined correctly. There is no `tra ask` command yet (task 7).
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
@@ -34,7 +35,9 @@
 - A few map positions are wrong in Wikivoyage itself.
 - Rainy days look too high in monsoon months, such as 31 for Mumbai in July. The averages match Open-Meteo, but its data comes from a weather model. Do not present them as exact counts.
 - The ten model test cases are too easy to separate the best models.
-- Weather and country facts are found only when a place name has its capital letter. The Phase 3 planner should fix this.
+- Weather and country facts are found only when a place name has its capital letter. This is still true for the baseline. The agent's planner writes place names itself.
 - The baseline is already strong on the 20 questions, so Phase 3 needs harder measures, such as citing official sites.
+- The agent leaves out guide passages with a re-rank score below 0.41. One development passage at 0.416 set that number, so it is not well tested.
+- Thailand's immigration, national parks and railway sites are not on the official sites list, because they blocked the check or did not answer.
 - A correct decline is scored by its flag, so a decline with a blank or wrong explanation still counts.
-- If web search fails during a scored run, each try still uses one Gemini request before the run pauses.
+- If web search fails for another reason than its limit during a scored baseline run, each try still uses one Gemini request before the run pauses.

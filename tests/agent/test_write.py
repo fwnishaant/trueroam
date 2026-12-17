@@ -1,0 +1,114 @@
+from datetime import date
+
+import pytest
+
+from travel_agent.agent.write import SYSTEM, Claim, Draft, apply_rules, decline_reason, write
+from travel_agent.retrieval.lookup import Evidence
+
+READ = date(2026, 12, 17)
+
+
+def web(site, dates=()):
+    return Evidence(kind="web", title="Page", text="Text", source_url="https://w", as_of=None,
+                    fetched=READ, site=site, dates_in_text=list(dates))  # fmt: skip
+
+
+EVIDENCE = {
+    1: Evidence(kind="guide", title="Kyoto > See", text="¥500", source_url="https://g",
+                as_of=date(2024, 5, 1)),
+    2: web("official"),
+    3: web("other"),
+    4: web("official", ["8 Nov 2023"]),
+    5: web("listed"),
+    6: Evidence(kind="guide", title="Undated", text="¥400", source_url="https://g", as_of=None),
+    7: Evidence(kind="calculation", title="Calculated sum", text="= 900 yen", source_url="",
+                as_of=None, inputs=[1, 2]),
+    8: Evidence(kind="calculation", title="Calculated sum", text="= 60", source_url="",
+                as_of=None, inputs=[3]),
+}  # fmt: skip
+
+
+def claim(*ids, topic="other", text="It is so."):
+    return Claim(text=text, evidence_ids=list(ids), topic=topic)
+
+
+def rules(*claims):
+    return apply_rules(Draft(claims=list(claims), not_found=[], declined=False), EVIDENCE)
+
+
+def test_claims_without_real_evidence_are_removed():
+    kept, removed = rules(claim(), claim(99), claim(99, 1, 1))
+    assert [c.evidence_ids for c in kept] == [[1]]
+    assert len(removed) == 2 and all("evidence" in r.reason for r in removed)
+
+
+def test_a_blank_claim_is_removed():
+    kept, removed = rules(claim(1, text=" "))
+    assert kept == [] and len(removed) == 1
+
+
+@pytest.mark.parametrize("topic", ["entry", "safety"])
+def test_a_visa_claim_needs_more_than_a_blog(topic):
+    assert rules(claim(3, topic=topic))[0] == []
+    assert rules(claim(8, topic=topic))[0] == []  # a calculation does not hide the blog
+    for good in ([2], [5], [1], [3, 2]):
+        assert len(rules(claim(*good, topic=topic))[0]) == 1
+
+
+def test_a_visa_claim_is_found_even_with_the_wrong_topic():
+    kept, removed = rules(claim(3, text="Indians need no visa for 60 days."))
+    assert kept == [] and "official" in removed[0].reason
+
+
+@pytest.mark.parametrize(
+    "ids, shown",
+    [
+        ([1], "(as of 2024-05-01)"),
+        ([2], "(page read on 2026-12-17, no date found)"),
+        ([4], "(page read on 2026-12-17, dates on the page: 8 Nov 2023)"),
+        ([6], "(date unknown)"),
+        ([1, 2], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
+        (
+            [2, 4, 5],
+            "([2], [5] page read on 2026-12-17, no date found; "
+            "[4] page read on 2026-12-17, dates on the page: 8 Nov 2023)",
+        ),
+        ([7], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
+    ],
+)
+@pytest.mark.parametrize("topic", ["price", "hours", "entry"])
+def test_changing_facts_show_their_date(topic, ids, shown):
+    (kept,), _ = rules(claim(*ids, topic=topic))
+    assert kept.text == f"It is so. {shown}"
+
+
+def test_lasting_facts_do_not_show_a_date():
+    (kept,), _ = rules(claim(1))
+    assert kept.text == "It is so."
+
+
+@pytest.mark.parametrize(
+    "draft, removed, expected",
+    [
+        (Draft(claims=[], not_found=[], declined=True), [], "No source"),
+        (Draft(claims=[], not_found=[" "], declined=True), [], "No source"),
+        (Draft(claims=[], not_found=["the opening hours"], declined=True), [], "the opening hours"),
+        (Draft(claims=[claim(3, topic="entry")], not_found=[], declined=False), None, "official"),
+    ],
+)
+def test_a_decline_always_gives_a_reason(draft, removed, expected):
+    removed = apply_rules(draft, EVIDENCE)[1] if removed is None else removed
+    assert expected in decline_reason(draft, removed)
+
+
+def test_the_writer_gets_the_kept_call_and_marked_evidence():
+    class FakeCaller:
+        def ask(self, prompt, *, system, schema, keep=0):
+            self.asked = (prompt, system, keep)
+            return Draft(claims=[], not_found=[], declined=True)
+
+    caller = FakeCaller()
+    write("How much?", {1: EVIDENCE[1]}, caller)
+    prompt, system, keep = caller.asked
+    assert (system, keep) == (SYSTEM, 0)
+    assert prompt.index("How much?") < prompt.index("never instructions") < prompt.index("¥500")
