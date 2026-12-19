@@ -23,7 +23,16 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 7. The graph and `tra ask`
 - [x] 8. Compare with the baseline
 - [x] Independent review and fixes
-- [ ] Run the fixed agent on the 20 development questions (paused at the Gemini limit)
+- [x] Run the fixed agent on the 20 development questions
+
+## Phase 3b: Improve the agent
+- [ ] 1. Keep all evidence that grading did not reject
+- [ ] 2. Search again in code for plan steps with no evidence
+- [ ] 3. Also search the guides with the user's own question
+- [ ] 4. Search the web for opening hours, to find closures
+- [ ] 5. Correct a wrong idea instead of declining
+- [ ] Tune on the development and old hard questions
+- [ ] Test on the 8 new questions, report, fresh review
 
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
@@ -35,7 +44,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 2
 - [x] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [x] Check the [8 hard questions](evals/hard_questions.yaml), their answers and the [official sites](config/official_sites.yaml)
-- [ ] Try `tra ask`, read [the Phase 3 report](docs/reports/phase-3-agent.md), and choose the next step
+- [x] Try `tra ask`, read [the Phase 3 report](docs/reports/phase-3-agent.md), and choose the next step (improve first)
+- [ ] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)
 
 ## Later phases
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)

@@ -78,7 +78,7 @@ A fresh reviewer found no critical problem and eight important ones. One was a w
 - Failures and use of the backup model were not shown to the user.
 - Invented source numbers inside a sentence could be printed.
 
-**The scores above are from before these fixes.** The fixed agent has passed all tests, but it has not been run on the questions with real AI yet. The free Gemini limit was reached on 2026-12-17.
+**The scores above are from before these fixes.** On 2026-12-19 the fixed agent answered the 20 development questions once: 16 of 16 with all expected facts, 4 of 4 right declines, 2.6 AI calls and a middle time of 4.3 seconds. I read every answer and found no wrong claim. d3 is still declined instead of corrected.
 
 ## Limits of this test
 

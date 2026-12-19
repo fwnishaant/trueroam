@@ -45,6 +45,7 @@ PARENTS_FILE = PROJECT_ROOT / "config" / "parent_overrides.yaml"
 CLIMATE_POINTS_FILE = PROJECT_ROOT / "config" / "climate_points.yaml"
 QUESTIONS_FILE = PROJECT_ROOT / "evals" / "dev_questions.yaml"
 HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
+TEST_FILE = PROJECT_ROOT / "evals" / "test_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
 SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3 is built, scored and reviewed. One live check is left: after 13:30 on 2026-12-18 run `uv run --no-sync tra eval-agent --name after-review --dev`, which continues a paused run (about 50 Gemini requests), and read the answers. Then the owner tries `tra ask` and decides what comes next.
+**Now:** Phase 3 is finished. The owner chose to improve the agent before Phase 4. [The Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and [8 new test questions](evals/test_questions.yaml) wait for the owner's approval.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -19,6 +19,7 @@
 - **2026-12-17:** The owner approved the 8 hard questions and the official sites list.
 - **2026-12-17:** Both systems answered all 28 questions twice. **The agent does not beat the baseline on the 8 unseen questions** (9 of 16 against 11 of 16). It does better at citing official sites (3 of 3 against 0 of 3): [what reading the answers showed](docs/reports/phase-3-agent.md).
 - **2026-12-17:** A fresh review found no critical problem and eight important ones. All are fixed, each with a test: [list](docs/reports/phase-3-agent.md#changes-after-the-independent-review). The Gemini limit was reached before the fixes could be tried with real AI.
+- **2026-12-19:** The fixed agent answered the 20 development questions: 16 of 16, no wrong claim found by reading. Wrote the Phase 3b plan and 8 new test questions, each checked against its stored source (Kenroku-en and the crafts museum also on the web; the museum's price has risen to ¥260, so the question asks only about closing days).
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.

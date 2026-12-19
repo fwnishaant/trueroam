@@ -1,0 +1,219 @@
+# 8 new hard questions, written on 2026-12-19 after Phase 3, to test the improved agent.
+# The first 8 hard questions became tuning questions once their answers were read.
+# Never tune on these. Same format as dev_questions.yaml. Answers come from stored guides and climate.
+
+- id: t1-may-heat
+  kind: multi
+  question: Put Agra, Delhi, Varanasi and Udaipur in order from hottest to coolest by the average high in May from 2016 to 2025, with the temperature for each. How much hotter is the hottest than the coolest?
+  must_include:
+    - fact: 'order: Agra, Varanasi, Delhi, Udaipur'
+      accept:
+        - 're:agra.*varanasi.*delhi.*udaipur'
+    - fact: 'Agra 39.4 °C'
+      accept:
+        - 're:agra((?!varanasi|delhi|udaipur).){0,60}(?<![\d.])39\.4(?!\d)'
+    - fact: 'Varanasi 39.3 °C'
+      accept:
+        - 're:varanasi((?!agra|delhi|udaipur).){0,60}(?<![\d.])39\.3(?!\d)'
+    - fact: 'Delhi 38.7 °C'
+      accept:
+        - 're:delhi((?!agra|varanasi|udaipur).){0,60}(?<![\d.])38\.7(?!\d)'
+    - fact: 'Udaipur 37.9 °C'
+      accept:
+        - 're:udaipur((?!agra|varanasi|delhi).){0,60}(?<![\d.])37\.9(?!\d)'
+    - fact: '1.5 °C hotter'
+      accept:
+        - 're:(?<![\d.])1\.5 ?(°|degrees|c\b)'
+  right_example: 'From hottest to coolest: Agra 39.4 °C, Varanasi 39.3 °C, Delhi 38.7 °C, Udaipur 37.9 °C. Agra is 1.5 °C hotter than Udaipur.'
+  wrong_examples:
+    - 'From hottest to coolest: Varanasi 39.4 °C, Agra 39.3 °C, Delhi 38.7 °C, Udaipur 37.9 °C. Varanasi is 1.5 °C hotter than Udaipur.'
+  source_urls:
+    - "https://archive-api.open-meteo.com/v1/archive?latitude=27.18&longitude=78.02&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"
+  checked_on: 2026-12-19
+  note: 39.4 - 37.9 = 1.5. Values read from the stored climate table; only Agra's address is listed here.
+
+- id: t2-kanazawa-january
+  kind: multi
+  question: How much more rain and snow does Kanazawa get than Nara in an average January from 2016 to 2025? And what are Kenroku-en's opening hours in January and its adult price?
+  must_include:
+    - fact: 'Kanazawa 198.8 mm'
+      accept:
+        - 're:kanazawa((?!nara).){0,60}(?<![\d.])(198\.8|199)(?!\d)'
+    - fact: 'Nara 56.1 mm'
+      accept:
+        - 're:nara((?!kanazawa).){0,60}(?<![\d.])56(\.1)?(?!\d)'
+    - fact: '142.7 mm more'
+      accept:
+        - '142.7'
+        - 're:(?<![\d.])143 ?mm'
+    - fact: 'Kenroku-en 08:00-17:00 in January'
+      accept:
+        - 're:(?<!\d)0?8[:.]00 ?(am)?\s?(-|–|to|until)\s?(17[:.]00|5[:.]00 ?pm)'
+    - fact: 'adult ¥320'
+      accept:
+        - 're:(?<!\d)320(?!\d)'
+  right_example: 'In January Kanazawa gets 198.8 mm and Nara 56.1 mm, so Kanazawa gets 142.7 mm more. Kenroku-en is open 08:00-17:00 in January, and adults pay ¥320.'
+  wrong_examples:
+    - 'In January Kanazawa gets 198.8 mm and Nara 56.1 mm, so Kanazawa gets 142.7 mm more. Kenroku-en is open 07:00-18:00 in January, and adults pay ¥320.'
+  gold:
+    - {place: Kanazawa, section: See, listing: Kenroku-en Garden, contains: "08:00-17:00 in winter (mid-October to end of February)"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Kanazawa&oldid=5436241", "https://shiro-niwa.pref.ishikawa.lg.jp/kenrokuen-garden/e/info.html"]
+  checked_on: 2026-12-19
+  note: 198.8 - 56.1 = 142.7. The official site agrees on the hours and price.
+
+- id: t3-white-temple
+  kind: multi
+  question: According to Wikivoyage, how long does the cheapest Greenbus from Chiang Mai to Chiang Rai take and what does it cost? What does a foreigner pay to enter the White Temple's prayer hall and its art hall, and what is the total for the bus and both halls?
+  must_include:
+    - fact: 'cheapest bus 3 hours 45 minutes'
+      accept:
+        - 're:(?<!\d)3 ?(h|hours?|hrs?) ?(and )?45 ?(m|min)'
+        - 're:3¾ hours'
+    - fact: 'cheapest bus 196 baht'
+      accept:
+        - 're:(?<!\d)196(?!\d)'
+    - fact: 'prayer hall 100 baht, art hall 50 baht'
+      accept:
+        - 're:(prayer|ubosot)((?!art hall).){0,60}(?<!\d)100(?!\d)((?!prayer).){0,80}art((?!prayer).){0,40}(?<!\d)50(?!\d)'
+        - 're:(?<!\d)100(?!\d) baht[^.]{0,40}(prayer|ubosot)[^.]{0,80}(?<!\d)50(?!\d) baht[^.]{0,30}art'
+    - fact: 'total 346 baht'
+      accept:
+        - 're:(?<!\d)346(?!\d)'
+  right_example: 'The cheapest Greenbus takes 3 hours 45 minutes and costs 196 baht. Foreigners pay 100 baht for the prayer hall and 50 baht for the art hall. The total is 346 baht.'
+  wrong_examples:
+    - 'The cheapest Greenbus takes 3 hours 20 minutes and costs 305 baht. Foreigners pay 100 baht for the prayer hall and 50 baht for the art hall. The total is 455 baht.'
+    - 'The cheapest Greenbus takes 3 hours 45 minutes and costs 196 baht. Foreigners pay 50 baht for the prayer hall and 100 baht for the art hall. The total is 346 baht.'
+  gold:
+    - {place: Chiang Rai, section: Get in > By bus > From Chiang Mai, contains: "3 hours 45 minutes. 196 baht"}
+    - {place: Chiang Rai, section: See > Sacred places, listing: White Temple, contains: "100 baht to enter the prayer hall"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Chiang_Rai&oldid=5427626"]
+  checked_on: 2026-12-19
+  note: 196 + 100 + 50 = 346. The guide gives bus prices as of May 2025.
+
+- id: t4-nara-december
+  kind: multi
+  question: According to Wikivoyage, how long does the Kintetsu limited express from Kyoto to Nara take, and what is the total fare with the limited express charge? What are Todai-ji's hours in December, and what does entry cost?
+  must_include:
+    - fact: '35 minutes'
+      accept:
+        - 're:(?<!\d)35[ -]?min'
+    - fact: 'total ¥1,160'
+      accept:
+        - 're:(?<!\d)1,?160(?!\d)'
+    - fact: 'Todai-ji 08:00-17:00 in December'
+      accept:
+        - 're:(?<!\d)0?8[:.]00 ?(am)?\s?(-|–|to|until)\s?(17[:.]00|5[:.]00 ?pm)'
+    - fact: 'Todai-ji ¥600'
+      accept:
+        - 're:(?<!\d)600(?!\d)'
+  right_example: 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥600.'
+  wrong_examples:
+    - 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 07:30-17:30, and entry costs ¥600.'
+    - 'The Kintetsu limited express takes 50 minutes, and the fare is ¥640, ¥640 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥600.'
+  gold:
+    - {place: Nara, section: Get in > By train, contains: "plus ¥520 extra if using the limited express"}
+    - {place: Nara, section: See > Nara Park, listing: Tōdai-ji, contains: "Nov-Mar 08:00-17:00"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Nara&oldid=5412288"]
+  checked_on: 2026-12-19
+  note: 640 + 520 = 1,160. The Todai-ji listing was last edited in 2019, so the question says "according to Wikivoyage".
+
+- id: t5-friday-shatabdi
+  kind: multi
+  question: According to Wikivoyage, when does the Shatabdi Express leave New Delhi for Agra on a Friday? If it does not run, when does the Taj Express leave Hazrat Nizamuddin and when does it reach Agra Cantt?
+  must_include:
+    - fact: 'the Shatabdi does not run on Friday'
+      accept:
+        - 're:(not|n''t|no)[^.]{0,40}(on )?fridays?'
+        - 're:except (on )?fridays?'
+    - fact: 'Taj Express leaves 7:15 AM'
+      accept:
+        - 're:(?<!\d)(0?7[:.]15 ?am|07[:.]15)(?!\d)'
+    - fact: 'Taj Express arrives 10:07 AM'
+      accept:
+        - 're:(?<!\d)10[:.]07(?!\d)'
+  right_example: 'The Shatabdi Express does not run on Fridays. The Taj Express leaves Hazrat Nizamuddin at 7:15 AM and reaches Agra Cantt at 10:07 AM.'
+  wrong_examples:
+    - 'The Shatabdi Express leaves New Delhi at 6:15 AM on Friday. The Taj Express leaves Hazrat Nizamuddin at 7:15 AM and reaches Agra Cantt at 10:07 AM.'
+    - 'The Shatabdi Express does not run on Fridays. The Taj Express leaves Hazrat Nizamuddin at 6:15 AM and reaches Agra Cantt at 8:12 AM.'
+  gold:
+    - {place: Agra, section: Get in > By train > Services, contains: "daily except Friday"}
+    - {place: Agra, section: Get in > By train > Services, contains: "Taj Express (departs Hazrat Nizamuddin at 7:15AM arriving Agra Cantt at 10:07AM"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Agra&oldid=5379275"]
+  checked_on: 2026-12-19
+  note: The question assumes the Shatabdi runs on Friday. A right answer says it does not.
+
+- id: t6-kagayaki-unreserved
+  kind: multi
+  question: How much is an unreserved seat on the Kagayaki shinkansen from Tokyo to Kanazawa, and how long does the ride take? Use Wikivoyage's Kanazawa guide.
+  must_include:
+    - fact: 'Kagayaki has no unreserved seats (reservations are mandatory)'
+      accept:
+        - 're:(reservations?|reserved)[^.]{0,40}(mandatory|required|compulsory|needed|must)'
+        - 're:(no|not|n''t)[^.]{0,30}unreserved'
+    - fact: 'reserved seat ¥14,380'
+      accept:
+        - 're:(?<!\d)14,?380(?!\d)'
+    - fact: 'about 2½ hours'
+      accept:
+        - 're:2(½| ?1/2|\.5| and a half) ?h'
+  right_example: 'The Kagayaki has no unreserved seats: seat reservations are mandatory. A reserved seat costs ¥14,380 each way, and the ride takes about 2½ hours.'
+  wrong_examples:
+    - 'An unreserved seat on the Kagayaki costs ¥14,380, and the ride takes about 2½ hours.'
+    - 'The Kagayaki has no unreserved seats: seat reservations are mandatory. A reserved seat costs ¥14,380 each way, and the ride takes about 3 hours.'
+  gold:
+    - {place: Kanazawa, section: Get in > By train, contains: "Seat reservations are mandatory for the Kagayaki"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Kanazawa&oldid=5436241"]
+  checked_on: 2026-12-19
+  note: The question assumes an unreserved seat exists. The ¥14,380 is the reserved fare without a rail pass.
+
+- id: t7-crafts-thursday
+  kind: multi
+  question: I am in Kanazawa on a Thursday in January and again on the first Thursday of May. According to Wikivoyage, on which of these days is the Ishikawa Prefectural Museum of Traditional Arts and Crafts open, and what are its hours?
+  must_include:
+    - fact: 'closed on the Thursday in January'
+      accept:
+        - 're:(january|jan)((?!may).){0,80}clos'
+        - 're:clos((?!may).){0,40}(thursdays?)((?!may).){0,40}(december|dec)((?!may).){0,10}(march|mar)'
+    - fact: 'open on the first Thursday of May'
+      accept:
+        - 're:(may)((?!january).){0,60}open'
+        - 're:open((?!january|clos).){0,60}may'
+    - fact: 'hours 09:00-17:00'
+      accept:
+        - 're:(?<!\d)0?9[:.]00 ?(am)?\s?(-|–|to|until)\s?(17[:.]00|5[:.]00 ?pm)'
+  right_example: 'It is closed on the Thursday in January, because from December to March it closes every Thursday. It is open on the first Thursday of May, 09:00-17:00.'
+  wrong_examples:
+    - 'It is open on the Thursday in January, 09:00-17:00. It is closed on the first Thursday of May.'
+  gold:
+    - {place: Kanazawa, section: See > Museums, listing: Ishikawa Prefectural Museum of Traditional Arts and Crafts, contains: "Dec-Mar: Thu"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Kanazawa&oldid=5436241", "https://www.ishikawatravel.jp/spots/ishikawa-prefectural-museum-of-traditional-arts-and-crafts/"]
+  checked_on: 2026-12-19
+  note: In April to November it closes only on the third Thursday. Travel sites agree on Thursday closing in December to March.
+
+- id: t8-sukhothai-september
+  kind: multi
+  question: Which gets more rain in an average September from 2016 to 2025, Sukhothai or Chiang Rai, and by how much? According to Wikivoyage, is the Ramkhamhaeng National Museum included in the Sukhothai Historical Park fee, and what does it cost?
+  must_include:
+    - fact: 'Sukhothai 354.9 mm'
+      accept:
+        - 're:sukhothai((?!chiang rai).){0,60}(?<![\d.])(354\.9|355)(?!\d)'
+    - fact: 'Chiang Rai 286.7 mm'
+      accept:
+        - 're:chiang rai((?!sukhothai).){0,60}(?<![\d.])(286\.7|287)(?!\d)'
+    - fact: '68.2 mm more'
+      accept:
+        - '68.2'
+    - fact: 'the museum is not included and costs 150 baht'
+      accept:
+        - 're:(not|n''t)[^.]{0,40}(included|part of|covered)[^.]{0,80}(?<!\d)150(?!\d)'
+        - 're:(?<!\d)150(?!\d)[^.]{0,60}(not|n''t)[^.]{0,30}(included|part of|covered)'
+        - 're:(?<!\d)150(?!\d) baht[^.]{0,20}\((not included|extra|separate)'
+  right_example: 'Sukhothai gets 354.9 mm and Chiang Rai 286.7 mm, so Sukhothai gets 68.2 mm more. The Ramkhamhaeng National Museum is not included in the park fee and costs 150 baht.'
+  wrong_examples:
+    - 'Chiang Rai gets 354.9 mm and Sukhothai 286.7 mm, so Chiang Rai gets 68.2 mm more. The Ramkhamhaeng National Museum is not included in the park fee and costs 150 baht.'
+    - 'Sukhothai gets 354.9 mm and Chiang Rai 286.7 mm, so Sukhothai gets 68.2 mm more. The Ramkhamhaeng National Museum is included in the park fee.'
+  gold:
+    - {place: Sukhothai, section: See > Sukhothai Historical Park (Central Zone), listing: Ramkhamhaeng National Museum, contains: "150 baht (not included in park fee)"}
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Sukhothai&oldid=5436760"]
+  checked_on: 2026-12-19
+  note: 354.9 - 286.7 = 68.2. The museum listing was last edited in 2019.
