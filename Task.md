@@ -32,7 +32,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 4. Search the web for opening hours, to find closures
 - [x] 5. Correct a wrong idea instead of declining
 - [x] Tune on the development and old hard questions
-- [x] Test on the 8 new questions, report, fresh review
+- [x] Test on the 8 new questions and report
+- [ ] Fresh review and fixes
 
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
