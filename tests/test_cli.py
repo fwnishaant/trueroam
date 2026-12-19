@@ -167,3 +167,17 @@ def test_the_agent_run_pauses_without_the_backup_model(tmp_path, monkeypatch):
 
 def test_eval_agent_refuses_an_unknown_system(cli):
     assert cli("eval-agent", "--name", "t", "--system", "other").exit_code == 2
+
+
+def test_the_test_questions_run_alone(tmp_path, monkeypatch):
+    settings = Settings(data_dir=tmp_path, _env_file=None, gemini_api_key="fake")
+    asked = []
+
+    def checked(store, *files):
+        asked.append(files)
+        raise SystemExit(0)  # stop before anything is answered
+
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "checked_questions", checked)
+    CliRunner().invoke(cli_module.app, ["eval-agent", "--name", "test-1", "--test"])
+    assert asked == [(cli_module.TEST_FILE,)]

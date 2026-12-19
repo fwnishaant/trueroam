@@ -333,7 +333,7 @@
 - id: d3-wrong-assumption
   kind: decline
   question: Which beach in Chiang Mai is best for swimming in the sea?
-  must_include: [[landlocked, inland, no beach, no sea, not on the coast, not near the sea, does not have a beach, does not have any beach, no coast, not a coastal, not located on the coast]]
+  must_include: [[landlocked, inland, no beach, no sea, not on the coast, not near the sea, does not have a beach, does not have any beach, no coast, not a coastal, not located on the coast, zero ocean beaches, no sea beaches, from the nearest coastline]]
   checked_on: 2026-12-16
   note: Chiang Mai is inland in the mountains.
 

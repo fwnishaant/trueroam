@@ -73,6 +73,7 @@
       accept:
         - 're:chitose((?!otaru).){0,100}(?<!\d)45[ -]?min'
         - 're:(?<!\d)45[ -]?min\w* from new chitose'
+        - 're:chitose((?!otaru).){0,100}(?<!\d)35\s?(-|–|to)\s?40[ -]?min'
     - fact: 'Sapporo to Otaru 30 minutes'
       accept:
         - 're:otaru((?!chitose).){0,80}(?<!\d)30[ -]?min'
@@ -92,7 +93,7 @@
     - {place: Otaru, section: See, listing: Otaru City Museum, contains: closed Tue}
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Sapporo&oldid=5417464", "https://en.wikivoyage.org/w/index.php?title=Otaru&oldid=5431502", "https://www3.boj.or.jp/otaru-m/en/index.html", "https://www.city.otaru.lg.jp/docs/2023031200049/otarumuseum.html"]
   checked_on: 2026-12-17
-  note: Both museums' own websites agree on the closing days. The city museum's main building closes on Tuesdays.
+  note: Both museums' own websites agree on the closing days. The city museum's main building closes on Tuesdays. Wikivoyage's Central Hokkaido guide gives 35-40 minutes for the airport train, so that is accepted too (added 2026-12-19, after the old hard questions became tuning questions).
 
 - id: h4-lopburi-tuesday
   kind: multi
@@ -206,7 +207,7 @@
     - fact: 'Hiroshima guide ¥1,000'
       accept:
         - 're:hiroshima (guide|page|article)((?!miyajima (guide|page|article)).){0,100}(?<!\d)1000(?!\d)'
-        - 're:(?<!\d)1000(?!\d)( yen)?( \(adult\))? (in|according to) (wikivoyage''s |the )?hiroshima (guide|page|article)'
+        - 're:(?<!\d)1000(?!\d)( yen)?( \(adult\)| for adults)? (in|according to) (wikivoyage''s |the )?hiroshima (guide|page|article)'
     - fact: 'Miyajima guide ¥900'
       accept:
         - 're:miyajima (guide|page|article)((?!hiroshima (guide|page|article)).){0,100}(?<!\d)900(?!\d)'

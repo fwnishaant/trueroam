@@ -17,7 +17,8 @@ the evidence that states it. Do not put evidence numbers in the text. Answer eve
 question, and leave out what was not asked.
 
 Numbers:
-- Copy numbers and units from the evidence. Never calculate. When the evidence holds a \
+- Copy numbers and units from the evidence, for the same route, place or sight that the evidence \
+gives them for. Never calculate. When the evidence holds a \
 calculation, use its result and also give the values it used.
 - In a comparison or order, give the value for every place.
 

@@ -523,6 +523,7 @@ def eval_agent(
     name: Annotated[str, typer.Option(help="Run name. A paused run continues.")],
     system: Annotated[str, typer.Option(help="agent or baseline")] = "agent",
     dev: Annotated[bool, typer.Option("--dev", help="Only the development questions.")] = False,
+    test: Annotated[bool, typer.Option("--test", help="Only the 8 new test questions.")] = False,
 ) -> None:
     """Answer and score the questions. Compares both systems when runs 1 and 2 are finished."""
     from travel_agent import agent, baseline
@@ -536,8 +537,11 @@ def eval_agent(
         raise typer.BadParameter("Choose agent or baseline", param_hint="--system")
     runs_dir = get_settings().runs_dir
     with Store(get_settings().db_path) as store:
-        tuned = checked_questions(store)
-        hard = [] if dev else checked_questions(store, HARD_FILE)
+        if test:  # runs "test-1" and "test-2" of both systems make the Phase 3b comparison
+            tuned, hard = [], checked_questions(store, TEST_FILE)
+        else:
+            tuned = checked_questions(store)
+            hard = [] if dev else checked_questions(store, HARD_FILE)
         questions = [*tuned, *hard]
         facts = [e.model_dump_json() for q in questions for e in lookup(q.question, store)]
         code = []
@@ -573,15 +577,16 @@ def eval_agent(
         typer.echo("Run the same command later to continue.")
         raise typer.Exit(1)
     sites = yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))
-    both = {f"{s.title()} {n}": runs_dir / f"{s}-{n}.jsonl" for s in SYSTEMS for n in (1, 2)}
+    pair = ("test-1", "test-2") if test else ("1", "2")
+    both = {f"{s.title()} {n}": runs_dir / f"{s}-{n}.jsonl" for s in SYSTEMS for n in pair}
     runs = {label: evals.load_run(file) for label, file in both.items()}
-    ready = not dev and name in ("1", "2") and all(len(r) == len(questions) for r in runs.values())
+    ready = not dev and name in pair and all(len(r) == len(questions) for r in runs.values())
     if not ready:
         runs = {f"{system.title()} {name}": evals.load_run(path)}
     text = comparison_report(tuned, hard, runs, sites, date.today())
     typer.echo(text)
     if ready:
-        report = REPORTS_DIR / "phase-3-scores.md"
+        report = REPORTS_DIR / ("phase-3b-scores.md" if test else "phase-3-scores.md")
         report.write_text(text, encoding="utf-8", newline="\n")
         typer.echo(f"Written: {report}")
 
