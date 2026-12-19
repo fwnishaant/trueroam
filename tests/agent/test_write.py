@@ -133,3 +133,11 @@ def test_an_unrelated_guide_does_not_cover_for_a_blog():
 def test_evidence_numbers_inside_the_text_are_removed():
     kept, _ = rules(claim(1, 42, text="It costs ¥500 [99] for all [1, 42]."))
     assert kept[0].text == "It costs ¥500 for all." and kept[0].evidence_ids == [1]
+
+
+def test_a_claim_with_many_sources_shows_three_date_notes():
+    evidence = {i: web("official", [f"{i} Nov 2023"]) for i in range(1, 6)}
+    kept, _ = apply_rules(Draft(claims=[claim(1, 2, 3, 4, 5, topic="price")], not_found=[],
+                                declined=False), evidence)  # fmt: skip
+    assert kept[0].text.endswith("dates on the page: 3 Nov 2023; and 2 more sources)")
+    assert kept[0].evidence_ids == [1, 2, 3, 4, 5]

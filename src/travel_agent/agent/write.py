@@ -24,8 +24,12 @@ calculation, use its result and also give the values it used.
 Choosing between sources:
 - Prefer an official site, then facts and climate from the database, then guides, then other \
 sites.
-- When sources disagree, give the value of the best source first. Then add a claim that says which \
-source gives another value.
+- When sources agree, or the best source's value is a range that holds the others, give the value \
+once and list all those sources in evidence_ids.
+- When sources disagree, give the value of the best source first. Then add one claim that says \
+which source gives another value. Each part of the question gets at most two claims: its answer \
+and one other value. Small differences, such as 2 hours and 2 hours 15 minutes, are not worth a \
+claim.
 - An old page is not current. Do not call a value current when a date on its page is old.
 - For a change with a date, write "from" and that date, never "will".
 - The question may ask about one way of buying, group of people, date or route. Evidence that \
@@ -120,7 +124,10 @@ def _dates(ids: list[int], evidence: dict[int, Evidence]) -> str:
         notes.setdefault(_date(evidence[i]), []).append(f"[{i}]")
     if len(notes) == 1:
         return next(iter(notes))
-    return "; ".join(f"{', '.join(marks)} {note}" for note, marks in notes.items())
+    shown = [f"{', '.join(marks)} {note}" for note, marks in list(notes.items())[:MAX_DATES]]
+    if more := sum(len(marks) for marks in list(notes.values())[MAX_DATES:]):
+        shown.append(f"and {more} more source{'s' * (more > 1)}")
+    return "; ".join(shown)
 
 
 def _date(e: Evidence) -> str:
