@@ -49,12 +49,15 @@ class FakeClient:
 
 
 class FakeIndex:
-    """Each search finds the next passage."""
+    """Each search for a step finds the next passage. The user's own question finds nothing."""
 
     def __init__(self, passages):
-        self.passages, self.asked = list(passages), []
+        self.passages, self.asked, self.users = list(passages), [], []
 
     def search(self, question, *, limit):
+        if not question.startswith(("Kinkaku-ji", "Nara")):
+            self.users.append(question)
+            return []
         self.asked.append(question)
         return [Hit(passage=self.passages.pop(0), score=1)] if self.passages else []
 
@@ -124,9 +127,9 @@ def test_a_simple_question_is_not_searched_again(make):
     assert len(parts.index.asked) == 1
 
 
-def test_only_useful_evidence_reaches_the_writer(make):
+def test_rejected_evidence_never_reaches_the_writer(make):
     no = {"evidence_id": 1, "reason": "another place"}
-    parts = make(plan(GUIDE, GUIDE), grade(2, rejected=[no]), draft(2))
+    parts = make(plan(GUIDE, GUIDE), grade(2, rejected=[no]), grade(), draft(2))
     result = ask("x", parts)
     assert "[2]" in parts.client.prompts[-1] and "[1]" not in parts.client.prompts[-1]
     assert result.trace.rejected[0].reason == "another place"
@@ -200,9 +203,12 @@ def test_no_evidence_is_a_decline_without_more_ai_calls(make):
 
 
 def test_a_decline_says_what_was_searched_for(make):
-    parts = make(plan(GUIDE, GUIDE), grade(rejected=[{"evidence_id": 1, "reason": "other"}]))
+    def no(*ids):
+        return grade(rejected=[{"evidence_id": i, "reason": "other"} for i in ids])
+
+    parts = make(plan(GUIDE, GUIDE), no(1, 2), no(3))
     assert "Searched for: Kinkaku-ji price" in ask("x", parts).message
-    assert ask("x", make(plan(GUIDE), grade())).message.count("Kinkaku-ji") == 1
+    assert ask("x", make(plan(GUIDE), no(1), no(2))).message.count("Kinkaku-ji") == 1
 
 
 def test_online_tracing_is_off_even_when_the_computer_turns_it_on(make, monkeypatch):
@@ -275,3 +281,37 @@ def test_the_user_is_told_why_nothing_was_written_and_about_the_backup(make):
     assert result.declined and "written" in result.message
     assert any("backup model was used" in w for w in result.warnings)
     assert any("backup" in w and "was used" not in w for w in result.warnings)
+
+
+NARA = GUIDE | {"question": "Nara deer park price", "places": ["Nara"]}
+
+
+def test_evidence_that_was_not_rejected_reaches_the_writer(make):
+    parts = make(plan(GUIDE, GUIDE), grade(1), draft(1))
+    ask("x", parts)
+    assert "[1]" in parts.client.prompts[-1] and "[2]" in parts.client.prompts[-1]
+
+
+@pytest.mark.parametrize("kind", ["simple", "complex"])
+def test_a_step_with_nothing_kept_is_searched_again_on_the_web(make, kind):
+    no = {"evidence_id": 2, "reason": "another sight"}
+    parts = make(plan(GUIDE, NARA, kind=kind), grade(1, rejected=[no]), grade(1, 3), draft(1, 3))
+    result = ask("x", parts)
+    assert len(parts.web.asked) == 1 and "Nara deer park price" in parts.web.asked[0]
+    assert result.evidence[3].kind == "web" and result.claims
+
+
+def test_a_web_retry_that_finds_nothing_is_not_repeated(make):
+    no = [{"evidence_id": i, "reason": "no"} for i in (1, 2)]
+    parts = make(plan(GUIDE), grade(rejected=no[:1]), grade(rejected=no[1:]), draft(1))
+    ask("x", parts)
+    assert len(parts.web.asked) == 1
+
+
+def test_opening_hours_are_also_looked_for_on_the_web(make):
+    parts = make(plan(GUIDE | {"topic": "hours"}), grade(1, 2), draft(1))
+    result = ask("x", parts)
+    assert len(parts.web.asked) == 1 and {e.kind for e in result.evidence.values()} == {
+        "guide",
+        "web",
+    }

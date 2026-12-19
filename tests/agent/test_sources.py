@@ -243,3 +243,11 @@ def test_a_name_shared_by_two_countries_is_not_guessed(filled):
     _, notes = sources(filled).run(step("climate", places=["Kochi"]))
     assert "more than one country" in notes[0]  # spelled as the title, so it is used, with a note
     assert "No climate is stored for Kochi." in notes[1]
+
+
+def test_the_guides_are_also_searched_with_the_users_question(filled):
+    index = FakeIndex(build_passages(filled.get_place("Kyoto")))
+    used = Sources(index, filled, FakeWeb(), OFFICIAL, Budget(Limits()), question="How high?")
+    used.run(step("guide", "Keylong height in feet"))
+    used.run(step("guide", "Leh height"))
+    assert index.asked == [("Keylong height in feet", 6), ("How high?", 6), ("Leh height", 6)]

@@ -88,8 +88,11 @@ class Sources:
         web: Callable[[str, list[str]], list[WebResult]],
         official: dict[str, dict[str, list[str]]],
         budget: Budget,
+        question: str = "",
     ):
         self.index, self.store, self.web = index, store, web
+        # The user's own words, searched once: a step's words can hide a passage ("in feet").
+        self._question = question
         self.official, self.budget = official, budget
         self.web_error: ProviderError | None = None
         self._titles = store.all_titles()
@@ -113,6 +116,9 @@ class Sources:
         notes += [f"No stored guide is named {name!r}." for name in unknown]
         if step.source == "guide":
             hits = self.index.search(step.question, limit=GUIDE_LIMIT)
+            if self._question:
+                hits += self.index.search(self._question, limit=GUIDE_LIMIT)
+                self._question = ""
             found = [guide_evidence(hit.passage) for hit in hits if hit.score >= MIN_SCORE]
             if weak := len(hits) - len(found):
                 notes.append(f"{weak} guide passages were too far from {step.question!r}.")

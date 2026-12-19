@@ -98,6 +98,7 @@ class State(TypedDict, total=False):
     rejected: Annotated[list[Rejection], operator.add]
     calculations: list[Calculation]
     retry: list[Step]
+    found_by: list[tuple[Step, list[int]]]  # what each step of the last search found
     notes: Annotated[list[str], operator.add]
     warnings: Annotated[list[str], operator.add]
     stopped_early: str
@@ -112,7 +113,7 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
     limits = limits or Limits()
     budget = Budget(limits)
     caller = Caller(parts.client, parts.backup, budget, parts.sleep)
-    sources = Sources(parts.index, parts.store, parts.web, parts.official, budget)
+    sources = Sources(parts.index, parts.store, parts.web, parts.official, budget, question)
     graph = _graph(parts, limits, caller, sources)
     with tracing_context(enabled=False):  # nothing is sent to LangSmith
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
@@ -148,8 +149,13 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
         return {"plan": made, "steps": made.steps}
 
     def search(state: State) -> State:
-        found, notes, stopped = {}, [], state.get("stopped_early", "")
-        for step in state["steps"]:
+        found, notes, stopped, by = {}, [], state.get("stopped_early", ""), []
+        steps = state["steps"]
+        if state["rounds"] == 0:  # a guide can miss a closure, so hours are also looked up
+            steps = steps + [
+                _on_web(s) for s in steps if s.source == "guide" and s.topic == "hours"
+            ]
+        for step in steps:
             try:
                 evidence, more = sources.run(step, retry=state["rounds"] > 0)
             except LimitReached as limit:
@@ -158,14 +164,29 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
             if parts.strict and sources.web_error:
                 raise sources.web_error
             notes += more
-            for item in evidence:
-                found[len(state["evidence"]) + len(found) + 1] = item
-        return {"evidence": found, "new": list(found), "notes": notes, "stopped_early": stopped}
+            ids = [len(state["evidence"]) + len(found) + 1 + n for n in range(len(evidence))]
+            found |= dict(zip(ids, evidence, strict=True))
+            by.append((step, ids))
+        return {
+            "evidence": found, "new": list(found), "notes": notes, "stopped_early": stopped,
+            "found_by": by,
+        }  # fmt: skip
+
+    def missing(state: State, useful: list[int]) -> list[Step]:
+        """Guide and web steps of the first search with nothing kept, to try on the open web."""
+        if state["rounds"] > 0:
+            return []
+        empty = [
+            _on_web(step)
+            for step, ids in state.get("found_by", [])
+            if step.source in ("guide", "web") and not set(ids) & set(useful)
+        ]
+        return list({s.question: s for s in empty}.values())
 
     def check(state: State) -> State:
         """Grade what is new together with what was useful so far."""
         if not state["new"]:
-            return {"retry": []}
+            return {"retry": missing(state, state["useful"])}
         ids = [*state["useful"], *state["new"]]
         try:
             result = grade(state["question"], {i: state["evidence"][i] for i in ids}, caller)
@@ -183,25 +204,23 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
                 "message": "" if state["useful"] else NOT_GRADED,
                 "warnings": [f"{error} Some evidence could not be checked and was not used."],
             }
-        # A calculation may use evidence that the AI forgot to call useful, but not rejected.
+        # Grading can drop a passage that has the answer, so only a rejection removes evidence.
         refused = {r.evidence_id for r in result.rejected}
-        usable = {i: state["evidence"][i] for i in ids if i not in refused}
-        # What an earlier round found stays, unless it is rejected now.
+        useful = [i for i in ids if i not in refused]
         earlier = state.get("calculations", [])
         calculations = earlier + [c for c in result.calculations if c not in earlier]
-        used = [v.evidence_id for c in calculations for v in c.values]
-        wanted = [*state["useful"], *result.useful, *used]
-        useful = dict.fromkeys(i for i in wanted if i in usable)
+        asked = result.retry if state["plan"].kind == "complex" else []
+        retry = list({s.question: s for s in [*asked, *missing(state, useful)]}.values())
         return {
-            "useful": list(useful),
+            "useful": useful,
             "rejected": result.rejected,
             "calculations": calculations,
-            "retry": result.retry,
+            "retry": retry,
         }
 
     def after_check(state: State) -> str:
-        again = state["plan"].kind == "complex" and state["rounds"] < limits.research_rounds
-        return "again" if again and state["retry"] else "calculate"
+        again = state["rounds"] < limits.research_rounds and state["retry"]
+        return "again" if again else "calculate"
 
     def again(state: State) -> State:
         return {"steps": state["retry"], "rounds": state["rounds"] + 1}
@@ -261,3 +280,7 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
     graph.add_edge("calculate", "write")
     graph.add_edge("write", END)
     return graph.compile()
+
+
+def _on_web(step: Step) -> Step:
+    return step.model_copy(update={"source": "web"})

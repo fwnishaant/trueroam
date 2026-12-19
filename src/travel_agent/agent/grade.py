@@ -16,7 +16,8 @@ assumes something wrong. When two sources disagree, keep both.
 
 rejected: evidence that does not help, with a short reason. Reject evidence about another place, \
 sight, route, date or group of visitors than the question asks about, even when the name is \
-similar. Reject a page that only mentions the topic without the fact.
+similar. Reject a page that only mentions the topic without the fact, but keep evidence about \
+the place in the question that can show the question assumes something wrong.
 
 retry: steps to search again, only for parts of the question that no evidence answers. Leave it \
 empty when the useful evidence answers every part, and when nothing better can be expected, such \
