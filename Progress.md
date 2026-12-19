@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3 is finished. The owner chose to improve the agent before Phase 4. [The Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and [8 new test questions](evals/test_questions.yaml) wait for the owner's approval.
+**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). A fresh review comes next, then the owner decides on Phase 4.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -20,6 +20,7 @@
 - **2026-12-17:** Both systems answered all 28 questions twice. **The agent does not beat the baseline on the 8 unseen questions** (9 of 16 against 11 of 16). It does better at citing official sites (3 of 3 against 0 of 3): [what reading the answers showed](docs/reports/phase-3-agent.md).
 - **2026-12-17:** A fresh review found no critical problem and eight important ones. All are fixed, each with a test: [list](docs/reports/phase-3-agent.md#changes-after-the-independent-review). The Gemini limit was reached before the fixes could be tried with real AI.
 - **2026-12-19:** The fixed agent answered the 20 development questions: 16 of 16, no wrong claim found by reading. Wrote the Phase 3b plan and 8 new test questions, each checked against its stored source (Kenroku-en and the crafts museum also on the web; the museum's price has risen to ¥260, so the question asks only about closing days).
+- **2026-12-19:** Phase 3b: kept unrejected evidence, searched again in code for missing parts, searched guides with the user's question, looked up hours on the web, corrected wrong ideas. Tuning: old hard questions 7-8 of 8 (were 6 and 3). Test: agent 13 of 16 by reading, baseline 13 of 16. New weakness: a fare question was declined as a live price (t6).
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
