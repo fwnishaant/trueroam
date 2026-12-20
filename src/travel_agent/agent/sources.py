@@ -117,12 +117,18 @@ class Sources:
         notes += [f"No stored guide is named {name!r}." for name in unknown]
         if step.source == "guide":
             hits = self.index.search(step.question, limit=GUIDE_LIMIT)
+            if weak := sum(hit.score < MIN_SCORE for hit in hits):
+                notes.append(f"{weak} guide passages were too far from {step.question!r}.")
             if self._question:
                 hits += self.index.search(self._question, limit=GUIDE_LIMIT)
                 self._question = ""
-            found = [guide_evidence(hit.passage) for hit in hits if hit.score >= MIN_SCORE]
-            if weak := len(hits) - len(found):
-                notes.append(f"{weak} guide passages were too far from {step.question!r}.")
+            found = [
+                guide_evidence(hit.passage).model_copy(
+                    update={"dates_in_text": dates_in(hit.passage.text)}
+                )
+                for hit in hits
+                if hit.score >= MIN_SCORE
+            ]
         elif step.source == "facts":
             found = [e for c in self._countries(places) for e in country_facts(c, self.store)]
         elif step.source == "climate":

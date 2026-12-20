@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import UTC, date, datetime
 
 import pytest
@@ -68,6 +69,7 @@ class FakeWeb:
 
     def __call__(self, query, domains):
         self.asked.append(query)
+        self.domains = [*getattr(self, "domains", []), domains]
         if self.error:
             raise self.error
         return [WebResult(url=f"https://mofa.go.jp/{len(self.asked)}", title="Page",
@@ -90,7 +92,9 @@ def make(store, kyoto):
 
 
 def test_an_answer_has_claims_with_evidence_and_a_trace(make):
-    result = ask("How much?", make(plan(GUIDE), grade(1), draft(1)))
+    parts = make(plan(GUIDE), grade(1), draft(1))
+    result = ask("How much?", parts)
+    assert parts.index.users == ["How much?"]  # the guides are also searched with the question
     assert result.claims[0].text == "It costs ¥500. (as of 2024-05-01)"
     assert result.evidence[1].title == "Kyoto > See > Kinkaku-ji"
     assert not result.declined and result.message == ""
@@ -301,9 +305,9 @@ def test_a_step_with_nothing_kept_is_searched_again_on_the_web(make, kind):
     assert result.evidence[3].kind == "web" and result.claims
 
 
-def test_a_web_retry_that_finds_nothing_is_not_repeated(make):
+def test_a_web_retry_is_made_only_once(make):
     no = [{"evidence_id": i, "reason": "no"} for i in (1, 2)]
-    parts = make(plan(GUIDE), grade(rejected=no[:1]), grade(rejected=no[1:]), draft(1))
+    parts = make(plan(GUIDE), grade(rejected=no[:1]), grade(rejected=no[1:]), draft())
     ask("x", parts)
     assert len(parts.web.asked) == 1
 
@@ -334,3 +338,52 @@ def test_a_failed_web_search_is_not_tried_again(make):
     parts = make(plan(WEB), draft(), web=FakeWeb(error=ProviderError("down")))
     ask("x", parts)
     assert len(parts.web.asked) == 1
+
+
+def test_a_wikivoyage_question_does_not_look_up_hours_on_the_web(make):
+    parts = make(plan(GUIDE | {"topic": "hours"}), grade(1), draft(1))
+    ask("According to Wikivoyage, when is it open?", parts)
+    assert parts.web.asked == []
+
+
+def test_the_hours_web_search_uses_the_official_sites_first(make):
+    parts = make(plan(GUIDE | {"topic": "hours"}), grade(1, 2), draft(1))
+    parts = replace(parts, official={"Japan": {"advice": ["japan.travel"]}})
+    ask("x", parts)
+    assert parts.web.domains[0] == ["japan.travel"]
+
+
+def test_the_same_calculation_with_other_capitals_is_made_once(make):
+    def item(label):
+        value = {"label": label, "evidence_id": 1, "number": "500", "unit": "yen"}
+        return {"kind": "sum", "values": [value, value]}
+
+    first = grade(1, calculations=[item("Kinkaku-ji")], retry=[GUIDE])
+    parts = make(plan(GUIDE), first, grade(1, 2, calculations=[item("kinkaku-ji")]), draft(1))
+    result = ask("x", parts)
+    assert [e.kind for e in result.evidence.values()].count("calculation") == 1
+
+
+def test_stored_data_steps_are_never_searched_again_on_the_web(make):
+    climate = {"question": "Kyoto rain", "source": "climate", "places": ["Kyoto"]}
+    facts = {"question": "Japan plugs", "source": "facts", "places": ["Kyoto"]}
+    no = [{"evidence_id": i, "reason": "no"} for i in range(1, 9)]
+    parts = make(plan(climate, facts), grade(rejected=no), draft())
+    ask("x", parts)
+    assert parts.web.asked == []
+
+
+def test_a_step_with_some_evidence_kept_is_not_searched_again(make):
+    pages = [WebResult(url=f"https://mofa.go.jp/{n}", title="Page", content=f"Page {n}",
+                       fetched_at=NOW) for n in (1, 2)]  # fmt: skip
+    asked = []
+    parts = make(plan(WEB), grade(2, rejected=[{"evidence_id": 1, "reason": "no"}]), draft(2),
+                 web=lambda q, d: asked.append(q) or pages)  # fmt: skip
+    ask("x", parts)
+    assert len(asked) == 1
+
+
+def test_a_step_stopped_by_a_limit_is_not_searched_again(make):
+    parts = make(plan(GUIDE, WEB), grade(1), draft(1))
+    result = ask("x", parts, Limits(web_searches=0))
+    assert parts.web.asked == [] and result.trace.stopped_early

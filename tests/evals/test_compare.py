@@ -82,3 +82,13 @@ def test_the_report_gives_the_cost_of_both_systems():
     assert "| AI calls for each question | 4.0 | 1.0 |" in text
     assert "| Web searches for each question | 0.0 | 1.0 |" in text
     assert "| Stopped early by a limit | 1 | 0 |" in text
+
+
+def test_the_test_questions_report_names_them_and_skips_an_empty_decline_count():
+    runs = {"Agent 1": [RunRow(id="t1", answer=reply())]}
+    text = comparison_report([], [question("t1", kind="multi")], runs, SITES, MADE_ON, test=True)
+    assert text.startswith("# Phase 3b: agent and baseline scores on the new test questions")
+    assert "| New test questions: all expected facts |" in text
+    assert "Right to decline or correct" not in text and "Hard questions" not in text
+    assert "cite an official site" not in text
+    assert "The new test questions were not." in text

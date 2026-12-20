@@ -1,15 +1,13 @@
-# Phase 3: agent and baseline scores
+# Phase 3b: agent and baseline scores on the new test questions
 
 Created 2026-12-19 by `tra eval-agent`. Every run is shown.
 
 | Measure | Agent test-1 | Agent test-2 | Baseline test-1 | Baseline test-2 |
 |---|---|---|---|---|
-| Hard questions: all expected facts | 5 of 8 | 2 of 8 | 5 of 8 | 4 of 8 |
+| New test questions: all expected facts | 5 of 8 | 2 of 8 | 5 of 8 | 4 of 8 |
 | All of these together | 5 of 8 | 2 of 8 | 5 of 8 | 4 of 8 |
-| Right to decline or correct | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 0 |
 | Declined with no reason given | 0 | 0 | 0 | 0 |
 | Declined without need | 1 | 1 | 0 | 1 |
-| Current facts that cite an official site | 0 of 0 | 0 of 0 | 0 of 0 | 0 of 0 |
 | Numbers in the cited evidence | 66 of 66 | 62 of 62 | 38 of 42 | 33 of 37 |
 | Answers with no citation | 0 | 0 | 0 | 0 |
 | No usable answer | 0 | 0 | 0 | 0 |
@@ -19,7 +17,7 @@ Created 2026-12-19 by `tra eval-agent`. Every run is shown.
 | Web searches for each question | 1.8 | 1.8 | 1.0 | 1.0 |
 | Stopped early by a limit | 0 | 0 | 0 | 0 |
 
-**What this does not show.** Code checks whether expected facts and numbers are present, not whether each claim is supported. A number that the baseline worked out counts as not in the evidence. The agent's calculations count as evidence, because code made them. The development questions were used to tune the agent. The hard questions were not. 8 questions are a small sample.
+**What this does not show.** Code checks whether expected facts and numbers are present, not whether each claim is supported. A number that the baseline worked out counts as not in the evidence. The agent's calculations count as evidence, because code made them. The development questions were used to tune the agent. The new test questions were not. 8 questions are a small sample.
 
 ## Answers with a problem
 

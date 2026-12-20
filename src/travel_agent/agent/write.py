@@ -1,6 +1,7 @@
 """Writes the answer as separate claims, and applies the rules that the AI cannot skip."""
 
 import re
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
@@ -120,15 +121,21 @@ def _sources(ids: list[int], evidence: dict[int, Evidence]) -> list[int]:
 
 
 def _dates(ids: list[int], evidence: dict[int, Evidence]) -> str:
-    notes: dict[str, list[str]] = {}
+    notes: dict[str, list[int]] = {}
     for i in ids:
-        notes.setdefault(_date(evidence[i]), []).append(f"[{i}]")
+        notes.setdefault(_date(evidence[i]), []).append(i)
     if len(notes) == 1:
         return next(iter(notes))
-    shown = [f"{', '.join(marks)} {note}" for note, marks in list(notes.items())[:MAX_DATES]]
-    if more := sum(len(marks) for marks in list(notes.values())[MAX_DATES:]):
+    # The oldest dates matter most, so they are never the ones left out.
+    order = sorted(notes.items(), key=lambda item: min(_age(evidence[i]) for i in item[1]))
+    shown = [f"{', '.join(f'[{i}]' for i in ids)} {note}" for note, ids in order[:MAX_DATES]]
+    if more := sum(len(ids) for _, ids in order[MAX_DATES:]):
         shown.append(f"and {more} more source{'s' * (more > 1)}")
     return "; ".join(shown)
+
+
+def _age(e: Evidence) -> date:
+    return e.as_of or e.fetched or date.min  # an unknown date is shown first
 
 
 def _date(e: Evidence) -> str:

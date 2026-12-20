@@ -151,7 +151,8 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
     def search(state: State) -> State:
         found, notes, stopped, by = {}, [], state.get("stopped_early", ""), []
         steps = state["steps"]
-        if state["rounds"] == 0:  # a guide can miss a closure, so hours are also looked up
+        # A guide can miss a closure, so hours are also looked up, unless Wikivoyage is asked.
+        if state["rounds"] == 0 and "wikivoyage" not in state["question"].lower():
             steps = steps + [
                 _on_web(s) for s in steps if s.source == "guide" and s.topic == "hours"
             ]
@@ -210,7 +211,7 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
         refused = {r.evidence_id for r in result.rejected}
         useful = [i for i in ids if i not in refused]
         earlier = state.get("calculations", [])
-        calculations = earlier + [c for c in result.calculations if c not in earlier]
+        calculations = list({_same(c): c for c in [*earlier, *result.calculations]}.values())
         asked = result.retry if state["plan"].kind == "complex" else []
         retry = list({s.question: s for s in [*asked, *missing(state, useful)]}.values())
         return {
@@ -282,6 +283,11 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
     graph.add_edge("calculate", "write")
     graph.add_edge("write", END)
     return graph.compile()
+
+
+def _same(item: Calculation) -> str:
+    """Calculations that differ only in capitals are one calculation."""
+    return item.model_dump_json().lower()
 
 
 def _on_web(step: Step) -> Step:

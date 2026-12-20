@@ -20,7 +20,7 @@ class Evidence(BaseModel):
     source_url: str
     as_of: date | None
     fetched: date | None = None  # for web pages, whose own date is unknown
-    # Set only by the agent, for web pages
+    # Set only by the agent: site for web pages, dates_in_text for web pages and guides
     site: Literal["official", "listed", "other"] | None = None
     dates_in_text: list[str] = []  # as written on the page
     inputs: list[int] = []  # for a calculation, the numbers of the evidence it used
@@ -29,6 +29,10 @@ class Evidence(BaseModel):
     def date_note(self) -> str:
         if self.inputs:
             return f"calculated from {', '.join(f'[{n}]' for n in self.inputs)}"
+        if self.as_of and self.dates_in_text:  # a guide's edit date can be newer than its text
+            return (
+                f"guide edited {self.as_of}, dates in the text: {', '.join(self.dates_in_text[:3])}"
+            )
         if self.as_of:
             return f"as of {self.as_of}"
         return f"fetched {self.fetched}, page date unknown" if self.fetched else "date unknown"

@@ -86,5 +86,9 @@ Disclosed, as in Phase 3. Both systems are always scored with the same key.
   answered, for a question already searched on the whole web, or after a web search failed. In the
   test runs these extra searches cost t4 and t8 one web search each. The answers above were made
   before this change.
+- The review's smaller points were also fixed: no hours web search when the question asks for
+  Wikivoyage; the oldest dates are shown first; a guide passage shows the dates written in it, not
+  only the page's edit date; a calculation is not repeated when only capitals differ; the scores
+  file names the test questions and leaves out empty rows; more tests.
 - This report was corrected: the t3 contradiction, the t4 credit, the Phase 3 number that the key
   changes moved, and when the last prompt changes were made.

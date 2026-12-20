@@ -583,7 +583,7 @@ def eval_agent(
     ready = not dev and name in pair and all(len(r) == len(questions) for r in runs.values())
     if not ready:
         runs = {f"{system.title()} {name}": evals.load_run(path)}
-    text = comparison_report(tuned, hard, runs, sites, date.today())
+    text = comparison_report(tuned, hard, runs, sites, date.today(), test=test)
     typer.echo(text)
     if ready:
         report = REPORTS_DIR / ("phase-3b-scores.md" if test else "phase-3-scores.md")

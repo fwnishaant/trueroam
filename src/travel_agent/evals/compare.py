@@ -32,6 +32,7 @@ def comparison_report(
     runs: dict[str, list[RunRow]],
     sites: Sites,
     made_on: date,
+    test: bool = False,  # the hard set is then the new test questions
 ) -> str:
     questions = [*dev, *hard]
     by_run = {name: {r.id: r for r in rows} for name, rows in runs.items()}
@@ -67,11 +68,14 @@ def comparison_report(
 
     groups = {name: [q for q in dev if q.kind == kind] for kind, name in KINDS.items()}
     declines = groups.pop(KINDS["decline"])
-    groups["Hard questions"] = hard
+    held_out = "New test questions" if test else "Hard questions"
+    groups[held_out] = hard
     current = groups[KINDS["current"]]
     facts = [q for asked in groups.values() for q in asked]
     lines = [
-        "# Phase 3: agent and baseline scores",
+        "# Phase 3b: agent and baseline scores on the new test questions"
+        if test
+        else "# Phase 3: agent and baseline scores",
         "",
         f"Created {made_on} by `tra eval-agent`. Every run is shown.",
         "",
@@ -79,21 +83,25 @@ def comparison_report(
         f"|---|{'---|' * len(runs)}",
         *(line(f"{name}: all expected facts", complete(a)) for name, a in groups.items() if a),
         line("All of these together", complete(facts)),
-        line(
-            "Right to decline or correct",
-            lambda rows: f"{sum(s.decline_correct for _, _, s in scored(declines, rows))}"
-            f" of {len(declines)}",
-        ),
+        *[
+            line(
+                "Right to decline or correct",
+                lambda rows: f"{sum(s.decline_correct for _, _, s in scored(declines, rows))}"
+                f" of {len(declines)}",
+            )
+        ][: bool(declines)],
         line("Declined with no reason given", lambda rows: sum(each(blank_decline)(rows))),
         line(
             "Declined without need",
             lambda rows: sum(not s.decline_correct for _, _, s in scored(facts, rows)),
         ),
-        line(
-            "Current facts that cite an official site",
-            lambda rows: f"{sum(official_cited(a, sites) for _, a, _ in scored(current, rows))}"
-            f" of {len(current)}",
-        ),
+        *[
+            line(
+                "Current facts that cite an official site",
+                lambda rows: f"{sum(official_cited(a, sites) for _, a, _ in scored(current, rows))}"
+                f" of {len(current)}",
+            )
+        ][: bool(current)],
         line("Numbers in the cited evidence", numbers),
         line(
             "Answers with no citation",
@@ -120,7 +128,8 @@ def comparison_report(
         "**What this does not show.** Code checks whether expected facts and numbers are present, "
         "not whether each claim is supported. A number that the baseline worked out counts as not "
         "in the evidence. The agent's calculations count as evidence, because code made them. The "
-        "development questions were used to tune the agent. The hard questions were not. "
+        "development questions were used to tune the agent. "
+        f"The {held_out.lower()} were not. "
         f"{len(questions)} questions are a small sample.",
         "",
         "## Answers with a problem",

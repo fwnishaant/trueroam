@@ -141,3 +141,27 @@ def test_a_claim_with_many_sources_shows_three_date_notes():
                                 declined=False), evidence)  # fmt: skip
     assert kept[0].text.endswith("dates on the page: 3 Nov 2023; and 2 more sources)")
     assert kept[0].evidence_ids == [1, 2, 3, 4, 5]
+
+
+def test_the_oldest_dates_are_shown_first():
+    new = {i: web("official", [f"{i} Nov 2025"]) for i in range(1, 5)}
+    old = Evidence(kind="guide", title="Kyoto > See", text="¥500", source_url="https://g",
+                   as_of=date(2019, 3, 1))  # fmt: skip
+    evidence = new | {5: old}
+    kept, _ = apply_rules(Draft(claims=[claim(1, 2, 3, 4, 5, topic="price")], not_found=[],
+                                declined=False), evidence)  # fmt: skip
+    assert "([5] as of 2019-03-01; " in kept[0].text
+
+
+def test_a_guide_passage_shows_the_dates_in_its_text():
+    item = Evidence(
+        kind="guide",
+        title="Chiang Rai > Get in",
+        text="As of May 2025, 196 baht.",
+        source_url="https://g",
+        as_of=date(2026, 11, 11),
+        dates_in_text=["May 2025"],
+    )
+    kept, _ = apply_rules(Draft(claims=[claim(1, topic="price")], not_found=[], declined=False),
+                          {1: item})  # fmt: skip
+    assert kept[0].text.endswith("(guide edited 2026-11-11, dates in the text: May 2025)")

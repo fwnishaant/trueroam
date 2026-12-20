@@ -251,3 +251,26 @@ def test_the_guides_are_also_searched_with_the_users_question(filled):
     used.run(step("guide", "Keylong height in feet"))
     used.run(step("guide", "Leh height"))
     assert index.asked == [("Keylong height in feet", 6), ("How high?", 6), ("Leh height", 6)]
+
+
+def test_a_guide_passage_keeps_the_dates_in_its_text(filled):
+    passage = build_passages(filled.get_place("Kyoto"))[0]
+    passage = passage.model_copy(update={"text": f"As of May 2025, it costs ¥500. {passage.text}"})
+    used = Sources(FakeIndex([passage]), filled, FakeWeb(), OFFICIAL, Budget(Limits()))
+    found, _ = used.run(step("guide", "Kinkaku-ji price"))
+    assert found[0].dates_in_text[0] == "May 2025"
+
+
+def test_the_too_far_note_counts_only_the_steps_own_passages(filled):
+    passages = build_passages(filled.get_place("Kyoto"))[:2]
+
+    class Index(FakeIndex):
+        def search(self, question, *, limit):
+            score = 0 if question == "How high?" else 1
+            return [Hit(passage=p, score=score) for p in self.passages]
+
+    used = Sources(
+        Index(passages), filled, FakeWeb(), OFFICIAL, Budget(Limits()), question="How high?"
+    )
+    _, notes = used.run(step("guide", "Leh height"))
+    assert not [note for note in notes if "too far" in note]

@@ -70,7 +70,11 @@ def evidence_block(evidence: dict[int, Evidence]) -> str:
     items = []
     for number, e in evidence.items():
         label = f"{e.kind}, {e.site} site" if e.site else e.kind
-        dates = f"; dates on the page: {', '.join(e.dates_in_text)}" if e.dates_in_text else ""
+        dates = (
+            f"; dates on the page: {', '.join(e.dates_in_text)}"
+            if e.fetched and e.dates_in_text
+            else ""
+        )  # a guide gives them in date_note
         items.append(f"[{number}] {e.title} ({label}, {e.date_note}{dates})\n{e.text}")
     body = "\n\n".join(items).replace("<evidence>", "").replace("</evidence>", "")
     return (

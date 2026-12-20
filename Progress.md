@@ -22,6 +22,7 @@
 - **2026-12-19:** The fixed agent answered the 20 development questions: 16 of 16, no wrong claim found by reading. Wrote the Phase 3b plan and 8 new test questions, each checked against its stored source (Kenroku-en and the crafts museum also on the web; the museum's price has risen to ¥260, so the question asks only about closing days).
 - **2026-12-19:** Phase 3b: kept unrejected evidence, searched again in code for missing parts, searched guides with the user's question, looked up hours on the web, corrected wrong ideas. Tuning: old hard questions 7-8 of 8 (were 6 and 3). Test: agent 13 of 16 by reading, baseline 13 of 16. New weakness: a fare question was declined as a live price (t6).
 - **2026-12-20:** Fresh review of Phase 3b: no critical problems. Fixed repeated web searches for steps already answered, and corrected the report (t3 contradiction, t4 credit, a Phase 3 score the key change moved: agent 10 of 16, not 9). 492 tests pass.
+- **2026-12-20:** Fixed all 7 review minors (Wikivoyage questions skip the hours web search, oldest dates first, dates inside guide text, one calculation per value, scores file labels, trace note, test gaps). 503 tests pass. The owner asked for the Phase 4 plan.
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
