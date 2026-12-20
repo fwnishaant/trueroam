@@ -83,8 +83,11 @@ def _ask(caller: Caller, prompt: str, sleep: Callable[[float], None]) -> Verdict
         return caller.ask(prompt, system=SYSTEM, schema=Verdicts)
     except QuotaExceeded as error:
         wait = error.retry_after_s
+        budget = caller.budget
         if wait is None or wait > MINUTE_WAIT_S:
             raise
+        if budget.seconds + MINUTE_WAIT_S >= budget.limits.seconds:
+            raise  # the retry would stop on the time limit and give a wrong decline
         sleep(MINUTE_WAIT_S)  # Groq's retry-after can be 1 s while its token window needs a minute
         return caller.ask(prompt, system=SYSTEM, schema=Verdicts)
 

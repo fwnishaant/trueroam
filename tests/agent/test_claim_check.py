@@ -84,6 +84,16 @@ def test_a_minute_limit_is_waited_out_once():
     assert kept and waits == [60]  # Groq says 1 s, but its token limit counts the whole minute
 
 
+def test_a_minute_wait_that_would_pass_the_time_limit_is_not_made():
+    waits, clock = [], iter([0, 70, 70, 70]).__next__
+    caller = Caller(
+        FakeClient(QuotaExceeded("groq", 1)), None, Budget(Limits(), clock), waits.append
+    )
+    with pytest.raises(QuotaExceeded):  # a scored run pauses, instead of a wrong decline
+        check_claims("How much?", [claim(1)], {1: page()}, caller, waits.append)
+    assert waits == []
+
+
 def test_a_day_limit_is_not_waited_out():
     client = FakeClient(QuotaExceeded("groq", 3600))
     with pytest.raises(QuotaExceeded):

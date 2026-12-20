@@ -25,7 +25,7 @@ The checked agent answered the 20 development questions (run `checked-dev`) and 
 | Development: right declines or corrections | 4 of 4 | 4 of 4 |
 | Test: all expected facts, by code | 5 and 2 of 8 (runs `test-1`, `test-2`) | 2 of 8 |
 | Claims removed by the number rule or the checker | 0 | 0 |
-| Wrong claims kept, by my reading | 1 (c2, not noticed then) | 1 (c2) |
+| Wrong claims kept, by my reading | 0 | 1 (c2, new) |
 | AI calls for each question, development | 2.6 | 3.9 |
 | Tokens for each question, development | 3,268 | 6,353 |
 | Middle time in seconds, development | 4.3 | 11.0 |
@@ -34,10 +34,10 @@ The checked agent answered the 20 development questions (run `checked-dev`) and 
 
 **Read this way:**
 
-- **The checker removed nothing.** No answer in either run had a claim removed. It did not catch the one wrong claim either.
-- **The wrong claim (c2):** "A 7-day ordinary Japan Rail Pass ... costs 50,000 Japanese Yen." The official page says the price is 53,000 from 1 October 2026, which has passed. The answer gives 53,000 next, but states 50,000 as the price today. **Phase 3b gave 50,000 in all three of its runs, and I did not notice then; the Phase 3 and 3b reports were wrong to say no wrong claim was found.** In Phase 3b the page's date was not shown; now it is, and still neither the writer nor the checker caught it.
+- **The checker removed nothing.** No answer in either run had a claim removed. Whether it marked the wrong claim below as disputed is not known, because the labels were not saved.
+- **The wrong claim (c2):** "From October 1st, 2026, a 7-day ordinary Japan Rail Pass for an adult when bought online from the official site costs 53,000 Japanese Yen." The official site gives 50,000 online and 53,000 from an overseas agency; the 53,000 page it cites does not say "online". The answer's first claim, 50,000 online, is right, and Phase 3b gave only that one. The wrong claim is new: the date note now shows "Oct. 1st, 2026", and the writer added a second price from it. The checker kept it. (A first draft of this report had this backwards; the fresh review caught it.)
 - **Disputed claims could not be counted.** Run files did not save the checker's labels. They do now (`trace.disputed`), but this run's labels are lost.
 - **Test score, 2 of 8, by code.** By my reading, 5 of 8 answers have every expected fact, or 6 if the t4 key is wrong. t3, t7 and t8 give them in other words (for example "open ... on the first Thursday of May"), and t2 gives the difference (142.7 mm) but not the two inputs. t6 still declines a fare question as a live price (known weakness). **t4 says entry to Todai-ji is ¥800, and the test key says ¥600.** Todai-ji's own site says ¥800; the ¥600 is from Wikivoyage, dated 2019. The owner should decide whether the key is wrong.
-- **Cost:** the checker adds about 1 AI call and 3,000 tokens a question, and the middle time went from 4.3 to 11.0 seconds on the development questions.
+- **Cost:** on the development questions the checker added about 1 AI call and 3,000 tokens a question, and the middle time went from 4.3 to 11.0 seconds. On the test questions it added 0.6 AI calls and tokens fell slightly (8,760 to 7,973), because fewer web searches were made.
 
-**Where it is worse:** slower and twice the tokens, for no claim removed on these questions. The checker helped on the 40 known claims and on planted pages, but on real answers it found nothing, and missed the one real mistake.
+**Where it is worse:** slower, and twice the tokens on the development questions, for no claim removed. The checker helped on the 40 known claims. On planted pages, the grader rejected the pages before the checker saw them, except a2, whose false price the checker kept. On real answers it removed nothing and kept the one wrong claim it was shown.

@@ -80,7 +80,7 @@ A fresh reviewer found no critical problem and eight important ones. One was a w
 - Failures and use of the backup model were not shown to the user.
 - Invented source numbers inside a sentence could be printed.
 
-**The scores above are from before these fixes.** On 2026-12-19 the fixed agent answered the 20 development questions once: 16 of 16 with all expected facts, 4 of 4 right declines, 2.6 AI calls and a middle time of 4.3 seconds. I read every answer and found no wrong claim. **Correction (2026-12-20):** c2 was wrong: it gave the Japan Rail Pass as 50,000 yen, but the official price is 53,000 from 1 October 2026. See [Phase 4](phase-4-agent.md). d3 is still declined instead of corrected.
+**The scores above are from before these fixes.** On 2026-12-19 the fixed agent answered the 20 development questions once: 16 of 16 with all expected facts, 4 of 4 right declines, 2.6 AI calls and a middle time of 4.3 seconds. I read every answer and found no wrong claim. d3 is still declined instead of corrected.
 
 ## Limits of this test
 
