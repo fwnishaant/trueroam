@@ -43,7 +43,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 5. Medical, legal and emergency questions go to official help
 - [x] 6. Planted pages cannot steer the agent
 - [x] 7. Run the checked agent and report
-- [ ] Fresh review and fixes
+- [x] Fresh review and fixes
 
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
@@ -59,6 +59,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Choose the next step after Phase 3b (Phase 4)
 - [x] Review the [Phase 4 plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [x] Check the labels of [the 40 claim cases](docs/reports/phase-4-claim-cases.md)
+- [ ] Approve Phase 4 (or ask for changes)
 - [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
 - [x] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)
