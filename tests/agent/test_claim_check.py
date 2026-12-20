@@ -79,9 +79,9 @@ def test_big_evidence_is_checked_in_several_requests():
 
 def test_a_minute_limit_is_waited_out_once():
     waits = []
-    client = FakeClient(QuotaExceeded("groq", 12), verdicts((1, "supported", "ok")))
+    client = FakeClient(QuotaExceeded("groq", 1), verdicts((1, "supported", "ok")))
     kept, _ = run(client, [claim(1)], {1: page()}, sleep=waits.append)
-    assert kept and waits == [12]
+    assert kept and waits == [60]  # Groq says 1 s, but its token limit counts the whole minute
 
 
 def test_a_day_limit_is_not_waited_out():

@@ -85,7 +85,7 @@ def _ask(caller: Caller, prompt: str, sleep: Callable[[float], None]) -> Verdict
         wait = error.retry_after_s
         if wait is None or wait > MINUTE_WAIT_S:
             raise
-        sleep(wait)
+        sleep(MINUTE_WAIT_S)  # Groq's retry-after can be 1 s while its token window needs a minute
         return caller.ask(prompt, system=SYSTEM, schema=Verdicts)
 
 

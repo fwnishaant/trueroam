@@ -25,7 +25,7 @@ The checker comes from a different company than the writer, so they are less lik
 | `gemma-4-31b-it` | Not finished | 23 to 47 s | - | Five runs, all stopped with error 503. One unusable reply |
 | `gemini-4-neon` | Not tested | - | - | Free limit reached before any answer |
 
-**What this does not show:** five models tie at 10/10, so these easy cases cannot say which is most accurate. `gpt-oss-120b` was chosen as checker because it is the largest of the Groq models tested, not because it scored higher. Phase 4 must compare the checkers on real claims.
+**What this does not show:** five models tie at 10/10, so these easy cases cannot say which is most accurate. `gpt-oss-120b` was chosen as checker because it is the largest of the Groq models tested, not because it scored higher. Phase 4 must compare the checkers on real claims. **Phase 4 did (2026-12-20):** on 40 known claims, `gpt-oss-120b` kept 1 or 2 of 16 wrong claims (two runs), `qwen3.8-27b` 3 and `gpt-oss-20b` 7, so the choice stands ([report](../reports/phase-4-checkers.md)).
 
 ## Limits
 
