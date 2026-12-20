@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. The Phase 4 plan (checking and safety) is written and waits for the owner's review.
+**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. Phase 4 (checking and safety) is being built: Tasks 1, 2, 4, 5 and 6 are done. Task 3 waits for the owner to check [the 40 claim cases](docs/reports/phase-4-claim-cases.md); Task 7 (the full run) comes after it.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -23,6 +23,7 @@
 - **2026-12-19:** Phase 3b: kept unrejected evidence, searched again in code for missing parts, searched guides with the user's question, looked up hours on the web, corrected wrong ideas. Tuning: old hard questions 7-8 of 8 (were 6 and 3). Test: agent 13 of 16 by reading, baseline 13 of 16. New weakness: a fare question was declined as a live price (t6).
 - **2026-12-20:** Fresh review of Phase 3b: no critical problems. Fixed repeated web searches for steps already answered, and corrected the report (t3 contradiction, t4 credit, a Phase 3 score the key change moved: agent 10 of 16, not 9). 492 tests pass.
 - **2026-12-20:** Fixed all 7 review minors (Wikivoyage questions skip the hours web search, oldest dates first, dates inside guide text, one calculation per value, scores file labels, trace note, test gaps). 503 tests pass. The owner asked for the Phase 4 plan.
+- **2026-12-20:** Owner approved the Phase 4 plan. Built: claims whose numbers are not in their evidence are removed; a Groq model checks every claim (supported, disputed or removed); `tra ask` shows "Couldn't verify", disputes and where questions are sent; medical, legal and emergency questions get a fixed message and the stored emergency numbers; 8 planted pages: 6 of 7 tested cases passed after fixes ([report](docs/reports/phase-4-attacks.md)). New weakness: the planner asked for the passport country although the question named it (a1). 545 tests pass.
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
