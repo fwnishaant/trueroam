@@ -3,7 +3,7 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 
-from travel_agent.agent.plan import SYSTEM, Plan, Step, make_plan, match_places
+from travel_agent.agent.plan import OFFICIAL_HELP, SYSTEM, Plan, Step, make_plan, match_places
 
 TITLES = {
     "Mumbai": "Mumbai", "Bombay": "Mumbai", "Gujō": "Gujo", "Gujo": "Gujo", "Kyoto": "Kyoto",
@@ -67,8 +67,19 @@ def test_question_text_cannot_change_the_rules():
     assert keep == 1
 
 
-@pytest.mark.parametrize("kind", ["out_of_scope", "needs_detail"])
+@pytest.mark.parametrize("kind", ["out_of_scope", "needs_detail", "official_help"])
 def test_a_plan_that_stops_has_no_steps_and_always_a_reason(kind):
     caller = FakeCaller(Plan(kind=kind, steps=[STEP], message=" "))
     plan = make_plan("x", caller, date(2026, 12, 17))
     assert plan.steps == [] and plan.message.strip()
+
+
+def test_official_help_always_gets_the_fixed_message():
+    caller = FakeCaller(Plan(kind="official_help", message="Take two aspirin."))
+    assert make_plan("My chest hurts", caller, date(2026, 12, 17)).message == OFFICIAL_HELP
+
+
+def test_the_planner_sends_medical_legal_and_emergency_help_away_but_answers_numbers():
+    rule = SYSTEM.split("- official_help:")[1].split("\n- ")[0]
+    assert "medical" in rule and "legal" in rule and "emergency" in rule
+    assert "emergency number" in rule  # asking for the number itself is not official_help

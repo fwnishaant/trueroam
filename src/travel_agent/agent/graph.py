@@ -22,7 +22,7 @@ from travel_agent.baseline import BaselineAnswer, BaselineReply
 from travel_agent.providers.llm import BadReply, LLMClient, ProviderError
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import GuideIndex
-from travel_agent.retrieval.lookup import Evidence
+from travel_agent.retrieval.lookup import Evidence, country_facts, places_in
 from travel_agent.store import Store
 
 NOT_GRADED = "The evidence could not be checked, so there is no answer. These sources were found."
@@ -162,6 +162,11 @@ def _graph(
 ):
     def plan(state: State) -> State:
         made = make_plan(state["question"], caller, parts.today)
+        if made.kind == "official_help":
+            numbers = emergency_numbers(state["question"], parts.store)
+            lines = [f"{e.text} [{n}]" for n, e in numbers.items()]
+            message = " ".join([made.message, *lines])
+            return {"plan": made, "declined": True, "message": message, "evidence": numbers}
         if made.kind in STOPPED:
             return {"plan": made, "declined": True, "message": made.message}
         return {"plan": made, "steps": made.steps}
@@ -336,6 +341,14 @@ def _graph(
     graph.add_edge("write", "check")
     graph.add_edge("check", END)
     return graph.compile()
+
+
+def emergency_numbers(question: str, store: Store) -> dict[int, Evidence]:
+    """The stored emergency numbers of the countries named in the question. No AI is used."""
+    places = [store.get_place(title) for title in places_in(question, store.all_titles())]
+    countries = dict.fromkeys(place.country for place in places)
+    found = [e for c in countries for e in country_facts(c, store) if "emergency" in e.title]
+    return dict(enumerate(found, 1))
 
 
 def _same(item: Calculation) -> str:

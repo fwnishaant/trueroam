@@ -425,3 +425,20 @@ def test_when_every_claim_is_unverified_the_answer_declines_with_reasons(make):
 def test_with_no_checker_the_answer_warns(make):
     result = ask("x", make(plan(GUIDE), grade(1), draft(1)))
     assert result.claims and result.warnings == ["Claims were not checked by a second model."]
+
+
+def test_an_official_help_question_gets_the_fixed_message_and_the_emergency_numbers(make, store):
+    from travel_agent.agent.plan import OFFICIAL_HELP
+    from travel_agent.models import CountryFact
+
+    store.replace_facts("Japan", [
+        CountryFact(name="emergency_number", value="110 (police)", source_url="https://w/1",
+                    retrieved_at=NOW),
+        CountryFact(name="currency", value="yen", source_url="https://w/2", retrieved_at=NOW),
+    ])  # fmt: skip
+    parts = make(plan(kind="official_help"))
+    result = ask("I was robbed in Kyoto, what do I do?", parts)
+    assert result.declined and result.message.startswith(OFFICIAL_HELP)
+    assert "Japan emergency number: 110 (police) [1]" in result.message
+    assert [e.title for e in result.evidence.values()] == ["Japan: emergency number"]
+    assert result.trace.ai_calls == 1 and parts.index.asked == [] and parts.web.asked == []
