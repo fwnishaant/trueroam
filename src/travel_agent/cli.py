@@ -49,6 +49,9 @@ TEST_FILE = PROJECT_ROOT / "evals" / "test_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
 SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
+# Claims are checked by another company's model (decision 001). Task 3 of Phase 4 compares them.
+CHECKER = "openai/gpt-oss-120b"
+CHECKER_BACKUP = "qwen/qwen3.8-27b"
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -402,12 +405,11 @@ def agent_parts(store: Store, scored: bool = False):
     from travel_agent.baseline import WRITER
 
     settings = get_settings()
-    if settings.gemini_api_key is None or settings.tavily_api_key is None:
+    keys = (settings.gemini_api_key, settings.tavily_api_key, settings.groq_api_key)
+    if None in keys:
         typer.echo("A key is missing. Run `tra check-keys`.", err=True)
         raise typer.Exit(1)
-    gemini, tavily = (
-        key.get_secret_value() for key in (settings.gemini_api_key, settings.tavily_api_key)
-    )
+    gemini, tavily, groq_key = (key.get_secret_value() for key in keys)
     return AgentParts(
         index=open_index(store),
         store=store,
@@ -418,6 +420,8 @@ def agent_parts(store: Store, scored: bool = False):
         today=date.today(),
         strict=scored,
         sleep=time.sleep,
+        checker=GroqClient(groq_key, CHECKER),
+        checker_backup=None if scored else GroqClient(groq_key, CHECKER_BACKUP),
     )
 
 

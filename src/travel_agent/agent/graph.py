@@ -13,10 +13,11 @@ from pydantic import BaseModel
 
 from travel_agent.agent.budget import Budget, Caller, LimitReached, Limits
 from travel_agent.agent.calculate import Calculation, calculate
+from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import Rejection, grade
 from travel_agent.agent.plan import STOPPED, Plan, Step, make_plan
 from travel_agent.agent.sources import Sources
-from travel_agent.agent.write import Claim, Removed, apply_rules, decline_reason, write
+from travel_agent.agent.write import Claim, Draft, Removed, apply_rules, decline_reason, write
 from travel_agent.baseline import BaselineAnswer, BaselineReply
 from travel_agent.providers.llm import BadReply, LLMClient, ProviderError
 from travel_agent.providers.search import WebResult
@@ -26,6 +27,8 @@ from travel_agent.store import Store
 
 NOT_GRADED = "The evidence could not be checked, so there is no answer. These sources were found."
 NOT_WRITTEN = "The answer could not be written. These sources were found."
+NOT_CHECKED = "The answer could not be checked, so only the sources found are shown."
+NO_CHECKER = "Claims were not checked by a second model."
 
 
 @dataclass
@@ -39,6 +42,8 @@ class AgentParts:
     today: date
     strict: bool = False  # scored runs raise an outage, so that they can pause
     sleep: Callable[[float], None] = time.sleep
+    checker: LLMClient | None = None  # from another company than the writer
+    checker_backup: LLMClient | None = None
 
 
 class Trace(BaseModel):
@@ -114,7 +119,10 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
     budget = Budget(limits)
     caller = Caller(parts.client, parts.backup, budget, parts.sleep)
     sources = Sources(parts.index, parts.store, parts.web, parts.official, budget, question)
-    graph = _graph(parts, limits, caller, sources)
+    checker = (
+        Caller(parts.checker, parts.checker_backup, budget, parts.sleep) if parts.checker else None
+    )
+    graph = _graph(parts, limits, caller, sources, checker)
     with tracing_context(enabled=False):  # nothing is sent to LangSmith
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
     return AgentAnswer(
@@ -126,7 +134,7 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
         evidence=end["evidence"],
         trace=Trace(
             plan=end["plan"],
-            notes=end.get("notes", []) + caller.notes,
+            notes=end.get("notes", []) + caller.notes + (checker.notes if checker else []),
             rejected=end.get("rejected", []),
             removed=end.get("removed", []),
             stopped_early=end.get("stopped_early", ""),
@@ -137,11 +145,17 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
         ),
         model=parts.client.model,
         web_failed=sources.web_error is not None,
-        warnings=list(dict.fromkeys([*caller.notes, *end.get("warnings", [])])),
+        warnings=list(
+            dict.fromkeys(
+                [*caller.notes, *(checker.notes if checker else []), *end.get("warnings", [])]
+            )
+        ),
     )
 
 
-def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
+def _graph(
+    parts: AgentParts, limits: Limits, caller: Caller, sources: Sources, checker: Caller | None
+):
     def plan(state: State) -> State:
         made = make_plan(state["question"], caller, parts.today)
         if made.kind in STOPPED:
@@ -250,7 +264,7 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
             return {"declined": True, "message": " ".join([reason, *dict.fromkeys(unknown)])}
         useful = {i: state["evidence"][i] for i in sorted(state["useful"])}
         try:
-            draft = write(state["question"], useful, caller)
+            draft = write(state["question"], useful, caller, keep=int(checker is not None))
         except LimitReached as limit:
             stopped = state.get("stopped_early") or str(limit)
             return {"declined": True, "message": NOT_WRITTEN, "stopped_early": stopped}
@@ -268,10 +282,44 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
             "message": decline_reason(draft, removed) if declined else "",
         }
 
+    def verify(state: State) -> State:
+        """A second model labels each claim. A check that cannot run gives no written answer."""
+        if not state.get("claims"):
+            return {}
+        if checker is None:
+            return {"warnings": [NO_CHECKER]}
+        try:
+            claims, removed = check_claims(
+                state["question"], state["claims"], state["evidence"], checker, parts.sleep
+            )
+        except LimitReached as limit:
+            stopped = state.get("stopped_early") or str(limit)
+            return {
+                "claims": [],
+                "declined": True,
+                "message": NOT_CHECKED,
+                "stopped_early": stopped,
+            }
+        except ProviderError as error:
+            if parts.strict and not isinstance(error, BadReply):
+                raise
+            return {
+                "claims": [],
+                "declined": True,
+                "message": NOT_CHECKED,
+                "warnings": [str(error)],
+            }
+        removed = [*state.get("removed", []), *removed]
+        if claims:
+            return {"claims": claims, "removed": removed}
+        gaps = Draft(claims=[], not_found=state.get("not_found", []), declined=True)
+        return {"claims": [], "removed": removed, "declined": True,
+                "message": decline_reason(gaps, removed)}  # fmt: skip
+
     graph = StateGraph(State)
     nodes = (
         ("plan", plan), ("search", search), ("grade", check), ("again", again),
-        ("calculate", work_out), ("write", answer),
+        ("calculate", work_out), ("write", answer), ("check", verify),
     )  # fmt: skip
     for name, node in nodes:
         graph.add_node(name, node)
@@ -281,7 +329,8 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
     graph.add_conditional_edges("grade", after_check, ["again", "calculate"])
     graph.add_edge("again", "search")
     graph.add_edge("calculate", "write")
-    graph.add_edge("write", END)
+    graph.add_edge("write", "check")
+    graph.add_edge("check", END)
     return graph.compile()
 
 

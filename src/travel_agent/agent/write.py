@@ -5,6 +5,7 @@ from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel
+from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
 from travel_agent.agent.grade import evidence_block
@@ -67,6 +68,9 @@ class Claim(BaseModel):
     text: str
     evidence_ids: list[int]
     topic: Literal["entry", "safety", "price", "hours", "other"]
+    # Set by the checker only, so the writer's reply format leaves them out.
+    label: SkipJsonSchema[Literal["supported", "disputed"]] = "supported"
+    other_ids: SkipJsonSchema[list[int]] = []  # for a disputed claim, the other side
 
 
 class Draft(BaseModel):
@@ -80,9 +84,10 @@ class Removed(BaseModel):
     reason: str
 
 
-def write(question: str, evidence: dict[int, Evidence], caller: Caller) -> Draft:
+def write(question: str, evidence: dict[int, Evidence], caller: Caller, keep: int = 0) -> Draft:
+    """`keep` holds room for the checker's call."""
     prompt = f"Question: {question}\n\n{evidence_block(evidence)}"
-    return caller.ask(prompt, system=SYSTEM, schema=Draft)
+    return caller.ask(prompt, system=SYSTEM, schema=Draft, keep=keep)
 
 
 def apply_rules(
@@ -92,7 +97,7 @@ def apply_rules(
     asked = numbers_in(question)
     for claim in draft.claims:
         ids = [i for i in dict.fromkeys(claim.evidence_ids) if i in evidence]
-        sources = _sources(ids, evidence)
+        sources = sources_of(ids, evidence)
         rules = claim.topic in ("entry", "safety") or _RULE_WORDS.search(claim.text)
         blog = any(evidence[i].site == "other" for i in sources)
         good = any(evidence[i].site == "official" or evidence[i].kind == "fact" for i in sources)
@@ -108,7 +113,8 @@ def apply_rules(
         else:
             if claim.topic in DATED:
                 text += f" ({_dates(sources, evidence)})"
-            kept.append(claim.model_copy(update={"text": text, "evidence_ids": ids}))
+            update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
+            kept.append(claim.model_copy(update=update))
     return kept, removed
 
 
@@ -121,7 +127,7 @@ def decline_reason(draft: Draft, removed: list[Removed]) -> str:
     return " ".join(reasons) or "No source with an answer was found."
 
 
-def _sources(ids: list[int], evidence: dict[int, Evidence]) -> list[int]:
+def sources_of(ids: list[int], evidence: dict[int, Evidence]) -> list[int]:
     """The evidence behind the claim. A calculation counts as the evidence it used."""
     found = [source for i in ids for source in (evidence[i].inputs or [i])]
     return [i for i in dict.fromkeys(found) if i in evidence]

@@ -187,3 +187,18 @@ def test_a_number_from_the_question_is_kept():
     kept, _ = apply_rules(Draft(claims=[claim(1, text=text)], not_found=[], declined=False),
                           EVIDENCE, question="What is the average from 2016 to 2025?")  # fmt: skip
     assert kept
+
+
+def test_the_writer_cannot_set_a_claims_check_label():
+    assert "label" not in str(Draft.model_json_schema())
+    draft = Draft(
+        claims=[
+            Claim(
+                text="It is so.", evidence_ids=[1], topic="other", label="disputed", other_ids=[2]
+            )
+        ],
+        not_found=[],
+        declined=False,
+    )
+    kept, _ = apply_rules(draft, EVIDENCE)
+    assert (kept[0].label, kept[0].other_ids) == ("supported", [])

@@ -5,8 +5,9 @@ import pytest
 from conftest import make_guide
 
 from travel_agent.agent.budget import Limits
+from travel_agent.agent.check import Verdicts
 from travel_agent.agent.grade import Grade
-from travel_agent.agent.graph import AgentParts, ask
+from travel_agent.agent.graph import NOT_CHECKED, AgentParts, ask
 from travel_agent.agent.plan import Plan
 from travel_agent.agent.write import Draft
 from travel_agent.providers.llm import BadReply, LLMReply, ProviderError, QuotaExceeded
@@ -81,11 +82,12 @@ def make(store, kyoto):
     store.replace_guides("Japan", [kyoto, make_guide(title="Nara", page_id=2)])
     passages = sorted(build_passages(kyoto), key=lambda p: p.listing != "Kinkaku-ji")
 
-    def build(*replies, web=None, strict=False):
+    def build(*replies, web=None, strict=False, checker=None):
         return AgentParts(
             index=FakeIndex(passages), store=store, client=FakeClient(*replies), backup=None,
             web=web or FakeWeb(), official={"Japan": {"entry": ["mofa.go.jp"]}},
             today=date(2026, 12, 17), strict=strict, sleep=lambda seconds: None,
+            checker=checker,
         )  # fmt: skip
 
     return build
@@ -387,3 +389,39 @@ def test_a_step_stopped_by_a_limit_is_not_searched_again(make):
     parts = make(plan(GUIDE, WEB), grade(1), draft(1))
     result = ask("x", parts, Limits(web_searches=0))
     assert parts.web.asked == [] and result.trace.stopped_early
+
+
+def verdicts(*labels):
+    return Verdicts(verdicts=[{"claim": n, "label": label, "reason": f"reason {n}"}
+                              for n, label in enumerate(labels, 1)])  # fmt: skip
+
+
+def test_the_checker_counts_toward_the_limits(make):
+    parts = make(plan(GUIDE), grade(1), draft(1), checker=FakeClient(verdicts("supported")))
+    result = ask("x", parts)
+    assert result.claims and result.trace.ai_calls == 4 and result.warnings == []
+
+
+def test_a_failed_check_shows_sources_but_no_answer(make):
+    broken = FakeClient(ProviderError("groq request failed (status 500)."))
+    result = ask("x", make(plan(GUIDE), grade(1), draft(1), checker=broken))
+    assert result.declined and result.message == NOT_CHECKED
+    assert result.claims == [] and result.evidence
+
+
+def test_a_failed_check_pauses_a_scored_run(make):
+    broken = FakeClient(QuotaExceeded("groq", 3600))
+    with pytest.raises(QuotaExceeded):
+        ask("x", make(plan(GUIDE), grade(1), draft(1), checker=broken, strict=True))
+
+
+def test_when_every_claim_is_unverified_the_answer_declines_with_reasons(make):
+    checker = FakeClient(verdicts("unverified"))
+    result = ask("x", make(plan(GUIDE), grade(1), draft(1), checker=checker))
+    assert result.declined and result.claims == [] and "reason 1" in result.message
+    assert result.trace.removed[0].reason == "reason 1"
+
+
+def test_with_no_checker_the_answer_warns(make):
+    result = ask("x", make(plan(GUIDE), grade(1), draft(1)))
+    assert result.claims and result.warnings == ["Claims were not checked by a second model."]

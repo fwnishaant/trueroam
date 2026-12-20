@@ -144,8 +144,9 @@ def test_the_agent_run_pauses_without_the_backup_model(tmp_path, monkeypatch):
             raise Unavailable("busy")
 
     settings = Settings(
-        data_dir=tmp_path, _env_file=None, gemini_api_key="fake", tavily_api_key="fake"
-    )
+        data_dir=tmp_path, _env_file=None, gemini_api_key="fake", tavily_api_key="fake",
+        groq_api_key="fake",
+    )  # fmt: skip
     with Store(settings.db_path) as store:
         store.replace_guides("Japan", [make_guide()])
     index = SimpleNamespace(info=SimpleNamespace(model_dump_json=lambda: "index"))
@@ -181,3 +182,19 @@ def test_the_test_questions_run_alone(tmp_path, monkeypatch):
     monkeypatch.setattr(cli_module, "checked_questions", checked)
     CliRunner().invoke(cli_module.app, ["eval-agent", "--name", "test-1", "--test"])
     assert asked == [(cli_module.TEST_FILE,)]
+
+
+def test_the_agent_checks_claims_with_groq_and_needs_its_key(tmp_path, monkeypatch):
+    keys = {"gemini_api_key": "fake", "tavily_api_key": "fake"}
+    settings = Settings(data_dir=tmp_path, _env_file=None, **keys)
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "open_index", lambda store: None)
+    with pytest.raises(cli_module.typer.Exit):
+        cli_module.agent_parts(None)
+    settings = Settings(data_dir=tmp_path, _env_file=None, groq_api_key="fake", **keys)
+    parts = cli_module.agent_parts(None)
+    assert (parts.checker.model, parts.checker_backup.model) == (
+        cli_module.CHECKER,
+        cli_module.CHECKER_BACKUP,
+    )
+    assert cli_module.agent_parts(None, scored=True).checker_backup is None
