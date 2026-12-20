@@ -205,9 +205,11 @@ def test_the_writer_cannot_set_a_claims_check_label():
 
 
 def test_a_claim_only_from_other_sites_says_so():
-    kept, _ = apply_rules(Draft(claims=[claim(3, topic="hours", text="It is open daily.")],
-                                not_found=[], declined=False), EVIDENCE | {3: web("other")})  # fmt: skip
+    def draft(n):
+        return Draft(claims=[claim(n, topic="hours", text="It is open daily.")], not_found=[],
+                     declined=False)  # fmt: skip
+
+    kept, _ = apply_rules(draft(3), EVIDENCE | {3: web("other")})
     assert "not an official site" in kept[0].text
-    kept, _ = apply_rules(Draft(claims=[claim(2, topic="hours", text="It is open daily.")],
-                                not_found=[], declined=False), EVIDENCE)  # fmt: skip
+    kept, _ = apply_rules(draft(2), EVIDENCE)
     assert "not an official site" not in kept[0].text
