@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. Phase 4 (checking and safety) is being built: Tasks 1, 2, 4, 5 and 6 are done. Task 3 waits for the owner to check [the 40 claim cases](docs/reports/phase-4-claim-cases.md); Task 7 (the full run) comes after it.
+**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. Phase 4 (checking and safety) is being built: Tasks 1 to 6 are done. The owner approved the 40 claim labels; `gpt-oss-120b` stays the checker ([report](docs/reports/phase-4-checkers.md)). Task 7 (runs `checked-dev` and `checked-test`) is running.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
