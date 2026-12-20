@@ -47,6 +47,7 @@ QUESTIONS_FILE = PROJECT_ROOT / "evals" / "dev_questions.yaml"
 HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
 TEST_FILE = PROJECT_ROOT / "evals" / "test_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
+CLAIMS_FILE = PROJECT_ROOT / "evals" / "claim_checks.yaml"
 SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 # Claims are checked by another company's model (decision 001). Task 3 of Phase 4 compares them.
@@ -644,3 +645,28 @@ def spot_check(seed: int = 1) -> None:
         ]
     path.write_text(spot_check_sheet(values, seed), encoding="utf-8", newline="\n")
     typer.echo(f"Written: {path}")
+
+
+@app.command("compare-checkers")
+def compare_checkers_command(
+    model: Annotated[list[str] | None, typer.Option(help="Groq model")] = None,
+) -> None:
+    """Label the 40 known claims with each checker model. About 8 Groq requests per model."""
+    from travel_agent.evals.checkers import checker_report, load_cases, run_checker
+
+    key = get_settings().groq_api_key
+    if key is None:
+        typer.echo("A key is missing. Run `tra check-keys`.", err=True)
+        raise typer.Exit(1)
+    cases = load_cases(CLAIMS_FILE)
+    results = {}
+    for name in model or [CHECKER, CHECKER_BACKUP, "openai/gpt-oss-20b"]:
+        typer.echo(f"Checking with {name}")
+        try:
+            results[name] = run_checker(cases, GroqClient(key.get_secret_value(), name))
+        except ProviderError as error:  # a model that stops is reported, never replaced
+            typer.echo(f"{name} stopped: {error}", err=True)
+    text = checker_report(results, cases)
+    path = REPORTS_DIR / "phase-4-checkers.md"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"{text}\nWritten: {path}")

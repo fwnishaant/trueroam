@@ -5,6 +5,7 @@ from typer.testing import CliRunner
 from travel_agent import cli as cli_module
 from travel_agent.config import Settings
 from travel_agent.models import Listing, Section
+from travel_agent.providers.llm import LLMReply
 from travel_agent.store import Store
 
 
@@ -198,3 +199,27 @@ def test_the_agent_checks_claims_with_groq_and_needs_its_key(tmp_path, monkeypat
         cli_module.CHECKER_BACKUP,
     )
     assert cli_module.agent_parts(None, scored=True).checker_backup is None
+
+
+def test_compare_checkers_runs_every_model_on_the_cases(tmp_path, monkeypatch):
+    from travel_agent.agent.check import Verdicts
+
+    class Fake:
+        def __init__(self, key, model):
+            self.model = model
+
+        def generate(self, prompt, *, system="", schema=None):
+            claims = prompt.split("Claims:\n")[1].splitlines()
+            parsed = Verdicts(verdicts=[{"claim": int(line.split(".")[0]), "label": "supported",
+                                         "reason": "ok"} for line in claims])  # fmt: skip
+            return LLMReply(text="x", parsed=parsed, provider="groq", model=self.model,
+                            input_tokens=10, output_tokens=1, latency_ms=1)  # fmt: skip
+
+    settings = Settings(data_dir=tmp_path, _env_file=None, groq_api_key="fake")
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "GroqClient", Fake)
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path)
+    args = ["compare-checkers", "--model", "a", "--model", "b"]
+    result = CliRunner().invoke(cli_module.app, args, catch_exceptions=False)
+    report = (tmp_path / "phase-4-checkers.md").read_text(encoding="utf-8")
+    assert result.exit_code == 0 and "| a | 16 of 16 |" in report and "| b | 16 of 16 |" in report

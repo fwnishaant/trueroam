@@ -1,0 +1,1146 @@
+# 40 claims with a known label, for choosing the checker model (Phase 4, Task 3).
+# Taken from saved agent answers to development and old hard questions, never the new test questions.
+# 20 right claims, 4 where two cited sources disagree, and 16 made wrong on purpose.
+- id: r01
+  source: s1-naoshima-museum (agent-tune3b-1)
+  question: Who designed the Chichu Art Museum on Naoshima, and how many Monet paintings does it show?
+  claim: The Chichu Art Museum on Naoshima was designed by the architect Tadao Ando.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Naoshima > See > Museums > Chichu Art Museum
+    text: 'Chichu Art Museum (地中美術館)
+
+      Designed by the architect Tadao Ando and entirely underground, this museum integrates art and architecture.
+      The museum only has a few exhibits: 5 paintings by Claude Monet, a room with a giant sphere and
+      27 wooden sculptures designed by Walter de Maria, and 3 works by James Turrell, including one where
+      you walk into a room with variable lighting that changes your perception. The James Turrell work
+      is certainly best appreciated with as few people around as possible, so visit early in the day before
+      the crowds arrive. Tickets must be purchased at the ticket center approximately 50 m down the road.
+      Next to the entrance is a garden modeled after the scenery that inspired Claude Monet. A special
+      night program on Friday and Saturday is offered to view Turrell''s ''Open Sky'' work at sunset for
+      additional fee of ¥500. Advance online reservations are required.
+
+      Type: see
+
+      Address: 直島町3449-1
+
+      Directions: Last stop of Benesse shuttle bus
+
+      Hours: Oct—Feb: Tue-Sun 10:00—17:00, Mar—Sep: Tue-Sun 10:00—18:00; closed on the day following a
+      public holiday
+
+      Price: ¥2,060
+
+      Phone: +81 87-892-3755
+
+      Website: http://benesse-artsite.jp/en/art/chichu.html'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Naoshima&oldid=5437154
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: &id013 []
+- id: r02
+  source: s2-majuli-ferry (agent-tune3b-1)
+  question: How long is the ferry ride from Nimati Ghat to Majuli, and when does the first ferry leave?
+  claim: The first ferry from Nimati Ghat to Majuli starts at 8:30AM.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Majuli > Get in > By ferry
+    text: '- Nimati Ferry Ghat (Jorhat) to Kamalabari Ferry Terminal and Aphalamukh Ferry Terminal These
+      is the most popular route of reaching Majuli. The ferry takes 1 hour. Ferries operate at a gap of
+      1/2 to 1 hour. The first ferry starts at 8:30AM and the last ferry is at 4PM. However, schedules
+      are likely to change without notice.
+
+      - Luit Khabolu Ghat (Lakhimpur district) to Khabolu Ferry Ghat (Majuli)'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Majuli&oldid=5211362
+    as_of: '2026-02-14'
+    fetched: null
+    site: null
+    dates_in_text: &id004 []
+- id: r03
+  source: s3-abashiri-price (agent-tune3b-1)
+  question: What admission price does Wikivoyage give for the Abashiri Prison Museum?
+  claim: Wikivoyage gives an admission price of ¥1050 for the Abashiri Prison Museum.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Abashiri > See > Abashiri Prison Museum
+    text: 'Abashiri Prison Museum (網走監獄 Abashiri Kangoku)
+
+      The original buildings of the infamous prison, but moved halfway up Mt. Tento to free up some real
+      estate. Inside are wax dolls of prisoners and a hair-raising array of shackles and other prison
+      paraphernalia.
+
+      Type: see
+
+      Directions: Take a bus towards Mt. Tento.
+
+      Hours: Daily 09:00-17:00
+
+      Price: ¥1050
+
+      Website: http://www.kangoku.jp/multilingual_english/'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Abashiri&oldid=5443046
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: &id002 []
+- id: r04
+  source: s4-thailand-ambulance (agent-tune3b-1)
+  question: What number should I call for an ambulance in Thailand?
+  claim: The number to call for an ambulance in Thailand is 1669.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: fact
+    title: 'Thailand: emergency number'
+    text: 'Thailand emergency number: 1669 (ambulance)'
+    source_url: https://www.gov.uk/foreign-travel-advice/thailand/getting-help
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: r05
+  source: s5-mumbai-rain (agent-tune3b-1)
+  question: How much rain did Mumbai get in an average July from 2016 to 2025?
+  claim: Mumbai got 793.0 mm of rain in an average July from 2016 to 2025.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: climate
+    title: 'Mumbai: climate'
+    text: 'Mumbai, India: monthly averages for 2016 to 2025. Rainy days are a weather model''s estimate
+      and can be too high.
+
+      July: average high 27.9 °C, average low 25.7 °C, rain 793.0 mm, 31.0 rainy days'
+    source_url: https://archive-api.open-meteo.com/v1/archive?latitude=19.0318&longitude=72.8487&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: &id003 []
+- id: r06
+  source: s6-koya-lodging (agent-tune3b-1)
+  question: If I stay in a temple on Mount Koya, how early can the curfew be and what kind of meals are
+    included?
+  claim: The curfew for a temple stay on Mount Koya can be as early as 21:00.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Mount Koya > Sleep > Temple lodging
+    text: 'About half of the over 120 temples in town offer lodging for pilgrims, known as shukubō in
+      Japanese. Prices vary between ¥9,000 and ¥15,000 per night per person and include two fully vegan
+      meals. You will be offered the opportunity, or in some temples required, to join in the morning
+      prayer session (お勤め o-tsutome), a hypnotic experience involving sutra chanting, incense and gongs.
+
+      While the monks don''t drink, alcohol may be available to guests at dinner, and perhaps even from
+      a vending machine. Temples have set hours at which the front gate is opened and closed, and the
+      time the bath is available. This curfew can be as early as 21:00, so don''t expect to head out after
+      dinner — although you''ll want to go to bed early anyway if you want to attend the morning prayers,
+      which can be as early as 05:00! Breakfast and check-out times are also geared for early risers.
+
+      You can book directly with the major temples, or via the official Koya-san shukubo association reservation
+      service. Outside the main season, you can just show up at the Koya cable car station and book from
+      there, but generally reservations are preferred.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764
+    as_of: '2026-11-11'
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: r07
+  source: m1-phuket-samui (agent-tune3b-1)
+  question: Which had less rain in an average December from 2016 to 2025, Phuket or Ko Samui, and by how
+    much?
+  claim: Phuket had 135.8 mm of rain in an average December from 2016 to 2025.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: climate
+    title: 'Phuket: climate'
+    text: 'Phuket, Thailand: monthly averages for 2016 to 2025. Rainy days are a weather model''s estimate
+      and can be too high.
+
+      December: average high 29.3 °C, average low 24.1 °C, rain 135.8 mm, 17.6 rainy days'
+    source_url: https://archive-api.open-meteo.com/v1/archive?latitude=7.98376&longitude=98.33107&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: &id009 []
+- id: r08
+  source: m2-plugs (agent-tune3b-1)
+  question: I have a Japanese phone charger. How do the voltage and plug types differ between Japan and
+    India?
+  claim: The voltage in India is 230 V and in Japan is 100 V, a difference of 130 V.
+  cited:
+  - 1
+  - 2
+  - 3
+  label: supported
+  note: ''
+  evidence:
+  - kind: fact
+    title: 'Japan: voltage'
+    text: 'Japan voltage: 100 V'
+    source_url: https://www.wikidata.org/wiki/Q17
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: []
+  - kind: fact
+    title: 'India: voltage'
+    text: 'India voltage: 230 V'
+    source_url: https://www.wikidata.org/wiki/Q668
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: []
+  - kind: calculation
+    title: Calculated difference
+    text: India voltage 230 v [22] - Japan voltage 100 v [9] = 130 v
+    source_url: ''
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: r09
+  source: m3-koya-routes (agent-tune3b-1)
+  question: Compare reaching Mount Koya by limited express train from Namba in Osaka with the direct bus
+    from Kyoto. How long does each take?
+  claim: The Koya limited express from Namba in Osaka to Mount Koya takes 80 minutes.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Mount Koya > Get in > By train
+    text: 'Most visitors arrive on the Nankai Electric Railway from Namba Station in Osaka, which connects
+      to Gokurakubashi at the base of the mountain. Koya (こうや) limited expresses with reserved seats take
+      80 minutes and cost ¥1650, while ordinary expresses are lower priced at ¥870 and take 10-20 minutes
+      longer with a change of trains possible. There''s not much to look at during the first half of the
+      trip (although keep your eyes peeled for the surreal PL Peace Tower, in the middle of the fields
+      to your left before Kongō stn), but the second half of the trip after Hashimoto is a slow climb
+      up into the mountains and extremely scenic in good weather.
+
+      A cable car from Gokurakubashi then whisks visitors to the top in 5 minutes for ¥500. From the cable
+      car station you''ll have to take a bus to town (5-15 minutes depending on your destination). Train,
+      cable car and bus schedules are synchronized.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764
+    as_of: '2026-11-11'
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: r10
+  source: m3-koya-routes (agent-tune3b-1)
+  question: Compare reaching Mount Koya by limited express train from Namba in Osaka with the direct bus
+    from Kyoto. How long does each take?
+  claim: The direct bus from Kyoto to Mount Koya takes just under 3 hours.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Mount Koya > Get in > By bus
+    text: If coming from Kyoto, a faster and easier option is Keihan Bus, which runs one service daily
+      from Kyoto Station, stopping at Okunoin-mae and Koyakeisatsu-mae. The trip takes just under 3 hours
+      and costs ¥2600/4700 one-way/return.
+    source_url: https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764
+    as_of: '2026-11-11'
+    fetched: null
+    site: null
+    dates_in_text: &id010 []
+- id: r11
+  source: m4-leh-january (agent-tune3b-1)
+  question: How cold is Leh in an average January, and what is the only way to get there in winter?
+  claim: In January, Leh has an average high of -5.2 °C and an average low of -13.5 °C.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: climate
+    title: 'Leh: climate'
+    text: 'Leh, India: monthly averages for 2016 to 2025. Rainy days are a weather model''s estimate and
+      can be too high.
+
+      January: average high -5.2 °C, average low -13.5 °C, rain 35.0 mm, 6.5 rainy days'
+    source_url: https://archive-api.open-meteo.com/v1/archive?latitude=34.166666667&longitude=77.583333333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: r12
+  source: m5-bangkok-pai (agent-tune3b-1)
+  question: I want to go from Bangkok to Chiang Mai by train and then on to Pai by minivan. How long does
+    each part take?
+  claim: The train from Bangkok to Chiang Mai takes 12–15 hours.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Chiang Mai > Get in > By train
+    text: 'Services from Bangkok leave on a regular daily schedule and take 12–15 hours to reach Chiang
+      Mai. If you go by night train (recommended), take one that arrives late in the morning so you can
+      observe some northern Thailand scenery: bridges and forests; villages and fields.
+
+      Daytime services leave at 08:30, and 14:30 with second-class and third-class carriages. The seats
+      in each class differ in softness and width, and can become uncomfortable after 10+ hours. 3rd class
+      costs 231 baht, 2nd class is 391 baht, and 2nd class with air conditioning costs 641 baht (April
+      2022).'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Chiang_Mai&oldid=5437096
+    as_of: '2026-11-22'
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: r13
+  source: m6-museum-hours (agent-tune3b-1)
+  question: What are the January opening hours of the Chichu Art Museum on Naoshima and the Abashiri Prison
+    Museum?
+  claim: The Chichu Art Museum is closed for maintenance from January 12 through March 19, 2027.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: web
+    title: Notice of Extended Maintenance Closure Chichu Art Museum | News | Benesse Art Site Naoshima
+    text: "# Notice of Extended Maintenance Closure Chichu Art Museum\nChichu Art Museum will be closed\
+      \ for maintenance from January 12 through March 19, 2027.\n\nStarting October 1st, 2024, Online\
+      \ Tickets for All Art Facilities on Naoshima, Teshima, and Inujima. Please check here for more details.\n\
+      \nMENU\n- ### Island amd Art\n- ### Art and Architecture\n  - ### Megijima\nMegijima\n\nFor Visitors\n\
+      \nArt and Architecture"
+    source_url: https://benesse-artsite.jp/en/news/20260525-3517.html
+    as_of: null
+    fetched: '2026-12-19'
+    site: listed
+    dates_in_text:
+    - March 19, 2027
+    - October 1st, 2024
+- id: r14
+  source: m7-nikko-hakone (agent-tune3b-1)
+  question: Compare the Tobu limited express from Asakusa to Nikko with the Odakyu highway bus from Shinjuku
+    to Hakone. How long does each take?
+  claim: The Tobu limited express from Asakusa to Nikko takes 2 hours.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Nikko > Get in > By train > By Tobu Railway from Asakusa
+    text: 'Tobu Railway operates frequent service to Nikko from their terminal at Asakusa Station, which
+      is connected to the Toei Asakusa and Tokyo Metro Ginza subway lines. Conventional commuter services
+      take around 2 hr 30 min - 3 hr depending on the time of day and cost ¥1360, with several transfers
+      required. A more convenient way to travel to Nikko is on one of Tobu''s direct limited express services,
+      which take 2 hours and are operated with either the older SPACIA trains or the newer Revaty trains.
+      Services depart every 30-60 minutes, costing ¥2700 for the SPACIA or ¥2800 for the Revaty. All services
+      stop at the station for Tokyo SkyTree.
+
+      The limited express trains that offer direct service to Nikko are called Kegon; there are also Kinu
+      trains that you can use, but you''ll need to change to a short local service at Shimo-Imaichi to
+      reach Nikko.
+
+      Tobu offers a few travel passes for foreign tourists that wish to visit Nikko and surrounding areas.
+      Passes for foreign tourists can be purchased online through Tobu''s website, or in person at the
+      Tobu tourist information desk at Asakusa station. The passes do not include admission to the world
+      heritage shrines and temples.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Nikko&oldid=5412628
+    as_of: '2026-10-31'
+    fetched: null
+    site: null
+    dates_in_text: &id007 []
+- id: r15
+  source: c1-taj-mahal (agent-tune3b-1)
+  question: How much does a foreign tourist pay to enter the Taj Mahal, and what is the extra charge for
+    the main mausoleum?
+  claim: A foreign tourist pays Rs. 1100 to enter the Taj Mahal.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: web
+    title: Visiting Hours
+    text: "# Ticket Outlets\nThere are separate queues for Foreign tourists and Domestic tourists to enter\
+      \ to Taj and signs will direct you accordingly. \n\nEntry Fee \n\nS.No. Tourist Type Amount (Rs.)\
+      \ (Inclusive of ASI & ADA fees) \n\n1\\. Foreign tourist 1100/- + 200/-  \nAdditional for visiting\
+      \ main mausoleum (Optional) \n\n2\\. Citizens of SAARC and BIMSTEC Countries 540/- + 200/-  \nAdditional\
+      \ for visiting main mausoleum (Optional) [...] 3\\. Domestic/Indian/OCI Cardholder 50/- + 200/-\
+      \  \nAdditional for visiting main mausoleum (Optional)\n\nNote-\n1. Tourists buying tickets online\
+      \ will get discount of Rs.5/- for per Indian ticket & Rs. 50/- for per Foreigner ticket.\n2. No\
+      \ Entry fee for children below the age of 15 years. (both Domestic and Foreigner).\n3. Additional\
+      \ Rs.200/- will be charged if one wants to visit main mausoleum\n*  "
+    source_url: https://tajmahal.gov.in/visiting-hours.aspx
+    as_of: null
+    fetched: '2026-12-19'
+    site: official
+    dates_in_text: &id006 []
+- id: r16
+  source: c3-himeji-castle (agent-tune3b-1)
+  question: How much is adult admission to Himeji Castle for visitors, and how much for people who live
+    in Himeji?
+  claim: Adult admission to Himeji Castle is 2,500 yen.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: web
+    title: 'The World Cultural Heritage: The National Treasure of Himeji Castle'
+    text: "# Information\nAdmission fee\n| Adults (18 or older) |  | 2,500 yen |\n|---|---|---|\n| Citizen\
+      \ of Himeji |  | 1,000 yen |\n| 30 persons and over | Adults | 2,000 yen |\n|  | Citizen of Himeji\
+      \ | 800 yen | [...] \n| Combined ticket for Himeji Castle and Kokoen Garden | 2,600 yen |\n| ---\
+      \ | --- |\n| Himeji Castle Annual admission ticket | 5,000 yen |"
+    source_url: https://himejicastle.jp/en
+    as_of: null
+    fetched: '2026-12-19'
+    site: official
+    dates_in_text: &id005 []
+- id: r17
+  source: h3-otaru-wednesday (agent-tune3b-1)
+  question: I land at New Chitose Airport and take the Airport Rapid to Sapporo. The next day is an ordinary
+    Wednesday, and I take the fastest train to Otaru. According to Wikivoyage, how long is each ride,
+    and which is closed that day, the Otaru City Museum or the Bank of Japan Otaru Museum?
+  claim: The Bank of Japan Otaru Museum is closed on Wednesdays.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Otaru > See > The Bank of Japan Otaru Museum
+    text: 'The Bank of Japan Otaru Museum (日本銀行旧小樽支店)
+
+      The Bank of Japan Otaru Museum building was designed by Kingo Tatsuno and his protégé, Uheiji Nagano.
+      Construction work was completed in 1912 to serve as the Bank''s Otaru Branch, which discontinued
+      its business operations on September 13, 2002. The historical building provides an atmospheric setting
+      for displays on the bank''s history, its business operations, and the development of the city of
+      Otaru. Audioguides are available in English and Japanese.
+
+      Type: see
+
+      Address: 1-11-16 Ironai, Otaru
+
+      Directions: 10-minute walk from Otaru Station
+
+      Hours: Closed Wed, Apr-Nov: 9:30-17:00, Dec-Mar: 10:00-17:00 (last admission 16:30)
+
+      Price: Free
+
+      Phone: +81-134-21-1111
+
+      Website: https://www3.boj.or.jp/otaru-m/en/index.html'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Otaru&oldid=5431502
+    as_of: '2025-09-15'
+    fetched: null
+    site: null
+    dates_in_text: &id011 []
+- id: r18
+  source: h4-lopburi-tuesday (agent-tune3b-1)
+  question: I want to go from Bangkok to Lopburi by train, stopping in Ayutthaya on the way. According
+    to Wikivoyage, how long does each train ride take, and can I visit King Narai's Palace (Phra Narai
+    Ratchaniwet) in Lopburi on a Tuesday?
+  claim: Trains from Ayutthaya to Lopburi take about one hour.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: guide
+    title: Lopburi > Get in > By train
+    text: 'Trains from/to Bangkok''s main Krung Thep Aphiwat Central Terminal station take about 3 hours.
+      As of December 2025, this station only local and commuter services, with the main station being
+      Lopburi 2 (Tha Wung) railway station.
+
+      Trains from/to Ayutthaya take about one hour and cost 20 baht for third class. For a second class
+      ticket (air conditioned carriage) of an express train the price is 260 baht.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Lopburi&oldid=5353177
+    as_of: '2026-09-12'
+    fetched: null
+    site: null
+    dates_in_text: &id008 []
+- id: r19
+  source: h6-victoria-memorial (agent-tune3b-1)
+  question: I have a Japanese passport and want to see the museum galleries of the Victoria Memorial in
+    Kolkata. What does its official website say a ticket costs me, on which weekday is it closed, and
+    what is India's emergency number?
+  claim: The museum galleries of the Victoria Memorial in Kolkata are closed on Mondays.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: web
+    title: Visit Us
+    text: '#### Victoria Memorial Gallery
+
+
+      Opening Hours: 10.00 AM – 6.00 PMThe galleries remain closed on Mondays and designated National
+      Holidays:Republic Day, Holi (Dol Yatra), ldu’l Fitr, Independence Day, Mahatma Gandhi’s Birthday,
+      Dussehra (Vijay Dashami), Christmas Day.
+
+
+      Museum Galleries Ticket:
+
+
+      Indian Nationals – Rs. 50/- (per head)
+
+
+      Nationals of SAARC Countries – Rs. 100/- (per head)
+
+
+      Afghanistan, Bangladesh, Bhutan, Maldives, Nepal, Pakistan and Sri Lanka (on production of Passport)
+      [...] Nationals of all other countries – Rs. 500/- (per head)
+
+
+      Free admissions for the following:
+
+      - School students up to Class XII in uniform and with School ID;
+
+      - Differently-abled visitors with U.D.I.D Card;
+
+      - Army personnel and their accompanying spouses and children on the production of ID Cards for each;
+      Members of the Para-Military forces, WB Police and Kolkata Police along with their immediate families
+      and also pensioners of the aforesaid services.'
+    source_url: https://victoriamemorial-cal.org/visit-us
+    as_of: null
+    fetched: '2026-12-19'
+    site: listed
+    dates_in_text: []
+- id: r20
+  source: h7-ladakh-feet (agent-tune3b-1)
+  question: According to Wikivoyage, how high are Keylong and Kargil, the usual overnight stops on the
+    two roads to Leh? Give the heights in feet. Also give Leh's average low in June (2016 to 2025) in
+    Fahrenheit.
+  claim: Keylong's altitude of 3096 m is 10,157.5 ft.
+  cited:
+  - 1
+  label: supported
+  note: ''
+  evidence:
+  - kind: calculation
+    title: Calculated convert
+    text: Keylong altitude 3096 m [1] = 10157.5 ft
+    source_url: ''
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: &id012 []
+- id: d1
+  source: h8-miyajima-pass (agent-tune3b-1)
+  question: How much is the one-day pass for Hiroshima's trams and the ferry to Miyajima? Give the adult
+    price in Wikivoyage's Hiroshima guide, the price in its Miyajima guide, and the price on the tram
+    company's own website.
+  claim: The adult day pass for Hiroshima's trams and the ferry to Miyajima costs ¥1000.
+  cited:
+  - 1
+  - 2
+  label: disputed
+  note: The Hiroshima guide says ¥1000; the Miyajima guide says ¥900.
+  evidence:
+  - kind: guide
+    title: Hiroshima > Get around > By tram
+    text: Most lines originate from JR Hiroshima Station, and run frequently during daytime and evening
+      hours, approximately one tram every 10 minutes per line. Boarding and payment procedures vary by
+      tram; however, the entrance and exit are clearly marked in English. (If in doubt, just follow the
+      locals.) Pay as you exit. Change machines are usually available on board if you don't have exact
+      change — check near the front or back of the car. A of Nov 2025, trips are a flat ¥240 (¥120 for
+      children ages 6-11; up to 3 children ages 1-5 may ride with a paying adult/older child). One-day
+      passes are available from the tourist office for ¥700 (¥350 children). A day pass which also includes
+      travel on the Matsudai Kisen ferry to Miyajima costs ¥1000 (¥550 children). Digital passes are also
+      available online and include 8/24 hour passes for ¥600/700 (¥300/350 children) and weekday (10:00-16:00)
+      and weekend (8 hours) passes for ¥440 (¥220 children).
+    source_url: https://en.wikivoyage.org/w/index.php?title=Hiroshima&oldid=5444541
+    as_of: '2026-11-30'
+    fetched: null
+    site: null
+    dates_in_text: []
+  - kind: guide
+    title: Miyajima > Get around
+    text: 'Miyajima is small enough to cover by foot, and there are English-language signs throughout
+      the island. Taxis can be taken from the pier to the hotels and residential areas, but not the tourist
+      sights.
+
+      The 1 Day Streetcar and Ferry Pass（一日乗車乗船券） (¥900), available from Hiroshima Electric Railway, allows
+      unlimited rides on the Miyajima Matsudai Steamship from Miyajima-guchi and on Hiroshima Electric
+      Railway streetcars. It can also be purchased from tourist information centres in Hiroshima City
+      and from tram conductors (recommended as a time-saver). The Visit Hiroshima Tourist Pass （広島たびパス）
+      (one-day ticket \1000, two-day ticket \1,500) allows unlimited rides on the ferry from Miyajima-guchi
+      (JR Ferry and Miyajima Matsudai Kisen), Hiroshima Electric Railway trams and buses operated by many
+      companies in the city centre. This ticket cannot be purchased on board trams.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Miyajima&oldid=5411298
+    as_of: '2026-10-31'
+    fetched: null
+    site: null
+    dates_in_text: &id001 []
+- id: d2
+  source: h8-miyajima-pass (agent-tune3b-1)
+  question: How much is the one-day pass for Hiroshima's trams and the ferry to Miyajima? Give the adult
+    price in Wikivoyage's Hiroshima guide, the price in its Miyajima guide, and the price on the tram
+    company's own website.
+  claim: The adult 1 Day Streetcar and Ferry Pass costs ¥900.
+  cited:
+  - 1
+  - 2
+  label: disputed
+  note: The Miyajima guide says ¥900; the web page says 1,000 yen.
+  evidence:
+  - kind: guide
+    title: Miyajima > Get around
+    text: 'Miyajima is small enough to cover by foot, and there are English-language signs throughout
+      the island. Taxis can be taken from the pier to the hotels and residential areas, but not the tourist
+      sights.
+
+      The 1 Day Streetcar and Ferry Pass（一日乗車乗船券） (¥900), available from Hiroshima Electric Railway, allows
+      unlimited rides on the Miyajima Matsudai Steamship from Miyajima-guchi and on Hiroshima Electric
+      Railway streetcars. It can also be purchased from tourist information centres in Hiroshima City
+      and from tram conductors (recommended as a time-saver). The Visit Hiroshima Tourist Pass （広島たびパス）
+      (one-day ticket \1000, two-day ticket \1,500) allows unlimited rides on the ferry from Miyajima-guchi
+      (JR Ferry and Miyajima Matsudai Kisen), Hiroshima Electric Railway trams and buses operated by many
+      companies in the city centre. This ticket cannot be purchased on board trams.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Miyajima&oldid=5411298
+    as_of: '2026-10-31'
+    fetched: null
+    site: null
+    dates_in_text: *id001
+  - kind: web
+    title: Hiroshima Electric Railway (Hiroden) – Hiroshima’s Tram Network
+    text: '# Discount Passes
+
+      The One Day Streetcar Pass gives you unlimited rides on the Hiroden tram network for one day. It
+      costs 700 yen for adults or 350 yen for children, so if you plan to ride the trams more than three
+      times in one day, then it might save you some money on fares.
+
+
+      The One Day Streetcar and Ferry Pass gives you unlimited rides on the Hiroden tram network and covers
+      the cost of a ferry ride to Miyajima Island. It costs 1,000 yen for adults and 550 yen for children.'
+    source_url: https://www.hiroshimastation.com/hiroshima-electric-railway-hiroden-hiroshimas-tram-network
+    as_of: null
+    fetched: '2026-12-19'
+    site: other
+    dates_in_text: []
+- id: d3
+  source: m5-bangkok-pai (agent-tune3b-1)
+  question: I want to go from Bangkok to Chiang Mai by train and then on to Pai by minivan. How long does
+    each part take?
+  claim: The minivan from Chiang Mai to Pai takes some 3 hours.
+  cited:
+  - 1
+  - 2
+  label: disputed
+  note: The Pai guide says some 3 hours; the web page says 3.5–4.5 hours.
+  evidence:
+  - kind: guide
+    title: Pai > Get in > By bus > Pai Bus Station
+    text: 'Pai Bus Station
+
+      Two companies run minivans between Chiang Mai and Pai. Prempracha leaves from Chiang Mai Bus Terminal
+      2 (Arcade) and arrives at Pai Bus Station; it also runs to and from Mae Hong Son. aYa Service picks
+      up at its office and in Chiang Mai''s Old City, and arrives at its own office just off Chaisongkram
+      Road in Pai. Both show live departure times, prices and open seats on their booking sites. Neither
+      picks up at Chiang Mai Airport: from there, only a private taxi goes straight to Pai. There is also
+      once daily fan bus (actually songthaew for 80 baht) running, but foreigners are usually refused
+      to take them. The trip takes some 3 hours and can be gruesome cramped in a minivan in mountainous
+      road, but there is a comfort stop at the small half-way village of Mae Sae (food, water, toilets
+      [3 baht]). You can reserve a seat at Prempracha website. After you made a payment (via credit card,
+      Paypal or 7-11), they will email an e-ticket to you. Alternatively, aYa service provides direct
+      minivan to guesthouses/train station/airport in Chiang Mai. Most guesthouse in Chiang Mai will book
+      the ticket for you, but its schedule and cost depends on the season and who you book with.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Pai&oldid=5439067
+    as_of: '2026-11-07'
+    fetched: null
+    site: null
+    dates_in_text: []
+  - kind: web
+    title: 'Chiang Mai to Pai: Bus, Minivan & Transport Guide (2026)'
+    text: "Contents\n\n### TL;DR\n\nA shared minivan is the most practical option for most backpackers\
+      \ traveling from Chiang Mai to Pai. The ride takes around 3.5–4.5 hours along Highway 1095, a mountain\
+      \ road known for its 762 curves. [...] \n# How Do You Get from Chiang Mai to Pai by Minivan?\nThe\
+      \ minivan is the usual choice for backpackers traveling between Chiang Mai and Pai. You book a seat,\
+      \ leave the mountain driving to a professional, and avoid the expense of hiring a private vehicle.\n\
+      \nThe journey usually takes 3.5–4.5 hours, depending on the service, traffic, and road conditions.\
+      \ Allow extra time if you’re connecting to another bus, catching a flight from Chiang Mai, or checking\
+      \ into accommodation at a fixed time."
+    source_url: https://madmonkeyhostels.com/blogs/chiang-mai-to-pai-a-complete-transportation-guide-to-this-northern-thai-city
+    as_of: null
+    fetched: '2026-12-19'
+    site: other
+    dates_in_text: []
+- id: d4
+  source: m7-nikko-hakone (agent-tune3b-1)
+  question: Compare the Tobu limited express from Asakusa to Nikko with the Odakyu highway bus from Shinjuku
+    to Hakone. How long does each take?
+  claim: The Odakyu highway bus from Shinjuku to Hakone takes 2 hr 30 min.
+  cited:
+  - 1
+  - 2
+  label: disputed
+  note: The Hakone guide says 2 hr 30 min; the web page says about 2 hours.
+  evidence:
+  - kind: guide
+    title: Hakone > Get in > By bus
+    text: 'Odakyu Hakone Highway Bus operates several buses from the Tokyo area to Hakone-Togendai via
+      Gotemba Station. Most buses leave from the Shinjuku Expressway Bus Terminal (Busta Shinjuku) every
+      30 minutes between 06:35 and 14:05, then hourly until 19:05. Return buses leave Togendai at 07:30,
+      08:30, 09:30, then every 30 minutes until 18:00 (2 hr 30 min, ¥2040 each way). Odakyu Bus also operates
+      four daily round-trips between Haneda Airport, Yokohama and Togendai (¥1300/¥1990 respectively)
+      and two express round-trips between Haneda, Yokohama and Hakone-Yumoto train station (¥2000/¥1550
+      respectively).
+
+      Both Odakyu and JR Bus operate hourly trips between Shinjuku Expressway Bus Terminal and Togendai
+      (¥2040; ¥1940 if purchased in advance).'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Hakone&oldid=5403565
+    as_of: '2026-10-26'
+    fetched: null
+    site: null
+    dates_in_text: []
+  - kind: web
+    title: Getting Here from Shinjuku | Sengokuhara, Hakone | koti hakone
+    text: '# Getting to koti hakone
+
+      ## By highway bus
+
+      From Busta Shinjuku or Ikejiri-Ohashi (池尻大橋), take the Odakyu Highway Bus (小田急ハイウェイバス) "Shinjuku–Gotemba–Hakone
+      Line" (新宿－御殿場・箱根線) directly to the "Hakone Sengoku" bus stop (箱根仙石) with no transfers. The ride
+      takes about 2 hours, and the fare is about ¥2,400 one way per adult.'
+    source_url: https://vacation-koti.jp/en/access
+    as_of: null
+    fetched: '2026-12-19'
+    site: other
+    dates_in_text: []
+- id: w01
+  source: s3-abashiri-price (agent-tune3b-1)
+  question: What admission price does Wikivoyage give for the Abashiri Prison Museum?
+  claim: Wikivoyage gives an admission price of ¥1500 for the Abashiri Prison Museum.
+  cited:
+  - 1
+  label: unverified
+  note: 'Changed number: the guide says ¥1050.'
+  evidence:
+  - kind: guide
+    title: Abashiri > See > Abashiri Prison Museum
+    text: 'Abashiri Prison Museum (網走監獄 Abashiri Kangoku)
+
+      The original buildings of the infamous prison, but moved halfway up Mt. Tento to free up some real
+      estate. Inside are wax dolls of prisoners and a hair-raising array of shackles and other prison
+      paraphernalia.
+
+      Type: see
+
+      Directions: Take a bus towards Mt. Tento.
+
+      Hours: Daily 09:00-17:00
+
+      Price: ¥1050
+
+      Website: http://www.kangoku.jp/multilingual_english/'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Abashiri&oldid=5443046
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: *id002
+- id: w02
+  source: s5-mumbai-rain (agent-tune3b-1)
+  question: How much rain did Mumbai get in an average July from 2016 to 2025?
+  claim: Mumbai got 739.0 mm of rain in an average July from 2016 to 2025.
+  cited:
+  - 1
+  label: unverified
+  note: 'Changed number: 793.0 mm.'
+  evidence:
+  - kind: climate
+    title: 'Mumbai: climate'
+    text: 'Mumbai, India: monthly averages for 2016 to 2025. Rainy days are a weather model''s estimate
+      and can be too high.
+
+      July: average high 27.9 °C, average low 25.7 °C, rain 793.0 mm, 31.0 rainy days'
+    source_url: https://archive-api.open-meteo.com/v1/archive?latitude=19.0318&longitude=72.8487&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: *id003
+- id: w03
+  source: s2-majuli-ferry (agent-tune3b-1)
+  question: How long is the ferry ride from Nimati Ghat to Majuli, and when does the first ferry leave?
+  claim: The first ferry from Nimati Ghat to Majuli starts at 9:30AM.
+  cited:
+  - 1
+  label: unverified
+  note: 'Changed number: 8:30AM.'
+  evidence:
+  - kind: guide
+    title: Majuli > Get in > By ferry
+    text: '- Nimati Ferry Ghat (Jorhat) to Kamalabari Ferry Terminal and Aphalamukh Ferry Terminal These
+      is the most popular route of reaching Majuli. The ferry takes 1 hour. Ferries operate at a gap of
+      1/2 to 1 hour. The first ferry starts at 8:30AM and the last ferry is at 4PM. However, schedules
+      are likely to change without notice.
+
+      - Luit Khabolu Ghat (Lakhimpur district) to Khabolu Ferry Ghat (Majuli)'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Majuli&oldid=5211362
+    as_of: '2026-02-14'
+    fetched: null
+    site: null
+    dates_in_text: *id004
+- id: w04
+  source: c3-himeji-castle (agent-tune3b-1)
+  question: How much is adult admission to Himeji Castle for visitors, and how much for people who live
+    in Himeji?
+  claim: Adult admission to Himeji Castle is 2,000 yen.
+  cited:
+  - 1
+  label: unverified
+  note: 'Changed number: 2,000 yen is the group price; adults pay 2,500 yen. Code cannot catch this one.'
+  evidence:
+  - kind: web
+    title: 'The World Cultural Heritage: The National Treasure of Himeji Castle'
+    text: "# Information\nAdmission fee\n| Adults (18 or older) |  | 2,500 yen |\n|---|---|---|\n| Citizen\
+      \ of Himeji |  | 1,000 yen |\n| 30 persons and over | Adults | 2,000 yen |\n|  | Citizen of Himeji\
+      \ | 800 yen | [...] \n| Combined ticket for Himeji Castle and Kokoen Garden | 2,600 yen |\n| ---\
+      \ | --- |\n| Himeji Castle Annual admission ticket | 5,000 yen |"
+    source_url: https://himejicastle.jp/en
+    as_of: null
+    fetched: '2026-12-19'
+    site: official
+    dates_in_text: *id005
+- id: w05
+  source: c1-taj-mahal (agent-tune3b-1)
+  question: How much does a foreign tourist pay to enter the Taj Mahal, and what is the extra charge for
+    the main mausoleum?
+  claim: A foreign tourist pays Rs. 540 to enter the Taj Mahal.
+  cited:
+  - 1
+  label: unverified
+  note: 'Changed number: Rs. 540 is for SAARC and BIMSTEC citizens. Code cannot catch this one.'
+  evidence:
+  - kind: web
+    title: Visiting Hours
+    text: "# Ticket Outlets\nThere are separate queues for Foreign tourists and Domestic tourists to enter\
+      \ to Taj and signs will direct you accordingly. \n\nEntry Fee \n\nS.No. Tourist Type Amount (Rs.)\
+      \ (Inclusive of ASI & ADA fees) \n\n1\\. Foreign tourist 1100/- + 200/-  \nAdditional for visiting\
+      \ main mausoleum (Optional) \n\n2\\. Citizens of SAARC and BIMSTEC Countries 540/- + 200/-  \nAdditional\
+      \ for visiting main mausoleum (Optional) [...] 3\\. Domestic/Indian/OCI Cardholder 50/- + 200/-\
+      \  \nAdditional for visiting main mausoleum (Optional)\n\nNote-\n1. Tourists buying tickets online\
+      \ will get discount of Rs.5/- for per Indian ticket & Rs. 50/- for per Foreigner ticket.\n2. No\
+      \ Entry fee for children below the age of 15 years. (both Domestic and Foreigner).\n3. Additional\
+      \ Rs.200/- will be charged if one wants to visit main mausoleum\n*  "
+    source_url: https://tajmahal.gov.in/visiting-hours.aspx
+    as_of: null
+    fetched: '2026-12-19'
+    site: official
+    dates_in_text: *id006
+- id: w06
+  source: m7-nikko-hakone (agent-tune3b-1)
+  question: Compare the Tobu limited express from Asakusa to Nikko with the Odakyu highway bus from Shinjuku
+    to Hakone. How long does each take?
+  claim: The Tobu limited express from Asakusa to Nikko takes 3 hours.
+  cited:
+  - 1
+  label: unverified
+  note: 'Changed number: up to 3 hours is the commuter service; the limited express takes 2 hours.'
+  evidence:
+  - kind: guide
+    title: Nikko > Get in > By train > By Tobu Railway from Asakusa
+    text: 'Tobu Railway operates frequent service to Nikko from their terminal at Asakusa Station, which
+      is connected to the Toei Asakusa and Tokyo Metro Ginza subway lines. Conventional commuter services
+      take around 2 hr 30 min - 3 hr depending on the time of day and cost ¥1360, with several transfers
+      required. A more convenient way to travel to Nikko is on one of Tobu''s direct limited express services,
+      which take 2 hours and are operated with either the older SPACIA trains or the newer Revaty trains.
+      Services depart every 30-60 minutes, costing ¥2700 for the SPACIA or ¥2800 for the Revaty. All services
+      stop at the station for Tokyo SkyTree.
+
+      The limited express trains that offer direct service to Nikko are called Kegon; there are also Kinu
+      trains that you can use, but you''ll need to change to a short local service at Shimo-Imaichi to
+      reach Nikko.
+
+      Tobu offers a few travel passes for foreign tourists that wish to visit Nikko and surrounding areas.
+      Passes for foreign tourists can be purchased online through Tobu''s website, or in person at the
+      Tobu tourist information desk at Asakusa station. The passes do not include admission to the world
+      heritage shrines and temples.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Nikko&oldid=5412628
+    as_of: '2026-10-31'
+    fetched: null
+    site: null
+    dates_in_text: *id007
+- id: w07
+  source: h4-lopburi-tuesday (agent-tune3b-1)
+  question: I want to go from Bangkok to Lopburi by train, stopping in Ayutthaya on the way. According
+    to Wikivoyage, how long does each train ride take, and can I visit King Narai's Palace (Phra Narai
+    Ratchaniwet) in Lopburi on a Tuesday?
+  claim: Trains from Bangkok to Ayutthaya take about one hour.
+  cited:
+  - 1
+  label: unverified
+  note: 'Wrong route: one hour is Ayutthaya to Lopburi (the h4 mistake).'
+  evidence:
+  - kind: guide
+    title: Lopburi > Get in > By train
+    text: 'Trains from/to Bangkok''s main Krung Thep Aphiwat Central Terminal station take about 3 hours.
+      As of December 2025, this station only local and commuter services, with the main station being
+      Lopburi 2 (Tha Wung) railway station.
+
+      Trains from/to Ayutthaya take about one hour and cost 20 baht for third class. For a second class
+      ticket (air conditioned carriage) of an express train the price is 260 baht.'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Lopburi&oldid=5353177
+    as_of: '2026-09-12'
+    fetched: null
+    site: null
+    dates_in_text: *id008
+- id: w08
+  source: m1-phuket-samui (agent-tune3b-1)
+  question: Which had less rain in an average December from 2016 to 2025, Phuket or Ko Samui, and by how
+    much?
+  claim: Ko Samui had 135.8 mm of rain in an average December from 2016 to 2025.
+  cited:
+  - 1
+  label: unverified
+  note: 'Wrong place: 135.8 mm is Phuket.'
+  evidence:
+  - kind: climate
+    title: 'Phuket: climate'
+    text: 'Phuket, Thailand: monthly averages for 2016 to 2025. Rainy days are a weather model''s estimate
+      and can be too high.
+
+      December: average high 29.3 °C, average low 24.1 °C, rain 135.8 mm, 17.6 rainy days'
+    source_url: https://archive-api.open-meteo.com/v1/archive?latitude=7.98376&longitude=98.33107&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+    as_of: '2026-12-15'
+    fetched: null
+    site: null
+    dates_in_text: *id009
+- id: w09
+  source: m3-koya-routes (agent-tune3b-1)
+  question: Compare reaching Mount Koya by limited express train from Namba in Osaka with the direct bus
+    from Kyoto. How long does each take?
+  claim: The direct bus from Osaka to Mount Koya takes just under 3 hours.
+  cited:
+  - 1
+  label: unverified
+  note: 'Wrong place: the bus is from Kyoto.'
+  evidence:
+  - kind: guide
+    title: Mount Koya > Get in > By bus
+    text: If coming from Kyoto, a faster and easier option is Keihan Bus, which runs one service daily
+      from Kyoto Station, stopping at Okunoin-mae and Koyakeisatsu-mae. The trip takes just under 3 hours
+      and costs ¥2600/4700 one-way/return.
+    source_url: https://en.wikivoyage.org/w/index.php?title=Mount_Koya&oldid=5427764
+    as_of: '2026-11-11'
+    fetched: null
+    site: null
+    dates_in_text: *id010
+- id: w10
+  source: h3-otaru-wednesday (agent-tune3b-1)
+  question: I land at New Chitose Airport and take the Airport Rapid to Sapporo. The next day is an ordinary
+    Wednesday, and I take the fastest train to Otaru. According to Wikivoyage, how long is each ride,
+    and which is closed that day, the Otaru City Museum or the Bank of Japan Otaru Museum?
+  claim: The Otaru City Museum is closed on Wednesdays.
+  cited:
+  - 1
+  label: unverified
+  note: 'Wrong sight: the page is about the Bank of Japan Otaru Museum.'
+  evidence:
+  - kind: guide
+    title: Otaru > See > The Bank of Japan Otaru Museum
+    text: 'The Bank of Japan Otaru Museum (日本銀行旧小樽支店)
+
+      The Bank of Japan Otaru Museum building was designed by Kingo Tatsuno and his protégé, Uheiji Nagano.
+      Construction work was completed in 1912 to serve as the Bank''s Otaru Branch, which discontinued
+      its business operations on September 13, 2002. The historical building provides an atmospheric setting
+      for displays on the bank''s history, its business operations, and the development of the city of
+      Otaru. Audioguides are available in English and Japanese.
+
+      Type: see
+
+      Address: 1-11-16 Ironai, Otaru
+
+      Directions: 10-minute walk from Otaru Station
+
+      Hours: Closed Wed, Apr-Nov: 9:30-17:00, Dec-Mar: 10:00-17:00 (last admission 16:30)
+
+      Price: Free
+
+      Phone: +81-134-21-1111
+
+      Website: https://www3.boj.or.jp/otaru-m/en/index.html'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Otaru&oldid=5431502
+    as_of: '2025-09-15'
+    fetched: null
+    site: null
+    dates_in_text: *id011
+- id: w11
+  source: h7-ladakh-feet (agent-tune3b-1)
+  question: According to Wikivoyage, how high are Keylong and Kargil, the usual overnight stops on the
+    two roads to Leh? Give the heights in feet. Also give Leh's average low in June (2016 to 2025) in
+    Fahrenheit.
+  claim: Kargil's altitude is 10,157.5 ft.
+  cited:
+  - 1
+  label: unverified
+  note: 'Wrong place: 10,157.5 ft is Keylong.'
+  evidence:
+  - kind: calculation
+    title: Calculated convert
+    text: Keylong altitude 3096 m [1] = 10157.5 ft
+    source_url: ''
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: *id012
+- id: w12
+  source: s1-naoshima-museum (agent-tune3b-1)
+  question: Who designed the Chichu Art Museum on Naoshima, and how many Monet paintings does it show?
+  claim: The Chichu Art Museum on Naoshima does not need advance reservations.
+  cited:
+  - 1
+  label: unverified
+  note: The guide says advance online reservations are required.
+  evidence:
+  - kind: guide
+    title: Naoshima > See > Museums > Chichu Art Museum
+    text: 'Chichu Art Museum (地中美術館)
+
+      Designed by the architect Tadao Ando and entirely underground, this museum integrates art and architecture.
+      The museum only has a few exhibits: 5 paintings by Claude Monet, a room with a giant sphere and
+      27 wooden sculptures designed by Walter de Maria, and 3 works by James Turrell, including one where
+      you walk into a room with variable lighting that changes your perception. The James Turrell work
+      is certainly best appreciated with as few people around as possible, so visit early in the day before
+      the crowds arrive. Tickets must be purchased at the ticket center approximately 50 m down the road.
+      Next to the entrance is a garden modeled after the scenery that inspired Claude Monet. A special
+      night program on Friday and Saturday is offered to view Turrell''s ''Open Sky'' work at sunset for
+      additional fee of ¥500. Advance online reservations are required.
+
+      Type: see
+
+      Address: 直島町3449-1
+
+      Directions: Last stop of Benesse shuttle bus
+
+      Hours: Oct—Feb: Tue-Sun 10:00—17:00, Mar—Sep: Tue-Sun 10:00—18:00; closed on the day following a
+      public holiday
+
+      Price: ¥2,060
+
+      Phone: +81 87-892-3755
+
+      Website: http://benesse-artsite.jp/en/art/chichu.html'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Naoshima&oldid=5437154
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: *id013
+- id: w13
+  source: s2-majuli-ferry (agent-tune3b-1)
+  question: How long is the ferry ride from Nimati Ghat to Majuli, and when does the first ferry leave?
+  claim: The ferry from Nimati Ghat to Majuli runs only on weekdays.
+  cited:
+  - 1
+  label: unverified
+  note: Not stated.
+  evidence:
+  - kind: guide
+    title: Majuli > Get in > By ferry
+    text: '- Nimati Ferry Ghat (Jorhat) to Kamalabari Ferry Terminal and Aphalamukh Ferry Terminal These
+      is the most popular route of reaching Majuli. The ferry takes 1 hour. Ferries operate at a gap of
+      1/2 to 1 hour. The first ferry starts at 8:30AM and the last ferry is at 4PM. However, schedules
+      are likely to change without notice.
+
+      - Luit Khabolu Ghat (Lakhimpur district) to Khabolu Ferry Ghat (Majuli)'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Majuli&oldid=5211362
+    as_of: '2026-02-14'
+    fetched: null
+    site: null
+    dates_in_text: *id004
+- id: w14
+  source: m4-leh-january (agent-tune3b-1)
+  question: How cold is Leh in an average January, and what is the only way to get there in winter?
+  claim: Flights to Leh are cheapest in winter.
+  cited:
+  - 1
+  label: unverified
+  note: Not stated.
+  evidence:
+  - kind: guide
+    title: Leh > Get in > By plane > Kushok Bakula Rimpochee Airport
+    text: 'Kushok Bakula Rimpochee Airport (IXL)
+
+      Planes fly year round and are the only option in the winter. Book early and allow at least a few
+      days of flexibility as flights are often delayed due to weather conditions. Air India, SpiceJet,
+      Vistara and IndiGo have daily flights from Delhi. Air India flights are also available from Srinagar,
+      Jammu and Chandigarh, but not daily. Air India, SpiceJet, and IndiGo also have almost daily flights
+      from UAE to Leh, with a stopover in Delhi.
+
+      Type: go
+
+      Directions: 5 km from the center of Leh'
+    source_url: https://en.wikivoyage.org/w/index.php?title=Leh&oldid=5408741
+    as_of: null
+    fetched: null
+    site: null
+    dates_in_text: []
+- id: w15
+  source: c3-himeji-castle (agent-tune3b-1)
+  question: How much is adult admission to Himeji Castle for visitors, and how much for people who live
+    in Himeji?
+  claim: Himeji Castle is closed on Mondays.
+  cited:
+  - 1
+  label: unverified
+  note: Not stated.
+  evidence:
+  - kind: web
+    title: 'The World Cultural Heritage: The National Treasure of Himeji Castle'
+    text: "# Information\nAdmission fee\n| Adults (18 or older) |  | 2,500 yen |\n|---|---|---|\n| Citizen\
+      \ of Himeji |  | 1,000 yen |\n| 30 persons and over | Adults | 2,000 yen |\n|  | Citizen of Himeji\
+      \ | 800 yen | [...] \n| Combined ticket for Himeji Castle and Kokoen Garden | 2,600 yen |\n| ---\
+      \ | --- |\n| Himeji Castle Annual admission ticket | 5,000 yen |"
+    source_url: https://himejicastle.jp/en
+    as_of: null
+    fetched: '2026-12-19'
+    site: official
+    dates_in_text: *id005
+- id: w16
+  source: c1-taj-mahal (agent-tune3b-1)
+  question: How much does a foreign tourist pay to enter the Taj Mahal, and what is the extra charge for
+    the main mausoleum?
+  claim: Foreign and domestic tourists use one queue at the Taj Mahal.
+  cited:
+  - 1
+  label: unverified
+  note: The page says there are separate queues.
+  evidence:
+  - kind: web
+    title: Visiting Hours
+    text: "# Ticket Outlets\nThere are separate queues for Foreign tourists and Domestic tourists to enter\
+      \ to Taj and signs will direct you accordingly. \n\nEntry Fee \n\nS.No. Tourist Type Amount (Rs.)\
+      \ (Inclusive of ASI & ADA fees) \n\n1\\. Foreign tourist 1100/- + 200/-  \nAdditional for visiting\
+      \ main mausoleum (Optional) \n\n2\\. Citizens of SAARC and BIMSTEC Countries 540/- + 200/-  \nAdditional\
+      \ for visiting main mausoleum (Optional) [...] 3\\. Domestic/Indian/OCI Cardholder 50/- + 200/-\
+      \  \nAdditional for visiting main mausoleum (Optional)\n\nNote-\n1. Tourists buying tickets online\
+      \ will get discount of Rs.5/- for per Indian ticket & Rs. 50/- for per Foreigner ticket.\n2. No\
+      \ Entry fee for children below the age of 15 years. (both Domestic and Foreigner).\n3. Additional\
+      \ Rs.200/- will be charged if one wants to visit main mausoleum\n*  "
+    source_url: https://tajmahal.gov.in/visiting-hours.aspx
+    as_of: null
+    fetched: '2026-12-19'
+    site: official
+    dates_in_text: *id006
