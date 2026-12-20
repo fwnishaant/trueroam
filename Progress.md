@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. The owner decides next: Phase 4, or improve further.
+**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. The Phase 4 plan (checking and safety) is written and waits for the owner's review.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.

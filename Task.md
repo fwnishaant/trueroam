@@ -46,14 +46,15 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [x] Check the [8 hard questions](evals/hard_questions.yaml), their answers and the [official sites](config/official_sites.yaml)
 - [x] Choose the next step after Phase 3 (improve the agent first)
-- [ ] Choose the next step after Phase 3b: Phase 4, or improve further with new unseen questions
+- [x] Choose the next step after Phase 3b (Phase 4)
+- [ ] Review the [Phase 4 plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
 - [x] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)
 
 ## Later phases
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
 - [ ] 3. Agent: [plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
-- [ ] 4. Checking and safety
+- [ ] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [ ] 5. Guides and interface
 - [ ] 6. All countries
 - [ ] 7. Final testing
