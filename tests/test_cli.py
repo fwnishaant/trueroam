@@ -241,7 +241,8 @@ def checked_answer(**changes):
         question="q", not_found=[], declined=False, message="", claims=claims,
         evidence={1: page, 2: page.model_copy(update={"text": "¥600"})}, model="m",
         checker="groq-model", web_failed=False, unverified=unverified,
-        trace=graph.Trace(plan={"kind": "simple", "steps": [STEP]}, notes=[], rejected=[], removed=unverified,
+        trace=graph.Trace(plan={"kind": "simple", "steps": [STEP]}, notes=[], rejected=[],
+                          removed=unverified,
                           ai_calls=4, tokens=10, web_searches=0, seconds=1.0),
     )  # fmt: skip
     return graph.AgentAnswer(**(fields | changes))
