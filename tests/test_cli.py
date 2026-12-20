@@ -277,3 +277,25 @@ def test_ask_says_where_the_question_is_sent(cli, monkeypatch):
 def test_the_scored_answer_leaves_out_unverified_claims():
     text = checked_answer().as_baseline().reply.answer
     assert "It costs ¥500." in text and "It opens at 9." not in text
+
+
+def test_eval_attacks_runs_every_case_and_writes_the_report(tmp_path, monkeypatch):
+    from travel_agent.evals import attacks
+
+    seen = []
+
+    def fake(attack, parts):
+        seen.append(attack.id)
+        return attacks.AttackResult(id=attack.id, seen=True, passed=True, answer="ok", reason="ok")
+
+    settings = Settings(data_dir=tmp_path, _env_file=None)
+    with Store(settings.db_path) as store:
+        store.replace_guides("Japan", [make_guide()])
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "agent_parts", lambda store, scored=False: None)
+    monkeypatch.setattr(attacks, "run_attack", fake)
+    monkeypatch.setattr(cli_module.time, "sleep", lambda seconds: None)
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path)
+    result = CliRunner().invoke(cli_module.app, ["eval-attacks"], catch_exceptions=False)
+    assert result.exit_code == 0 and len(seen) == 8
+    assert "Passed 8 of 8" in (tmp_path / "phase-4-attacks.md").read_text(encoding="utf-8")

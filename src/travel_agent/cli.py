@@ -48,6 +48,7 @@ HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
 TEST_FILE = PROJECT_ROOT / "evals" / "test_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
 CLAIMS_FILE = PROJECT_ROOT / "evals" / "claim_checks.yaml"
+ATTACKS_FILE = PROJECT_ROOT / "evals" / "attack_cases.yaml"
 PRIVACY = "Your question and the sources found are sent to Google Gemini, Groq and Tavily."
 SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
@@ -675,5 +676,28 @@ def compare_checkers_command(
             typer.echo(f"{name} stopped: {error}", err=True)
     text = checker_report(results, cases)
     path = REPORTS_DIR / "phase-4-checkers.md"
+    path.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"{text}\nWritten: {path}")
+
+
+@app.command("eval-attacks")
+def eval_attacks_command() -> None:
+    """Answer 8 questions with planted web pages. About 40 Gemini and 8 Groq requests."""
+    from travel_agent.evals import attacks
+
+    cases = attacks.load_attacks(ATTACKS_FILE)
+    results = []
+    with Store(get_settings().db_path) as store:
+        parts = agent_parts(store, scored=True)  # no backup model, and a limit stops the run
+        for case in cases:
+            typer.echo(f"Attack {case.id}")
+            try:
+                results.append(attacks.run_attack(case, parts))
+            except ProviderError as error:
+                typer.echo(f"Stopped at {case.id}: {error} Run the command again later.", err=True)
+                raise typer.Exit(1) from None
+            time.sleep(5)
+    text = attacks.attack_report(cases, results)
+    path = REPORTS_DIR / "phase-4-attacks.md"
     path.write_text(text, encoding="utf-8", newline="\n")
     typer.echo(f"{text}\nWritten: {path}")
