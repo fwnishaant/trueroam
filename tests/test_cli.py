@@ -299,3 +299,13 @@ def test_eval_attacks_runs_every_case_and_writes_the_report(tmp_path, monkeypatc
     result = CliRunner().invoke(cli_module.app, ["eval-attacks"], catch_exceptions=False)
     assert result.exit_code == 0 and len(seen) == 8
     assert "Passed 8 of 8" in (tmp_path / "phase-4-attacks.md").read_text(encoding="utf-8")
+
+
+def test_a_scored_agent_run_depends_on_the_checker_and_the_number_rule():
+    from types import SimpleNamespace
+
+    from travel_agent import numbers
+
+    code = cli_module.agent_code(SimpleNamespace(checker=SimpleNamespace(model="judge-x")))
+    assert "checker judge-x" in code
+    assert open(numbers.__file__, encoding="utf-8").read() in code

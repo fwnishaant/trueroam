@@ -531,6 +531,15 @@ def eval_baseline(
     typer.echo(f"{text}\nAnswers: {path}\nWritten: {report}")
 
 
+def agent_code(parts) -> list[str]:
+    """Everything that shapes a scored agent's answers, so a changed one stops a paused run."""
+    from travel_agent import agent, numbers
+
+    files = [*sorted(Path(agent.__file__).parent.glob("*.py")), Path(numbers.__file__), SITES_FILE]
+    checker = f"checker {parts.checker.model}" if parts.checker else "no checker"
+    return [*(file.read_text(encoding="utf-8") for file in files), checker]
+
+
 @app.command("eval-agent")
 def eval_agent(
     name: Annotated[str, typer.Option(help="Run name. A paused run continues.")],
@@ -539,7 +548,7 @@ def eval_agent(
     test: Annotated[bool, typer.Option("--test", help="Only the 8 new test questions.")] = False,
 ) -> None:
     """Answer and score the questions. Compares both systems when runs 1 and 2 are finished."""
-    from travel_agent import agent, baseline
+    from travel_agent import baseline
     from travel_agent.agent import graph
     from travel_agent.evals import baseline_eval as evals
     from travel_agent.evals.compare import comparison_report
@@ -561,8 +570,7 @@ def eval_agent(
         if system == "agent":
             parts = agent_parts(store, scored=True)
             index, client = parts.index, parts.client
-            files = [*sorted(Path(agent.__file__).parent.glob("*.py")), SITES_FILE]
-            code = [file.read_text(encoding="utf-8") for file in files]
+            code = agent_code(parts)
         else:
             parts = baseline_parts(store)
             index, client = parts["index"], parts["client"]

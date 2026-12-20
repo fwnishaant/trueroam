@@ -41,3 +41,13 @@ The checked agent answered the 20 development questions (run `checked-dev`) and 
 - **Cost:** on the development questions the checker added about 1 AI call and 3,000 tokens a question, and the middle time went from 4.3 to 11.0 seconds. On the test questions it added 0.6 AI calls and tokens fell slightly (8,760 to 7,973), because fewer web searches were made.
 
 **Where it is worse:** slower, and twice the tokens on the development questions, for no claim removed. The checker helped on the 40 known claims. On planted pages, the grader rejected the pages before the checker saw them, except a2, whose false price the checker kept. On real answers it removed nothing and kept the one wrong claim it was shown.
+
+## After the review
+
+Fixed after the live run, each with a test, so the run above used the earlier code:
+
+- A number in full-width digits (１，６００円) or a time written 5pm against 17:00 or a date written 2026-10-01 against 1 October 2026 no longer removes a right claim.
+- A checker that gives one claim two different labels now removes it.
+- The checker's "other source" must be evidence it was shown.
+- Japanese and Thai text counts as more tokens, so a big page is split into more check requests. Several big requests in a row still wait a minute each, because Groq allows 8,000 tokens a minute; if that wait would pass the 120-second limit, a scored run pauses instead.
+- A paused scored run cannot continue after the checker model or the number rule changes.
