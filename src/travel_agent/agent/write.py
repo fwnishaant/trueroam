@@ -163,6 +163,9 @@ def _date(e: Evidence) -> str:
     if not e.fetched:
         return e.date_note
     dates = ", ".join(e.dates_in_text[:MAX_DATES])
+    # Any page can say anything, so the reader is told when a site is not official.
+    other = ", not an official site" if e.site == "other" else ""
     return (
-        f"page read on {e.fetched}, {f'dates on the page: {dates}' if dates else 'no date found'}"
+        f"page read on {e.fetched}{other}, "
+        f"{f'dates on the page: {dates}' if dates else 'no date found'}"
     )

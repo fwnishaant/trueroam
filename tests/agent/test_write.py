@@ -202,3 +202,12 @@ def test_the_writer_cannot_set_a_claims_check_label():
     )
     kept, _ = apply_rules(draft, EVIDENCE)
     assert (kept[0].label, kept[0].other_ids) == ("supported", [])
+
+
+def test_a_claim_only_from_other_sites_says_so():
+    kept, _ = apply_rules(Draft(claims=[claim(3, topic="hours", text="It is open daily.")],
+                                not_found=[], declined=False), EVIDENCE | {3: web("other")})  # fmt: skip
+    assert "not an official site" in kept[0].text
+    kept, _ = apply_rules(Draft(claims=[claim(2, topic="hours", text="It is open daily.")],
+                                not_found=[], declined=False), EVIDENCE)  # fmt: skip
+    assert "not an official site" not in kept[0].text
