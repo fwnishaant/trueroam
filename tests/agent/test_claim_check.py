@@ -58,7 +58,28 @@ def test_a_disputed_claim_stays_with_the_other_source():
 def test_a_claim_the_checker_skipped_or_repeated_is_unverified():
     reply = verdicts((1, "supported", "ok"), (1, "unverified", "no"), (7, "supported", "?"))
     kept, removed = run(FakeClient(reply), [claim(1), claim(1)], {1: page()})
-    assert len(kept) == 1 and removed[0].reason == "The checker gave no verdict."
+    assert kept == [] and [r.reason for r in removed] == [
+        "The checker gave two different verdicts.",
+        "The checker gave no verdict.",
+    ]
+
+
+def test_the_same_verdict_twice_keeps_the_claim():
+    reply = verdicts((1, "supported", "ok"), (1, "supported", "again"))
+    kept, _ = run(FakeClient(reply), [claim(1)], {1: page()})
+    assert len(kept) == 1
+
+
+def test_the_other_source_must_be_evidence_the_checker_saw():
+    item = (1, "disputed", "[2] differs", {"other_ids": [2]})
+    kept, _ = run(FakeClient(verdicts(item)), [claim(1)], {1: page(), 2: page("¥600")})
+    assert kept[0].other_ids == []  # [2] was not shown, so it cannot be the other side
+
+
+def test_japanese_text_counts_as_more_tokens():
+    japanese = {1: page("金閣寺" * (CHECK_TOKENS // 2))}  # few letters, many tokens
+    _, removed = run(FakeClient(), [claim(1)], japanese)
+    assert removed[0].reason == "Too much evidence to check."
 
 
 def test_the_checker_sees_only_the_cited_evidence():

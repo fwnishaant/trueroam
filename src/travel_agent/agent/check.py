@@ -55,14 +55,19 @@ def check_claims(
     shown = {n: _shown(c, evidence) for n, c in enumerate(claims, 1)}
     too_big = {n for n, ids in shown.items() if _size({i: evidence[i] for i in ids}) > CHECK_TOKENS}
     judged: dict[int, Verdict] = {}
+    split: set[int] = set()  # claims given two different labels
+    seen: dict[int, set[int]] = {}  # evidence the checker saw with each claim
     for batch in _batches([n for n in shown if n not in too_big], shown, evidence):
         ids = sorted({i for n in batch for i in shown[n]})
         listed = "\n".join(f"{n}. {claims[n - 1].text} (cites {_marks(shown[n])})" for n in batch)
         prompt = f"Question: {question}\n\n{evidence_block({i: evidence[i] for i in ids})}"
         prompt += f"\n\nClaims:\n{listed}"
+        seen |= dict.fromkeys(batch, set(ids))
         for verdict in _ask(caller, prompt, sleep).verdicts:
             if verdict.claim in batch:
-                judged.setdefault(verdict.claim, verdict)
+                first = judged.setdefault(verdict.claim, verdict)
+                if first.label != verdict.label:
+                    split.add(verdict.claim)
     kept, removed = [], []
     for n, claim in enumerate(claims, 1):
         verdict = judged.get(n)
@@ -70,10 +75,12 @@ def check_claims(
             removed.append(Removed(claim=claim, reason="Too much evidence to check."))
         elif verdict is None:
             removed.append(Removed(claim=claim, reason="The checker gave no verdict."))
+        elif n in split:
+            removed.append(Removed(claim=claim, reason="The checker gave two different verdicts."))
         elif verdict.label == "unverified":
             removed.append(Removed(claim=claim, reason=verdict.reason))
         else:
-            other = [i for i in verdict.other_ids if i in evidence]
+            other = [i for i in verdict.other_ids if i in seen[n]]
             kept.append(claim.model_copy(update={"label": verdict.label, "other_ids": other}))
     return kept, removed
 
@@ -110,7 +117,8 @@ def _batches(numbers: list[int], shown: dict[int, list[int]], evidence: dict[int
 
 
 def _size(evidence: dict[int, Evidence]) -> int:
-    return len(evidence_block(evidence)) // 4  # about 4 letters a token
+    text = evidence_block(evidence)  # about 4 English letters a token, but 1 for Japanese or Thai
+    return round(sum(1 if ord(letter) > 127 else 0.25 for letter in text))
 
 
 def _marks(ids: list[int]) -> str:
