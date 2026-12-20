@@ -33,7 +33,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 5. Correct a wrong idea instead of declining
 - [x] Tune on the development and old hard questions
 - [x] Test on the 8 new questions and report
-- [ ] Fresh review and fixes
+- [x] Fresh review and fixes
 
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
@@ -46,6 +46,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Review the [Phase 3 plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [x] Check the [8 hard questions](evals/hard_questions.yaml), their answers and the [official sites](config/official_sites.yaml)
 - [x] Choose the next step after Phase 3 (improve the agent first)
+- [ ] Choose the next step after Phase 3b: Phase 4, or improve further with new unseen questions
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
 - [x] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)
 

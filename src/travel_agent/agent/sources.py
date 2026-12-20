@@ -95,6 +95,7 @@ class Sources:
         self._question = question
         self.official, self.budget = official, budget
         self.web_error: ProviderError | None = None
+        self.open_web: set[str] = set()  # questions already searched on the whole web
         self._titles = store.all_titles()
         self._seen: set[tuple[str, str]] = set()
         # "Kochi" in India and "Kochi (Shikoku)" in Japan share one name.
@@ -169,6 +170,8 @@ class Sources:
             if domains == [] and wanted and not retry:
                 notes.append("Nothing on the official sites, so the open web was searched.")
             self.budget.use_web()
+            if not domains:
+                self.open_web.add(step.question)
             notes.append(f"Web search: {step.question!r} on {len(domains) or 'all'} sites.")
             try:
                 results = self.web(step.question, domains)

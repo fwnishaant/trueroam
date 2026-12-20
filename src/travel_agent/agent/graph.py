@@ -174,12 +174,14 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
 
     def missing(state: State, useful: list[int]) -> list[Step]:
         """Guide and web steps of the first search with nothing kept, to try on the open web."""
-        if state["rounds"] > 0:
+        if state["rounds"] > 0 or sources.web_error:
             return []
+        by = state.get("found_by", [])
+        kept = {step.question for step, ids in by if set(ids) & set(useful)}
         empty = [
             _on_web(step)
-            for step, ids in state.get("found_by", [])
-            if step.source in ("guide", "web") and not set(ids) & set(useful)
+            for step, ids in by
+            if step.source in ("guide", "web") and step.question not in kept | sources.open_web
         ]
         return list({s.question: s for s in empty}.values())
 

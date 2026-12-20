@@ -129,7 +129,7 @@ def test_a_simple_question_is_not_searched_again(make):
 
 def test_rejected_evidence_never_reaches_the_writer(make):
     no = {"evidence_id": 1, "reason": "another place"}
-    parts = make(plan(GUIDE, GUIDE), grade(2, rejected=[no]), grade(), draft(2))
+    parts = make(plan(GUIDE, GUIDE), grade(2, rejected=[no]), draft(2))
     result = ask("x", parts)
     assert "[2]" in parts.client.prompts[-1] and "[1]" not in parts.client.prompts[-1]
     assert result.trace.rejected[0].reason == "another place"
@@ -315,3 +315,22 @@ def test_opening_hours_are_also_looked_for_on_the_web(make):
         "guide",
         "web",
     }
+
+
+def test_a_step_whose_question_was_answered_is_not_searched_again(make):
+    parts = make(plan(GUIDE | {"topic": "hours"}), grade(1), draft(1))
+    parts.index.passages = []  # only the web copy of the hours step finds something
+    ask("x", parts)
+    assert len(parts.web.asked) == 1
+
+
+def test_an_open_web_search_is_not_repeated(make):
+    parts = make(plan(WEB), grade(rejected=[{"evidence_id": 1, "reason": "no"}]), draft())
+    ask("x", parts)
+    assert len(parts.web.asked) == 1
+
+
+def test_a_failed_web_search_is_not_tried_again(make):
+    parts = make(plan(WEB), draft(), web=FakeWeb(error=ProviderError("down")))
+    ask("x", parts)
+    assert len(parts.web.asked) == 1

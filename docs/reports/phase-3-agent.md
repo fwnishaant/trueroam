@@ -15,6 +15,8 @@ Each system answered all 28 questions twice. Both used `gemini-3.5-flash-lite`. 
 | The same 16, with the answer key from before tuning | 14 | 16 | 12 | 12 |
 | Current facts that cite an official site, of 3 | 3 | 3 | 0 | 0 |
 
+Note added 2026-12-20: Phase 3b widened the h3 key to accept 35-40 minutes. With that key agent run 2 has 4 of 8, so the agent's total is 10 of 16. See [phase-3b-agent.md](phase-3b-agent.md).
+
 The hard questions are the fair test. Together the agent got 9 of 16 and the baseline 11 of 16. With so few questions this does not prove that the baseline is better, but it does not show that the agent is.
 
 ## Where the code's score is wrong
