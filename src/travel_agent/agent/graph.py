@@ -69,6 +69,8 @@ class AgentAnswer(BaseModel):
     model: str
     web_failed: bool
     warnings: list[str] = []  # failures that the user should know about
+    unverified: list[Removed] = []  # claims removed by the rules or the checker
+    checker: str = ""  # the checker model, when one was used
 
     def as_baseline(self) -> BaselineAnswer:
         parts = [f"{c.text} {' '.join(f'[{i}]' for i in c.evidence_ids)}" for c in self.claims]
@@ -144,6 +146,8 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
             seconds=budget.seconds,
         ),
         model=parts.client.model,
+        checker=parts.checker.model if parts.checker else "",
+        unverified=end.get("removed", []),
         web_failed=sources.web_error is not None,
         warnings=list(
             dict.fromkeys(

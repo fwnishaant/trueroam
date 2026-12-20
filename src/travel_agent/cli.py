@@ -48,6 +48,7 @@ HARD_FILE = PROJECT_ROOT / "evals" / "hard_questions.yaml"
 TEST_FILE = PROJECT_ROOT / "evals" / "test_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
 CLAIMS_FILE = PROJECT_ROOT / "evals" / "claim_checks.yaml"
+PRIVACY = "Your question and the sources found are sent to Google Gemini, Groq and Tavily."
 SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 # Claims are checked by another company's model (decision 001). Task 3 of Phase 4 compares them.
@@ -434,6 +435,7 @@ def ask_command(
     """Answer with the research agent. Uses 1 to 8 AI requests and 0 to 4 web searches."""
     from travel_agent.agent import graph
 
+    typer.echo(PRIVACY)
     with Store(get_settings().db_path) as store:
         try:
             result = graph.ask(question, agent_parts(store))
@@ -442,8 +444,15 @@ def ask_command(
             raise typer.Exit(1) from None
     for claim in result.claims:
         typer.echo(f"- {claim.text} {' '.join(f'[{i}]' for i in claim.evidence_ids)}")
+        if claim.label == "disputed":
+            other = " ".join(f"[{i}]" for i in claim.other_ids) or "Another source"
+            typer.echo(f"  Disputed: {other} gives another value.")
     if result.message:
         typer.echo(result.message)
+    if result.unverified:
+        typer.echo("\nCouldn't verify:")
+        for item in result.unverified:
+            typer.echo(f"  - {item.claim.text} ({item.reason})")
     if result.not_found:
         typer.echo(f"\nNot found: {'; '.join(result.not_found)}")
     for warning in result.warnings:
@@ -472,11 +481,9 @@ def ask_command(
         typer.echo("Rejected evidence")
         for item in t.rejected:
             typer.echo(f"  [{item.evidence_id}] {item.reason}")
-        typer.echo("Removed claims")
-        for item in t.removed:
-            typer.echo(f"  {item.claim.text} ({item.reason})")
+    checked = f", checked by {result.checker}" if result.checker else ""
     typer.echo(
-        f"\nClaims have not been checked yet.\n{result.model}, {t.ai_calls} AI calls, "
+        f"\n{result.model}{checked}, {t.ai_calls} AI calls, "
         f"{t.tokens:,} tokens, {t.web_searches} web searches, {t.seconds:.1f} s"
     )
 

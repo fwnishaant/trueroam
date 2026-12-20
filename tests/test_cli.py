@@ -122,7 +122,7 @@ def test_ask_prints_labels_dates_and_the_not_checked_notice(cli, monkeypatch):
     out = cli("ask", "How much?").output
     assert "It costs ¥500. [1]" in out and "Not found: the hours" in out
     assert "listed site" in out and "8 Nov 2023" in out and "https://t.example" in out
-    assert "Claims have not been checked yet" in out and "The backup model was used." in out
+    assert "Claims have not been checked yet" not in out and "The backup model was used." in out
     assert "3 AI calls" in out and "1,234 tokens" in out
     assert "Blog" not in out and "Kinkaku-ji fee" not in out
     out = cli("ask", "How much?", "--trace").output
@@ -223,3 +223,56 @@ def test_compare_checkers_runs_every_model_on_the_cases(tmp_path, monkeypatch):
     result = CliRunner().invoke(cli_module.app, args, catch_exceptions=False)
     report = (tmp_path / "phase-4-checkers.md").read_text(encoding="utf-8")
     assert result.exit_code == 0 and "| a | 16 of 16 |" in report and "| b | 16 of 16 |" in report
+
+
+STEP = {"question": "fee", "source": "guide"}
+
+
+def checked_answer(**changes):
+    from travel_agent.agent import graph
+    from travel_agent.retrieval.lookup import Evidence
+
+    page = Evidence(kind="guide", title="Kyoto", text="¥500", source_url="https://g", as_of=None)
+    claims = [{"text": "It costs ¥500.", "evidence_ids": [1], "topic": "price",
+               "label": "disputed", "other_ids": [2]}]  # fmt: skip
+    unverified = [{"claim": {"text": "It opens at 9.", "evidence_ids": [1], "topic": "hours"},
+                   "reason": "The page gives no hours."}]  # fmt: skip
+    fields = dict(
+        question="q", not_found=[], declined=False, message="", claims=claims,
+        evidence={1: page, 2: page.model_copy(update={"text": "¥600"})}, model="m",
+        checker="groq-model", web_failed=False, unverified=unverified,
+        trace=graph.Trace(plan={"kind": "simple", "steps": [STEP]}, notes=[], rejected=[], removed=unverified,
+                          ai_calls=4, tokens=10, web_searches=0, seconds=1.0),
+    )  # fmt: skip
+    return graph.AgentAnswer(**(fields | changes))
+
+
+def ask_output(cli, monkeypatch, answer):
+    from travel_agent.agent import graph
+
+    monkeypatch.setattr(cli_module, "agent_parts", lambda store: None)
+    monkeypatch.setattr(graph, "ask", lambda question, parts: answer)
+    return cli("ask", "How much?").output
+
+
+def test_ask_shows_couldnt_verify_and_the_reason(cli, monkeypatch):
+    out = ask_output(cli, monkeypatch, checked_answer())
+    assert "Couldn't verify:\n  - It opens at 9. (The page gives no hours.)" in out
+    assert "m, checked by groq-model, 4 AI calls" in out
+
+
+def test_a_disputed_claim_shows_both_sides(cli, monkeypatch):
+    out = ask_output(cli, monkeypatch, checked_answer())
+    assert "- It costs ¥500. [1]\n  Disputed: [2] gives another value." in out
+
+
+def test_ask_says_where_the_question_is_sent(cli, monkeypatch):
+    out = ask_output(cli, monkeypatch, checked_answer())
+    assert out.splitlines()[0] == (
+        "Your question and the sources found are sent to Google Gemini, Groq and Tavily."
+    )
+
+
+def test_the_scored_answer_leaves_out_unverified_claims():
+    text = checked_answer().as_baseline().reply.answer
+    assert "It costs ¥500." in text and "It opens at 9." not in text
