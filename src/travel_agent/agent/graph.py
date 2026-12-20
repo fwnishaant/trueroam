@@ -51,6 +51,7 @@ class Trace(BaseModel):
     notes: list[str]  # searches made, failures and backup use
     rejected: list[Rejection]
     removed: list[Removed]
+    disputed: list[Claim] = []  # kept, but another source gives another value
     stopped_early: str = ""  # the limit that was reached
     ai_calls: int
     tokens: int
@@ -139,6 +140,7 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
             notes=end.get("notes", []) + caller.notes + (checker.notes if checker else []),
             rejected=end.get("rejected", []),
             removed=end.get("removed", []),
+            disputed=[c for c in end.get("claims", []) if c.label == "disputed"],
             stopped_early=end.get("stopped_early", ""),
             ai_calls=budget.ai_calls,
             tokens=budget.tokens,

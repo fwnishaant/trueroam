@@ -402,6 +402,12 @@ def test_the_checker_counts_toward_the_limits(make):
     assert result.claims and result.trace.ai_calls == 4 and result.warnings == []
 
 
+def test_a_saved_run_keeps_which_claims_were_disputed(make):
+    parts = make(plan(GUIDE), grade(1), draft(1), checker=FakeClient(verdicts("disputed")))
+    saved = ask("x", parts).as_baseline().trace
+    assert [c["label"] for c in saved["disputed"]] == ["disputed"]
+
+
 def test_a_failed_check_shows_sources_but_no_answer(make):
     broken = FakeClient(ProviderError("groq request failed (status 500)."))
     result = ask("x", make(plan(GUIDE), grade(1), draft(1), checker=broken))
