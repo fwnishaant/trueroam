@@ -8,6 +8,7 @@ from pydantic import BaseModel
 
 from travel_agent.agent.budget import Caller
 from travel_agent.agent.grade import evidence_block
+from travel_agent.numbers import numbers_in
 from travel_agent.retrieval.lookup import Evidence
 
 SYSTEM = """You write the answer of a travel assistant, using only the numbered evidence.
@@ -84,8 +85,11 @@ def write(question: str, evidence: dict[int, Evidence], caller: Caller) -> Draft
     return caller.ask(prompt, system=SYSTEM, schema=Draft)
 
 
-def apply_rules(draft: Draft, evidence: dict[int, Evidence]) -> tuple[list[Claim], list[Removed]]:
+def apply_rules(
+    draft: Draft, evidence: dict[int, Evidence], question: str = ""
+) -> tuple[list[Claim], list[Removed]]:
     kept, removed = [], []
+    asked = numbers_in(question)
     for claim in draft.claims:
         ids = [i for i in dict.fromkeys(claim.evidence_ids) if i in evidence]
         sources = _sources(ids, evidence)
@@ -97,6 +101,9 @@ def apply_rules(draft: Draft, evidence: dict[int, Evidence]) -> tuple[list[Claim
             removed.append(Removed(claim=claim, reason="It has no known evidence."))
         elif rules and blog and not good:
             reason = "Entry and safety rules need an official source, and only other sites had it."
+            removed.append(Removed(claim=claim, reason=reason))
+        elif wrong := _unsupported(text, [*ids, *sources], evidence, asked):
+            reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
         else:
             if claim.topic in DATED:
@@ -118,6 +125,14 @@ def _sources(ids: list[int], evidence: dict[int, Evidence]) -> list[int]:
     """The evidence behind the claim. A calculation counts as the evidence it used."""
     found = [source for i in ids for source in (evidence[i].inputs or [i])]
     return [i for i in dict.fromkeys(found) if i in evidence]
+
+
+def _unsupported(text: str, ids: list[int], evidence: dict[int, Evidence], asked: set[str]):
+    """Numbers of the claim, as the claim writes them, that its evidence does not give."""
+    pages = [evidence[i] for i in ids]
+    known = asked.union(*(numbers_in(f"{e.title} {e.text} {e.date_note}") for e in pages))
+    found = re.findall(r"\d+(?:,\d+)*(?:\.\d+)?", text)
+    return list(dict.fromkeys(n for n in found if not numbers_in(n) <= known))
 
 
 def _dates(ids: list[int], evidence: dict[int, Evidence]) -> str:

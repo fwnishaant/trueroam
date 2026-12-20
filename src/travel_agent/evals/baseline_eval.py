@@ -13,6 +13,7 @@ from pydantic import BaseModel, ValidationError
 from travel_agent import baseline
 from travel_agent.baseline import BaselineAnswer
 from travel_agent.evals.questions import Fact, Question
+from travel_agent.numbers import numbers_in
 from travel_agent.providers.llm import BadReply, ProviderError, QuotaExceeded, Unavailable
 
 KINDS = {
@@ -23,7 +24,6 @@ KINDS = {
 }
 WAITS_S = (20, 60)  # before the second and third try
 _CITATION = re.compile(r"\[\d+(?:\s*,\s*\d+)*\]")
-_NUMBER = re.compile(r"\d+(?:,\d+)*(?:\.\d+)?")
 
 
 class SettingsChanged(Exception):
@@ -145,11 +145,11 @@ def score(question: Question, result: BaselineAnswer) -> Score:
     text, cited = result.reply.answer, cited_numbers(result)
     good = {n for n in cited if 1 <= n <= len(result.evidence)}
     plain = _CITATION.sub(" ", text)
-    supported = _numbers(question.question).union(
-        *(_numbers(f"{e.title} {e.text} {e.date_note}") for e in
+    supported = numbers_in(question.question).union(
+        *(numbers_in(f"{e.title} {e.text} {e.date_note}") for e in
           (result.evidence[n - 1] for n in good))
     )  # fmt: skip
-    stated = [n for n in _numbers(plain) if n not in _numbers(question.question)]
+    stated = [n for n in numbers_in(plain) if n not in numbers_in(question.question)]
     found = sum(_has(plain, fact) for fact in question.must_include)
     if question.kind == "decline":
         correct, found, total = result.reply.declined or found > 0, 0, 0
@@ -163,16 +163,6 @@ def score(question: Question, result: BaselineAnswer) -> Score:
         bad_citations=sorted(cited - good),
         decline_correct=correct,
     )
-
-
-def _numbers(text: str) -> set[str]:
-    """Numbers in one form, so 1,600 equals 1600, 793.0 equals 793 and 09 equals 9."""
-    numbers = set()
-    for found in _NUMBER.findall(text):
-        whole, _, decimals = found.replace(",", "").partition(".")
-        whole, decimals = whole.lstrip("0") or "0", decimals.rstrip("0")
-        numbers.add(f"{whole}.{decimals}" if decimals else whole)
-    return numbers
 
 
 def _plain(text: str) -> str:

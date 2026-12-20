@@ -165,3 +165,25 @@ def test_a_guide_passage_shows_the_dates_in_its_text():
     kept, _ = apply_rules(Draft(claims=[claim(1, topic="price")], not_found=[], declined=False),
                           {1: item})  # fmt: skip
     assert kept[0].text.endswith("(guide edited 2026-11-11, dates in the text: May 2025)")
+
+
+def test_a_claim_with_a_number_not_in_its_evidence_is_removed():
+    kept, removed = apply_rules(Draft(claims=[claim(1, text="It costs ¥2,400.")], not_found=[],
+                                      declined=False), EVIDENCE)  # fmt: skip
+    assert kept == [] and removed[0].reason == "A number is not in its evidence: 2,400."
+
+
+def test_a_number_from_a_calculation_or_its_inputs_is_kept():
+    total = Evidence(kind="calculation", title="Sum", text="500 yen + 660 yen = 1,160 yen",
+                     source_url="", as_of=None, inputs=[1])  # fmt: skip
+    text = "The total is ¥1,160: ¥500 and ¥660."
+    kept, removed = apply_rules(Draft(claims=[claim(9, text=text)], not_found=[],
+                                      declined=False), EVIDENCE | {9: total})  # fmt: skip
+    assert kept and not removed
+
+
+def test_a_number_from_the_question_is_kept():
+    text = "Kyoto's average from 2016 to 2025 is ¥500."
+    kept, _ = apply_rules(Draft(claims=[claim(1, text=text)], not_found=[], declined=False),
+                          EVIDENCE, question="What is the average from 2016 to 2025?")  # fmt: skip
+    assert kept

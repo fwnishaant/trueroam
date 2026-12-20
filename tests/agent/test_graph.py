@@ -233,9 +233,9 @@ def test_online_tracing_is_off_even_when_the_computer_turns_it_on(make, monkeypa
 
 
 def test_the_result_fits_the_baseline_format(make):
-    parts = make(plan(GUIDE, GUIDE), grade(2), draft(2, not_found=["the hours"]))
-    result = ask("How much?", parts).as_baseline()
-    assert result.reply.answer == "It costs ¥500. (as of 2026-11-20) [2] Not found: the hours."
+    claim = draft(2, text="It is open daily.", not_found=["the hours"])
+    result = ask("How much?", make(plan(GUIDE, GUIDE), grade(2), claim)).as_baseline()
+    assert result.reply.answer == "It is open daily. (as of 2026-11-20) [2] Not found: the hours."
     assert result.reply.citations == [2] and len(result.evidence) == 2
     assert (result.tokens, result.web_failed, result.model) == (330, False, "m")
     assert result.trace["plan"]["kind"] == "complex" and result.trace["ai_calls"] == 3

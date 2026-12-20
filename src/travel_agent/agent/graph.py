@@ -258,7 +258,7 @@ def _graph(parts: AgentParts, limits: Limits, caller: Caller, sources: Sources):
             if parts.strict and not isinstance(error, BadReply):
                 raise
             return {"declined": True, "message": NOT_WRITTEN, "warnings": [str(error)]}
-        claims, removed = apply_rules(draft, useful)
+        claims, removed = apply_rules(draft, useful, state["question"])
         declined = draft.declined or not claims
         return {
             "claims": claims,
