@@ -190,6 +190,13 @@ class Store:
         )
         return {title: guide for title, guide in rows}  # real titles come last, so they win
 
+    def children(self, title: str) -> list[str]:
+        """Guides whose parent is this one, such as a city's districts."""
+        rows = self._db.execute(
+            "SELECT title FROM places WHERE parent = ? ORDER BY title", (title,)
+        )
+        return [row[0] for row in rows]
+
     def list_places(self, country: str) -> list[PlaceSummary]:
         rows = self._db.execute(
             "SELECT title, country, kind, quality, featured FROM places WHERE country = ? "
