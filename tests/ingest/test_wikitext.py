@@ -235,3 +235,12 @@ def test_parent_with_an_invisible_character_is_cleaned():
 )
 def test_table_rows_become_lines_with_columns_in_place(table, expected):
     assert guide("==Get in==\n{| class=wikitable\n" + table + "\n|}").sections[0].text == expected
+
+
+def test_mixed_bold_and_italics_cannot_swallow_the_next_headings():
+    text = ("==Sleep==\nA '''''futon'' bedding''', on '''tatami'''.\n"
+            "==Learn==\nSchool.\n'''''Koban''''' (police boxes).\n")  # fmt: skip
+    parsed = guide(text)
+    assert [s.path for s in parsed.sections] == ["Sleep", "Learn"]
+    assert parsed.sections[0].text == "A futon bedding, on tatami."
+    assert parsed.sections[1].text == "School.\nKoban (police boxes)."

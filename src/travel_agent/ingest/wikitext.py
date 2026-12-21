@@ -73,7 +73,9 @@ _PLACE_KINDS = {"country", "region", "city", "district", "park", "airport"}
 
 def parse_guide(page: RawPage) -> ParsedGuide:
     # The parser would read a wide space as part of a web address.
-    code = mwparserfromhell.parse(page.wikitext.replace("\u3000", " "))
+    # Bold and italics are left as quote marks: parsed as tags, one odd mix ('''''a'' b''')
+    # swallowed every later heading. _render removes the marks.
+    code = mwparserfromhell.parse(page.wikitext.replace("\u3000", " "), skip_style_tags=True)
     guide = ParsedGuide(
         page_id=page.page_id,
         title=page.title,
