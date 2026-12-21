@@ -53,7 +53,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 5. The local API
 - [x] 6. The web site
 - [ ] 7. Style it, write the featured guides, and try it
-- [ ] Fresh review and fixes
+- [x] Fresh review and fixes
 
 ## Owner
 - [x] Create free Gemini, Groq and Tavily keys
@@ -71,7 +71,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Check the labels of [the 40 claim cases](docs/reports/phase-4-claim-cases.md)
 - [x] Approve Phase 4
 - [x] Review the [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md)
-- [ ] Choose one of the three looks: open `docs/mockups/a-quiet.html`, `b-atlas.html` and `c-field-notes.html` in a browser
+- [ ] Give the website template when the project is built (look A is a placeholder)
 - [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
 - [x] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)

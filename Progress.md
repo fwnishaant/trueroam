@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** **The owner approved Phase 4 on 2026-12-20** and the Phase 5 plan on 2026-12-21. Phase 5 (guides and interface) is being built: Tasks 1 to 6 are done (three looks in `docs/mockups/`, guide material, day plans and routes, written and checked guides, the local API `tra serve`, and the Ask, Guides and Results screens in `web/`). Task 7 is under way: `tra write-guides` is writing the 33 featured guides (Kyoto and Japan are done; Groq allows 100 requests a day, so it may take two or three days), and **the owner still has to choose one of the three looks**.
+**Now:** Phase 5 (guides and interface) is built: Tasks 1 to 6, the fresh review and its fix pass are done; 613 Python and 10 website tests pass. The owner said to use any look for now (look A is in; the owner will give a template later). Still to do: write the other 22 guides with `tra write-guides` (Groq's daily allowance stops it after about 11 a day; the 11 old guides also lack best months until rewritten), read Thailand and India guides, try Check latest and one question in the browser, and finish the [draft report](docs/reports/phase-5-guides.md).
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
