@@ -46,12 +46,12 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Fresh review and fixes
 
 ## Phase 5: Guides and interface
-- [ ] 1. Three looks for the owner
-- [ ] 2. Gather a place's source material
-- [ ] 3. Day plans and routes from map points
-- [ ] 4. Write and check guides
-- [ ] 5. The local API
-- [ ] 6. The web site
+- [x] 1. Three looks for the owner
+- [x] 2. Gather a place's source material
+- [x] 3. Day plans and routes from map points
+- [x] 4. Write and check guides
+- [x] 5. The local API
+- [x] 6. The web site
 - [ ] 7. Style it, write the featured guides, and try it
 - [ ] Fresh review and fixes
 
@@ -70,7 +70,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Review the [Phase 4 plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [x] Check the labels of [the 40 claim cases](docs/reports/phase-4-claim-cases.md)
 - [x] Approve Phase 4
-- [ ] Review the [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md)
+- [x] Review the [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md)
+- [ ] Choose one of the three looks: open `docs/mockups/a-quiet.html`, `b-atlas.html` and `c-field-notes.html` in a browser
 - [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
 - [x] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)
@@ -78,7 +79,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 ## Later phases
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
 - [ ] 3. Agent: [plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
-- [ ] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
+- [x] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [ ] 5. Guides and interface
 - [ ] 6. All countries
 - [ ] 7. Final testing

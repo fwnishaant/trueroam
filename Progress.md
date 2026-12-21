@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 3b is built and tested: the agent now ties with the baseline on 8 new questions ([report](docs/reports/phase-3b-agent.md)). The fresh review is done and its fixes are in. Phase 4 (checking and safety) is being built: Tasks 1 to 6 are done. The owner approved the 40 claim labels; `gpt-oss-120b` stays the checker ([report](docs/reports/phase-4-checkers.md)). Task 7 is done ([report](docs/reports/phase-4-agent.md)): the checker removed no claim in 28 answers and kept one wrong claim (c2: 53,000 yen "online", which is the overseas agency price). The fresh review is done and all its findings, minors included, are fixed. **The owner approved Phase 4 on 2026-12-20.** The [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md) (guides and interface) is written and waits for the owner's review.
+**Now:** **The owner approved Phase 4 on 2026-12-20** and the Phase 5 plan on 2026-12-21. Phase 5 (guides and interface) is being built: Tasks 1 to 6 are done (three looks in `docs/mockups/`, guide material, day plans and routes, written and checked guides, the local API `tra serve`, and the Ask, Guides and Results screens in `web/`). Task 7 is under way: `tra write-guides` is writing the 33 featured guides (Kyoto and Japan are done; Groq allows 100 requests a day, so it may take two or three days), and **the owner still has to choose one of the three looks**.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -42,6 +42,8 @@
 - **2026-12-16, a paused test could continue with changed data.** It now refuses if the search index, stored facts or prompt changed.
 - **2026-12-17, a fix that made an answer wrong.** Telling the answer writer today's date made it give the wrong rail pass price in 8 of 8 tests. The date was removed.
 - **2026-12-17, the answer key accepted a wrong rail pass price.** It passed any answer that contained 50,000. It now refuses 53,000 as the answer.
+
+- **2026-12-21, guide checks were refused by Groq (413).** Groq counts a request as its prompt plus the reply it may give. A guide check with 40 claims was 5,830 tokens and its reply was cut off at 3,072, so the retry counted 8,902, over the 8,000 a minute. Checks now measure the whole request, hold at most 10 claims, and cap the reply at 2,000 tokens.
 
 ## Known gaps in the agent
 - It sometimes throws away evidence for one part of a question, and does not search again for it.
