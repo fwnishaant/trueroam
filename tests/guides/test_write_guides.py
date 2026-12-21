@@ -5,7 +5,7 @@ import pytest
 from travel_agent.agent.budget import Budget, Caller, LimitReached, Limits
 from travel_agent.agent.check import Verdicts
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material
-from travel_agent.guides.write import GuideDraft, write_guide
+from travel_agent.guides.write import ENTRY_LIVE, GuideDraft, write_guide
 from travel_agent.providers.llm import LLMReply
 from travel_agent.retrieval.lookup import Evidence
 
@@ -127,3 +127,16 @@ def test_a_number_not_in_the_evidence_is_removed_by_the_rules():
 def test_a_limit_stops_the_guide():
     with pytest.raises(LimitReached):
         run(FakeClient(GUIDE, MANUAL), FakeClient(all_supported(4)), limits=Limits(ai_calls=2))
+
+
+def test_entry_rules_are_never_written_into_any_part():
+    visa = page("Get in", "Citizens of many countries can enter without a visa for up to 90 days.")
+    m = material(arrival=[visa], overview=KYOTO.parts["overview"])
+    free = "Citizens of many countries can enter Japan without a visa for up to 90 days."
+    permit = "Many visitors can get entry permission on arrival for 90 days."
+    manual = GuideDraft(claims=[claim("arrival", free, 2),
+                                claim("checklist", permit, 2, topic="entry")])  # fmt: skip
+    guide = run(FakeClient(GuideDraft(claims=[claim("overview", CAPITAL, 1)]), manual),
+                FakeClient(all_supported(1)), m)  # fmt: skip
+    assert section(guide, "arrival").claims == [] and section(guide, "checklist").claims == []
+    assert {r.reason for r in guide.unverified} == {ENTRY_LIVE}

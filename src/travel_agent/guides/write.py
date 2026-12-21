@@ -1,5 +1,6 @@
 """The writer turns a place's material into short claims, checked like answers."""
 
+import re
 from datetime import date
 from typing import Literal
 
@@ -17,6 +18,13 @@ from travel_agent.store import Store
 GUIDE_LIMITS = Limits(ai_calls=12, tokens=80_000, web_searches=0, seconds=900)
 PER_PART = 6
 LIVE_ONLY: list[Part] = ["entry"]  # changes too often to write in advance: "Check latest"
+ENTRY_LIVE = "Entry rules change often, so they are shown only when you press Check latest."
+# Guides put visa rules under "Get in", so entry claims are also found by their words.
+_ENTRY_WORDS = re.compile(
+    r"\b(e-?visas?|visa-free|visas?|immigration|entry (permission|permit|card)s?|residence cards?|"
+    r"shore pass(es)?|admission is refused|overstay\w*)\b",
+    re.IGNORECASE,
+)
 FROM_OTHERS: list[Part] = ["checklist"]  # written from the other manual parts
 
 SYSTEM = f"""You write one part of a travel guide, using only the numbered evidence.
@@ -95,6 +103,9 @@ def write_guide(
             allowed = shown if claim.part in FROM_OTHERS else {
                 i: e for i, e in shown.items() if owner[i] == claim.part
             }  # fmt: skip
+            if claim.topic == "entry" or _ENTRY_WORDS.search(claim.text):
+                removed.append(Removed(claim=claim, reason=ENTRY_LIVE))
+                continue
             if (
                 claim.part not in parts
                 or claim.part in LIVE_ONLY
