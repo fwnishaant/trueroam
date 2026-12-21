@@ -12,8 +12,11 @@ from travel_agent.agent.write import Claim, Removed, sources_of
 from travel_agent.providers.llm import QuotaExceeded
 from travel_agent.retrieval.lookup import Evidence
 
-# Groq's free plan allows 8,000 tokens a minute, so one request stays well below that.
-CHECK_TOKENS = 6_000
+# Groq's free plan allows 8,000 tokens a minute and refuses a bigger single request (status 413).
+# A request is the evidence, the claims, the instructions and room for the reply.
+GROQ_MINUTE_TOKENS = 8_000
+REPLY_ROOM = 4_000  # claims, instructions, and the checker's reasoning and verdicts
+CHECK_TOKENS = GROQ_MINUTE_TOKENS - REPLY_ROOM
 MINUTE_WAIT_S = 60  # a longer wait means the daily limit, which is not waited out
 
 SYSTEM = """You check the claims of a travel assistant against the numbered evidence.

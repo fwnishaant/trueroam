@@ -119,3 +119,9 @@ def test_a_day_limit_is_not_waited_out():
     client = FakeClient(QuotaExceeded("groq", 3600))
     with pytest.raises(QuotaExceeded):
         run(client, [claim(1)], {1: page()})
+
+
+def test_a_check_request_leaves_room_for_the_reply_inside_groqs_8000_tokens():
+    from travel_agent.agent.check import GROQ_MINUTE_TOKENS, REPLY_ROOM
+
+    assert CHECK_TOKENS + REPLY_ROOM <= GROQ_MINUTE_TOKENS  # a bigger request is refused (413)
