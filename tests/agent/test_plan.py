@@ -83,3 +83,20 @@ def test_the_planner_sends_medical_legal_and_emergency_help_away_but_answers_num
     rule = SYSTEM.split("- official_help:")[1].split("\n- ")[0]
     assert "medical" in rule and "legal" in rule and "emergency" in rule
     assert "emergency number" in rule  # asking for the number itself is not official_help
+
+
+@pytest.mark.parametrize("question", [
+    "Do Indian passport holders need a visa for Japan?",
+    "As a US citizen, do I need a visa for Thailand?",
+    "Do British nationals need a visa for India?",
+])  # fmt: skip
+def test_a_named_passport_country_is_told_to_the_planner(question):
+    caller = FakeCaller(Plan(kind="simple", steps=[STEP]))
+    make_plan(question, caller, date(2026, 12, 17))
+    assert "The question names the passport country" in caller.asked[0][0]
+
+
+def test_no_passport_country_is_told_when_none_is_named():
+    caller = FakeCaller(Plan(kind="simple", steps=[STEP]))
+    make_plan("Do I need a visa for Japan?", caller, date(2026, 12, 17))
+    assert "passport country" not in caller.asked[0][0]

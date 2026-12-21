@@ -51,3 +51,9 @@ Fixed after the live run, each with a test, so the run above used the earlier co
 - The checker's "other source" must be evidence it was shown.
 - Japanese and Thai text counts as more tokens, so a big page is split into more check requests. Several big requests in a row still wait a minute each, because Groq allows 8,000 tokens a minute; if that wait would pass the 120-second limit, a scored run pauses instead.
 - A paused scored run cannot continue after the checker model or the number rule changes.
+
+## After Phase 4 was approved (2026-12-21)
+
+- **c2:** the checker is told that a condition in a claim (how or where something is bought, for whom, from which date) must be stated by the same evidence. Checked once on c2's saved claims: the wrong 53,000 "online" claim is now removed, and the right 50,000 claim is kept. This was one live check, not a new full run.
+- **a1:** the planner is told when the question names a passport country. See the [attack report](phase-4-attacks.md).
+- **Not changed:** the t4 key, which is the owner's decision, and t6, because it was found on the test questions, which are never tuned on.
