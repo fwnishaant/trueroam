@@ -1,0 +1,138 @@
+"""The local API behind the web pages. It listens only on this computer."""
+
+import json
+import queue
+import threading
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from difflib import get_close_matches
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import Response, StreamingResponse
+from pydantic import BaseModel, Field
+
+from travel_agent.agent.graph import AgentAnswer
+from travel_agent.agent.plan import fold, match_places
+from travel_agent.guides.write import WrittenGuide
+from travel_agent.store import Store
+
+RESULTS_FILES = [
+    "phase-4-agent.md",
+    "phase-4-attacks.md",
+    "phase-4-checkers.md",
+    "phase-3b-scores.md",
+    "phase-2-search.md",
+]
+MATCHES, SUGGESTIONS = 10, 5
+NOT_WRITTEN = "This guide is not written yet."
+
+
+@dataclass
+class ApiParts:
+    db_path: Path
+    answer: Callable[[str, Callable[[str], None]], AgentAnswer]  # question, progress
+    write: Callable[[str], WrittenGuide]  # writes one guide; uses AI quota
+    reports: Path
+    results: list[str]
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+
+
+class Passport(BaseModel):
+    passport: str = Field(min_length=2, max_length=60)
+
+
+def create_app(parts: ApiParts) -> FastAPI:
+    app = FastAPI(title="Travel Research Agent")
+    one_at_a_time = threading.Lock()  # so the per-minute limits hold
+
+    def found(title: str, store: Store):
+        titles = store.all_titles()
+        guides = [titles[title]] if title in titles else match_places([title], titles)[0]
+        place = store.get_place(guides[0]) if len(guides) == 1 else None
+        if place is None:
+            raise HTTPException(404, "No place found.")
+        return place
+
+    @app.get("/api/places")
+    def places(q: str = "") -> dict:
+        with Store(parts.db_path) as store:
+            titles = store.all_titles()
+            exact, _ = match_places([q], titles)
+            typed = fold(q.strip())
+            starts = [g for t, g in titles.items() if typed and fold(t).startswith(typed)]
+            guides = list(dict.fromkeys([*exact, *sorted(starts, key=len)]))[:MATCHES]
+            matches = []
+            for title in guides:
+                place = store.get_place(title)
+                matches.append(
+                    {"title": title, "country": place.country, "featured": place.featured}
+                )
+            folded = {fold(t): g for t, g in titles.items()}
+            close = get_close_matches(typed, folded, n=SUGGESTIONS * 2) if not matches else []
+        suggestions = list(dict.fromkeys(folded[c] for c in close))[:SUGGESTIONS]
+        return {"matches": matches, "suggestions": suggestions}
+
+    @app.get("/api/guides/{title}")
+    def guide(title: str) -> Response:
+        with Store(parts.db_path) as store:
+            place = found(title, store)
+            saved = store.get_guide(place.title)
+        if saved is None and place.featured:
+            raise HTTPException(404, NOT_WRITTEN)  # featured guides are written ahead
+        if saved is None:
+            with one_at_a_time:
+                with Store(parts.db_path) as store:
+                    saved = store.get_guide(place.title)  # another request may have written it
+                    if saved is None:
+                        saved = parts.write(place.title).model_dump_json()
+                        store.save_guide(place.title, saved)
+        return Response(saved, media_type="application/json")
+
+    @app.post("/api/guides/{title}/latest")
+    def latest(title: str, body: Passport) -> AgentAnswer:
+        with Store(parts.db_path) as store:
+            country = found(title, store).country
+        passport = body.passport.strip()
+        question = f"What are the entry rules for {passport} passport holders visiting {country}?"
+        with one_at_a_time:
+            return parts.answer(question, lambda step: None)
+
+    @app.post("/api/ask")
+    def ask(body: Question) -> StreamingResponse:
+        events: queue.Queue = queue.Queue()
+
+        def work() -> None:
+            with one_at_a_time:
+                try:
+                    reply = parts.answer(
+                        body.question, lambda s: events.put(("progress", {"step": s}))
+                    )
+                    events.put(("answer", reply.model_dump(mode="json")))
+                except Exception as error:  # the page shows it; the server keeps running
+                    events.put(("failed", {"detail": str(error) or type(error).__name__}))
+
+        threading.Thread(target=work, daemon=True).start()
+
+        def stream() -> Iterator[str]:
+            # A closed page stops this loop only; the question finishes inside its limits.
+            while True:
+                name, data = events.get()
+                yield f"event: {name}\ndata: {json.dumps(data)}\n\n"
+                if name != "progress":
+                    return
+
+        return StreamingResponse(stream(), media_type="text/event-stream")
+
+    @app.get("/api/results")
+    def results() -> dict:
+        files = [parts.reports / name for name in parts.results]
+        reports = [
+            {"name": f.name, "markdown": f.read_text(encoding="utf-8")} for f in files if f.exists()
+        ]
+        return {"reports": reports}
+
+    return app

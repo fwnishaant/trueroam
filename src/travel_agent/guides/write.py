@@ -5,13 +5,14 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from travel_agent.agent.budget import Caller, Limits
+from travel_agent.agent.budget import Budget, Caller, Limits
 from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import evidence_block
 from travel_agent.agent.write import Claim, Draft, Removed, apply_rules
-from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material, Part
-from travel_agent.guides.plans import DayPlan
+from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material, Part, gather
+from travel_agent.guides.plans import DayPlan, day_plans, route_for, sights_of
 from travel_agent.retrieval.lookup import Evidence
+from travel_agent.store import Store
 
 GUIDE_LIMITS = Limits(ai_calls=12, tokens=80_000, web_searches=0, seconds=900)
 PER_PART = 6
@@ -128,6 +129,30 @@ def write_guide(
         model=caller.main.model,
         checker=checker.main.model if checker else "",
     )
+
+
+def write_place(
+    title: str, store: Store, writer, checker, featured: dict[str, list[str]], today: date, sleep
+) -> tuple[WrittenGuide, Budget] | None:
+    """One place or country, with its plans or route, inside GUIDE_LIMITS. None: no guide stored."""
+    material = gather(title, store)
+    if material is None:
+        return None
+    if material.kind == "country":
+        capital = next((f.value for f in store.get_facts(title) if f.name == "capital"), "")
+        plans, route = None, route_for(capital, featured.get(title, []), store)
+    else:
+        plans, route = day_plans(sights_of(title, store)), None
+    budget = Budget(GUIDE_LIMITS)
+    guide = write_guide(
+        material,
+        Caller(writer, None, budget, sleep),
+        Caller(checker, None, budget, sleep),
+        today,
+        plans,
+        route,
+    )
+    return guide, budget
 
 
 def _prompt(material: Material, parts: list[Part], owner: dict[int, Part]) -> str:

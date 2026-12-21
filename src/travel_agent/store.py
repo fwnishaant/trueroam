@@ -90,7 +90,9 @@ _LISTING_FIELDS = list(Listing.model_fields)
 class Store:
     def __init__(self, path: Path):
         path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(path, timeout=60)  # wait for another command to finish
+        # timeout: wait for another command to finish. The local server's question thread uses
+        # one Store from several threads, one at a time.
+        self._db = sqlite3.connect(path, timeout=60, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.execute("PRAGMA foreign_keys = ON")
         self._db.executescript(SCHEMA)

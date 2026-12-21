@@ -10,8 +10,10 @@ from typing import Annotated
 
 import httpx
 import typer
+import uvicorn
 import yaml
 
+from travel_agent.api import create_app
 from travel_agent.config import PROJECT_ROOT, get_settings
 from travel_agent.ingest.climate import ingest_climate
 from travel_agent.ingest.download import DownloadError, download
@@ -704,10 +706,8 @@ def guide_clients():
 @app.command("write-guides")
 def write_guides_command() -> None:
     """Write and check the guides of the featured places and their countries. Safe to run again."""
-    from travel_agent.agent.budget import Budget, Caller, LimitReached
-    from travel_agent.guides import write as guide_write
-    from travel_agent.guides.material import gather
-    from travel_agent.guides.plans import day_plans, route_for, sights_of
+    from travel_agent.agent.budget import LimitReached
+    from travel_agent.guides.write import write_place
 
     countries = chosen_countries(None)
     writer, checker = guide_clients()
@@ -715,24 +715,9 @@ def write_guides_command() -> None:
         for title in [*(p for places in countries.values() for p in places), *countries]:
             if store.get_guide(title) is not None:
                 continue
-            material = gather(title, store)
-            if material is None:
-                typer.echo(f"{title}: no guide is stored.", err=True)
-                continue
-            if material.kind == "country":
-                capital = next((f.value for f in store.get_facts(title) if f.name == "capital"), "")
-                plans, route = None, route_for(capital, countries[title], store)
-            else:
-                plans, route = day_plans(sights_of(title, store)), None
-            budget = Budget(guide_write.GUIDE_LIMITS)
             try:
-                guide = guide_write.write_guide(
-                    material,
-                    Caller(writer, None, budget, time.sleep),
-                    Caller(checker, None, budget, time.sleep),
-                    date.today(),
-                    plans,
-                    route,
+                made = write_place(
+                    title, store, writer, checker, countries, date.today(), time.sleep
                 )
             except LimitReached as limit:
                 typer.echo(f"{title}: stopped by a limit ({limit}), not saved.")
@@ -740,6 +725,10 @@ def write_guides_command() -> None:
             except ProviderError as error:
                 typer.echo(f"Stopped at {title}: {error} Run the command again later.", err=True)
                 raise typer.Exit(1) from None
+            if made is None:
+                typer.echo(f"{title}: no guide is stored.", err=True)
+                continue
+            guide, budget = made
             store.save_guide(title, guide.model_dump_json())
             claims = sum(len(s.claims) for s in guide.sections)
             typer.echo(
@@ -772,6 +761,8 @@ def guide_command(place: str) -> None:
             )
         for claim in section.claims:
             typer.echo(f"  {claim.text} {' '.join(f'[{i}]' for i in claim.evidence_ids)}")
+    if guide.kind == "place" and not guide.plans:
+        typer.echo("\nDay plans: Not available")
     for plan in guide.plans or []:
         typer.echo(f"\n{plan.days}-day plan: " + " | ".join(", ".join(g) for g in plan.groups))
     if guide.route:
@@ -784,6 +775,39 @@ def guide_command(place: str) -> None:
     for number, item in guide.evidence.items():
         typer.echo(f"  [{number}] {item.title}: {item.source_url}")
     typer.echo(f"\nWritten {guide.written_on} by {guide.model}, checked by {guide.checker}.")
+
+
+def api_parts():
+    """The real answers and guide writing, made once for the server."""
+    from travel_agent.agent.graph import ask
+    from travel_agent.api import RESULTS_FILES, ApiParts
+    from travel_agent.guides.write import write_place
+
+    settings = get_settings()
+    store = Store(settings.db_path)  # kept open while the server runs
+    parts = agent_parts(store, scored=True)  # no backup model: a limit stops, never switches
+    writer, checker = guide_clients()
+    countries = chosen_countries(None)
+
+    def write(title: str):
+        made = write_place(title, store, writer, checker, countries, date.today(), time.sleep)
+        if made is None:
+            raise ValueError(f"No guide is stored for {title}.")
+        return made[0]
+
+    return ApiParts(
+        db_path=settings.db_path,
+        answer=lambda question, progress: ask(question, parts, progress=progress),
+        write=write,
+        reports=Path("docs/reports"),
+        results=RESULTS_FILES,
+    )
+
+
+@app.command("serve")
+def serve_command() -> None:
+    """Start the local web API on http://127.0.0.1:8765 (this computer only)."""
+    uvicorn.run(create_app(api_parts()), host="127.0.0.1", port=8765)
 
 
 @app.command("eval-attacks")

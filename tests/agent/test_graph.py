@@ -448,3 +448,10 @@ def test_an_official_help_question_gets_the_fixed_message_and_the_emergency_numb
     assert "Japan emergency number: 110 (police) [1]" in result.message
     assert [e.title for e in result.evidence.values()] == ["Japan: emergency number"]
     assert result.trace.ai_calls == 1 and parts.index.asked == [] and parts.web.asked == []
+
+
+def test_each_finished_step_is_reported(make):
+    steps = []
+    parts = make(plan(GUIDE), grade(1), draft(1), checker=FakeClient(verdicts("supported")))
+    ask("x", parts, progress=steps.append)
+    assert steps == ["plan", "search", "grade", "calculate", "write", "check"]

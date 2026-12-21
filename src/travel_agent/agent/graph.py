@@ -117,7 +117,13 @@ class State(TypedDict, total=False):
     message: str
 
 
-def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> AgentAnswer:
+def ask(
+    question: str,
+    parts: AgentParts,
+    limits: Limits | None = None,
+    progress: Callable[[str], None] = lambda step: None,
+) -> AgentAnswer:
+    """`progress` gets each step's name when it finishes, for a live screen."""
     limits = limits or Limits()
     budget = Budget(limits)
     caller = Caller(parts.client, parts.backup, budget, parts.sleep)
@@ -125,7 +131,7 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
     checker = (
         Caller(parts.checker, parts.checker_backup, budget, parts.sleep) if parts.checker else None
     )
-    graph = _graph(parts, limits, caller, sources, checker)
+    graph = _graph(parts, limits, caller, sources, checker, progress)
     with tracing_context(enabled=False):  # nothing is sent to LangSmith
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
     return AgentAnswer(
@@ -160,7 +166,12 @@ def ask(question: str, parts: AgentParts, limits: Limits | None = None) -> Agent
 
 
 def _graph(
-    parts: AgentParts, limits: Limits, caller: Caller, sources: Sources, checker: Caller | None
+    parts: AgentParts,
+    limits: Limits,
+    caller: Caller,
+    sources: Sources,
+    checker: Caller | None,
+    progress: Callable[[str], None],
 ):
     def plan(state: State) -> State:
         made = make_plan(state["question"], caller, parts.today)
@@ -333,7 +344,7 @@ def _graph(
         ("calculate", work_out), ("write", answer), ("check", verify),
     )  # fmt: skip
     for name, node in nodes:
-        graph.add_node(name, node)
+        graph.add_node(name, _reported(name, node, progress))
     graph.add_edge(START, "plan")
     graph.add_conditional_edges("plan", lambda s: END if s.get("declined") else "search")
     graph.add_edge("search", "grade")
@@ -360,3 +371,12 @@ def _same(item: Calculation) -> str:
 
 def _on_web(step: Step) -> Step:
     return step.model_copy(update={"source": "web"})
+
+
+def _reported(name: str, node: Callable[[State], State], progress: Callable[[str], None]):
+    def run(state: State) -> State:
+        update = node(state)
+        progress(name)
+        return update
+
+    return run
