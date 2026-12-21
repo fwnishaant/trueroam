@@ -19,9 +19,11 @@ GUIDE_LIMITS = Limits(ai_calls=12, tokens=80_000, web_searches=0, seconds=900)
 PER_PART = 6
 LIVE_ONLY: list[Part] = ["entry"]  # changes too often to write in advance: "Check latest"
 ENTRY_LIVE = "Entry rules change often, so they are shown only when you press Check latest."
-# Guides put visa rules under "Get in", so entry claims are also found by their words.
+# Guides put visa rules under "Get in", so entry claims are also found by their words
+# ("Visa or MasterCard" is the card, not a visa).
 _ENTRY_WORDS = re.compile(
-    r"\b(e-?visas?|visa-free|visas?|immigration|entry (permission|permit|card)s?|residence cards?|"
+    r"\b(e-?visas?|visa-free|visas?(?!\s*(or|and|/|cards?|debit|credit|electron)\b)|"
+    r"immigration|entry (permission|permit|card)s?|residence cards?|"
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
     re.IGNORECASE,
 )

@@ -140,3 +140,13 @@ def test_entry_rules_are_never_written_into_any_part():
                 FakeClient(all_supported(1)), m)  # fmt: skip
     assert section(guide, "arrival").claims == [] and section(guide, "checklist").claims == []
     assert {r.reason for r in guide.unverified} == {ENTRY_LIVE}
+
+
+def test_the_visa_card_brand_is_not_an_entry_rule():
+    from travel_agent.guides.write import _ENTRY_WORDS
+
+    assert not _ENTRY_WORDS.search(
+        "Aeon Bank charges no fee for any Visa or MasterCard withdrawal."
+    )
+    assert not _ENTRY_WORDS.search("Shops take Visa cards and Visa debit.")
+    assert _ENTRY_WORDS.search("No visa is needed for 90 days.")
