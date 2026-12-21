@@ -148,3 +148,10 @@ def test_a_request_holds_few_enough_claims_for_the_reply_to_fit():
     kept, _ = run(client, claims, {1: page()})
     sizes = [p.split("Claims:\n")[1].count("\n") + 1 for p in client.prompts]
     assert max(sizes) <= CLAIMS_PER_CHECK and sum(sizes) == 25 and len(kept) == 25
+
+
+def test_the_size_estimate_is_no_lower_than_the_budgets():
+    # Text full of numbers and web addresses can take about 3.3 letters a token.
+    from travel_agent.agent.check import _size
+
+    assert _size("x" * 3000) - _size("") >= 1000

@@ -46,6 +46,7 @@ test("a guide shows missing parts, limited information, Check latest and the cre
   expect(await screen.findByText("Limited information")).toBeTruthy();
   expect(screen.getAllByText("Not available").length).toBe(2);
   expect(screen.getByText("Day plans: Not available")).toBeTruthy();
+  expect(screen.getByText("6 entry rules in the source guide were left out, as they may be old.")).toBeTruthy();
   expect(screen.getByText("Text from Wikivoyage (CC BY-SA 4.0), climate from Open-Meteo (CC BY 4.0), facts from Wikidata (CC0).")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Passport"), { target: { value: "Indian" } });
   fireEvent.click(screen.getByText("Check latest"));
@@ -75,4 +76,16 @@ test("a report renders its table, and planted script or links stay text", async 
   expect(container.querySelector("script")).toBeNull();
   expect(screen.getByText("click").getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
   expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeTruthy();
+});
+
+test("another place is written only after pressing Write it now", async () => {
+  vi.spyOn(api, "getGuide").mockRejectedValue(new api.ApiError(api.WRITE_HINT));
+  const write = vi.spyOn(api, "writeGuide").mockResolvedValue(guide);
+  guidePage();
+  expect(await screen.findByText(api.WRITE_HINT)).toBeTruthy();
+  expect(write).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Write it now" }));
+  expect(await screen.findByText("Writing this guide… this can take a few minutes.")).toBeTruthy();
+  expect(await screen.findByText("Limited information")).toBeTruthy();
+  expect(write).toHaveBeenCalledWith("Kyoto");
 });

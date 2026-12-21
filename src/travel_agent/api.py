@@ -12,10 +12,13 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from travel_agent.agent.budget import LimitReached
 from travel_agent.agent.graph import AgentAnswer
 from travel_agent.agent.plan import fold, match_places
 from travel_agent.guides.write import WrittenGuide
+from travel_agent.providers.llm import ProviderError
 from travel_agent.store import Store
 
 RESULTS_FILES = [
@@ -27,6 +30,8 @@ RESULTS_FILES = [
 ]
 MATCHES, SUGGESTIONS = 10, 5
 NOT_WRITTEN = "This guide is not written yet."
+WRITE_HINT = f"{NOT_WRITTEN} Press Write it now to write it; this uses AI quota."
+HOSTS = ["127.0.0.1", "localhost"]  # refuses pages that reach the server under another name
 
 
 @dataclass
@@ -43,12 +48,17 @@ class Question(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
 
 
+class Confirm(BaseModel):
+    """A JSON body, so another site cannot send this request from a plain form."""
+
+
 class Passport(BaseModel):
     passport: str = Field(min_length=2, max_length=60)
 
 
 def create_app(parts: ApiParts) -> FastAPI:
     app = FastAPI(title="Travel Research Agent")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
     one_at_a_time = threading.Lock()  # so the per-minute limits hold
 
     def found(title: str, store: Store):
@@ -78,23 +88,30 @@ def create_app(parts: ApiParts) -> FastAPI:
         suggestions = list(dict.fromkeys(folded[c] for c in close))[:SUGGESTIONS]
         return {"matches": matches, "suggestions": suggestions}
 
-    @app.get("/api/guides/{title}")
+    @app.get("/api/guides/{title:path}")  # district titles have a slash, like Kyoto/East
     def guide(title: str) -> Response:
         with Store(parts.db_path) as store:
             place = found(title, store)
             saved = store.get_guide(place.title)
-        if saved is None and place.featured:
-            raise HTTPException(404, NOT_WRITTEN)  # featured guides are written ahead
-        if saved is None:
-            with one_at_a_time:
-                with Store(parts.db_path) as store:
-                    saved = store.get_guide(place.title)  # another request may have written it
-                    if saved is None:
-                        saved = parts.write(place.title).model_dump_json()
-                        store.save_guide(place.title, saved)
+        if saved is None:  # featured guides are written ahead; others only on a button press
+            raise HTTPException(404, NOT_WRITTEN if place.featured else WRITE_HINT)
         return Response(saved, media_type="application/json")
 
-    @app.post("/api/guides/{title}/latest")
+    @app.post("/api/write/{title:path}")
+    def write(title: str, body: Confirm) -> Response:
+        with Store(parts.db_path) as store:
+            place = found(title, store)
+        with one_at_a_time, Store(parts.db_path) as store:
+            saved = store.get_guide(place.title)  # another request may have written it
+            if saved is None:
+                try:
+                    saved = parts.write(place.title).model_dump_json()
+                except (LimitReached, ProviderError) as error:  # nothing half-written is saved
+                    raise HTTPException(503, f"{NOT_WRITTEN} {error}") from None
+                store.save_guide(place.title, saved)
+        return Response(saved, media_type="application/json")
+
+    @app.post("/api/latest/{title:path}")
     def latest(title: str, body: Passport) -> AgentAnswer:
         with Store(parts.db_path) as store:
             country = found(title, store).country

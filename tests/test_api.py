@@ -7,9 +7,10 @@ from conftest import make_guide
 from fastapi.testclient import TestClient
 
 from travel_agent import cli as cli_module
+from travel_agent.agent.budget import LimitReached
 from travel_agent.agent.graph import AgentAnswer, Trace
 from travel_agent.agent.plan import Plan
-from travel_agent.api import ApiParts, create_app
+from travel_agent.api import WRITE_HINT, ApiParts, create_app
 from travel_agent.guides.write import WrittenGuide
 from travel_agent.store import Store
 
@@ -34,8 +35,10 @@ def api(tmp_path):
         store.replace_guides("Japan", [
             make_guide(other_titles=["Heian-kyō"]), make_guide(title="Gujō", page_id=2),
             make_guide(title="Mumbai", page_id=3, country="India", other_titles=["Bombay"]),
-            make_guide(title="Nara", page_id=4, featured=False)])  # fmt: skip
+            make_guide(title="Nara", page_id=4, featured=False),
+            make_guide(title="Kyoto/East", page_id=5, parent="Kyoto")])  # fmt: skip
         store.save_guide("Kyoto", written("Kyoto").model_dump_json())
+        store.save_guide("Kyoto/East", written("Kyoto/East").model_dump_json())
     reports = tmp_path / "reports"
     reports.mkdir()
     (reports / "phase-4-agent.md").write_text("# Scores\n", encoding="utf-8")
@@ -48,9 +51,15 @@ def api(tmp_path):
             calls["steps"] += 1
         return answer_to(question)
 
-    parts = ApiParts(db_path=path, answer=answer, write=written, reports=reports,
+    def write(place):
+        calls.setdefault("written", []).append(place)
+        if place == "Gujō":
+            raise LimitReached("Limit of 12 AI calls reached.")
+        return written(place)
+
+    parts = ApiParts(db_path=path, answer=answer, write=write, reports=reports,
                      results=["phase-4-agent.md", "missing.md"])  # fmt: skip
-    return TestClient(create_app(parts)), calls
+    return TestClient(create_app(parts), base_url="http://127.0.0.1:8765"), calls
 
 
 def test_old_names_and_capitals_find_the_place(api):
@@ -81,16 +90,47 @@ def test_an_unwritten_featured_guide_says_so(api):
     assert api[0].get("/api/guides/Atlantis").json() == {"detail": "No place found."}
 
 
+def test_a_district_guide_opens_by_its_title_with_a_slash(api):
+    client, calls = api
+    assert client.get("/api/guides/Kyoto%2FEast").json()["place"] == "Kyoto/East"
+    client.post("/api/latest/Kyoto%2FEast", json={"passport": "Indian"})
+    assert calls["asked"] == [
+        "What are the entry rules for Indian passport holders visiting Japan?"
+    ]
+
+
+def test_opening_a_page_never_spends_quota(api):
+    client, calls = api
+    response = client.get("/api/guides/Nara")
+    assert response.status_code == 404 and response.json() == {"detail": WRITE_HINT}
+    assert "written" not in calls
+
+
+def test_another_site_cannot_reach_the_server(api):
+    client, calls = api
+    assert client.get("/api/places", headers={"host": "evil.example"}).status_code == 400
+    assert client.post("/api/write/Nara", content="x").status_code == 422  # a plain form is refused
+    assert "written" not in calls
+
+
+def test_a_guide_stopped_by_a_limit_is_not_saved_and_says_so(api, tmp_path):
+    response = api[0].post("/api/write/Gujō", json={})
+    assert response.status_code == 503
+    assert response.json()["detail"].startswith("This guide is not written yet.")
+    with Store(tmp_path / "travel.sqlite") as store:
+        assert store.get_guide("Gujō") is None
+
+
 def test_another_place_is_written_once_and_saved(api, tmp_path):
     client, _ = api
-    assert client.get("/api/guides/Nara").json()["place"] == "Nara"
+    assert client.post("/api/write/Nara", json={}).json()["place"] == "Nara"
     with Store(tmp_path / "travel.sqlite") as store:
         assert store.get_guide("Nara") is not None
 
 
 def test_check_latest_asks_the_entry_question(api):
     client, calls = api
-    response = client.post("/api/guides/Kyoto/latest", json={"passport": "Indian"})
+    response = client.post("/api/latest/Kyoto", json={"passport": "Indian"})
     assert response.json()["question"] == calls["asked"][0]
     assert calls["asked"] == [
         "What are the entry rules for Indian passport holders visiting Japan?"
@@ -150,7 +190,7 @@ def test_the_web_pages_are_served_and_any_page_address_opens_them(tmp_path):
     (site / "assets" / "app.js").write_text("run()", encoding="utf-8")
     parts = ApiParts(db_path=tmp_path / "t.sqlite", answer=None, write=None, reports=tmp_path,
                      results=[], site=site)  # fmt: skip
-    client = TestClient(create_app(parts))
+    client = TestClient(create_app(parts), base_url="http://127.0.0.1:8765")
     assert client.get("/").text == "<div id=root></div>"
     assert client.get("/guides/Kyoto").text == "<div id=root></div>"  # the page picks the screen
     assert client.get("/assets/app.js").text == "run()"

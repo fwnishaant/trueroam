@@ -1,10 +1,11 @@
 """Code gathers each part of a place's guide and manual from the store. No AI."""
 
+from calendar import month_name
 from typing import Literal
 
 from pydantic import BaseModel
 
-from travel_agent.models import StoredGuide
+from travel_agent.models import PlaceProfile, StoredGuide
 from travel_agent.retrieval.lookup import Evidence, climate, country_facts, guide_evidence
 from travel_agent.retrieval.passages import build_passages
 from travel_agent.store import Store
@@ -57,7 +58,7 @@ def gather(title: str, store: Store) -> Material | None:
         for part in FROM_COUNTRY:
             parts[part] = parts[part] or from_country[part]
     if item := climate(place, []):
-        parts["best_months"].append(item)
+        parts["best_months"].append(item.model_copy(update={"text": item.text + _extremes(place)}))
     for fact in country_facts(place.country, store):
         if part := FACTS.get(fact.title.split(": ", 1)[1]):
             parts[part].append(fact)
@@ -78,3 +79,19 @@ def _sections(place: StoredGuide) -> dict[Part, list[Evidence]]:
         if part and size + len(passage.text) <= PART_LETTERS:
             parts[part].append(guide_evidence(passage))
     return parts
+
+
+def _extremes(place: PlaceProfile) -> str:
+    """Worked out in code, so the writer never compares twelve months itself."""
+    months = place.climate
+    high = max(months, key=lambda m: m.avg_high_c)
+    low = min(months, key=lambda m: m.avg_low_c)
+    dry = min(months, key=lambda m: m.avg_rain_mm)
+    wet = max(months, key=lambda m: m.avg_rain_mm)
+    name = month_name
+    return (
+        f"\nWarmest month (highest average high): {name[high.month]}, {high.avg_high_c} °C."
+        f"\nCoolest month (lowest average low): {name[low.month]}, {low.avg_low_c} °C."
+        f"\nDriest month (least rain): {name[dry.month]}, {dry.avg_rain_mm} mm."
+        f"\nWettest month (most rain): {name[wet.month]}, {wet.avg_rain_mm} mm."
+    )

@@ -48,6 +48,7 @@ export type WrittenGuide = {
   plans: DayPlan[] | null;
   route: string[] | null;
   unverified: Removed[];
+  entry_left_out: number;
   evidence: Record<number, Evidence>;
   written_on: string;
   model: string;
@@ -56,6 +57,9 @@ export type WrittenGuide = {
 export type Places = { matches: { title: string; country: string; featured: boolean }[]; suggestions: string[] };
 
 export class ApiError extends Error {}
+
+// Same text as WRITE_HINT in src/travel_agent/api.py.
+export const WRITE_HINT = "This guide is not written yet. Press Write it now to write it; this uses AI quota.";
 
 async function json<T>(response: Response): Promise<T> {
   const body = await response.json().catch(() => ({}));
@@ -67,8 +71,15 @@ export const findPlaces = (q: string) => fetch(`/api/places?q=${encodeURICompone
 export const getGuide = (title: string) => fetch(`/api/guides/${encodeURIComponent(title)}`).then((r) => json<WrittenGuide>(r));
 export const getResults = () => fetch("/api/results").then((r) => json<{ reports: { name: string; markdown: string }[] }>(r));
 
+export const writeGuide = (title: string) =>
+  fetch(`/api/write/${encodeURIComponent(title)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: "{}",
+  }).then((r) => json<WrittenGuide>(r));
+
 export const checkLatest = (title: string, passport: string) =>
-  fetch(`/api/guides/${encodeURIComponent(title)}/latest`, {
+  fetch(`/api/latest/${encodeURIComponent(title)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ passport }),

@@ -48,6 +48,7 @@ export const guide: WrittenGuide = {
   plans: null,
   route: null,
   unverified: [],
+  entry_left_out: 6,
   evidence,
   written_on: "2026-12-21",
   model: "gemini",

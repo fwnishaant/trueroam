@@ -106,3 +106,21 @@ def test_customs_safety_and_health_come_from_the_country_when_the_place_has_none
     assert titles(m, "customs") == ["Japan > Respect"]
     assert titles(m, "safety") == ["Japan > Stay safe"]
     assert titles(m, "overview") == [] and titles(m, "health") == []
+
+
+def test_the_warmest_coolest_driest_and_wettest_months_are_worked_out_in_code(store):
+    put(store, make_guide())
+    source = ClimateSource(source_url="https://om", first_day=date(2016, 1, 1),
+                           last_day=date(2025, 12, 31), lat=35, lon=135.7,
+                           retrieved_at=NOW)  # fmt: skip
+    months = [ClimateMonth(month=m, avg_high_c=10 + m, avg_low_c=m - 5,
+                           avg_rain_mm=100 - m, avg_rainy_days=5, years=10)
+              for m in range(1, 13)]  # fmt: skip
+    months[6] = months[6].model_copy(update={"avg_rain_mm": 300})  # July
+    months[7] = months[7].model_copy(update={"avg_high_c": 40})  # August
+    store.replace_climate(18579, months, source)
+    (item,) = gather("Kyoto", store).parts["best_months"]
+    assert "Warmest month (highest average high): August, 40.0 °C." in item.text
+    assert "Coolest month (lowest average low): January, -4.0 °C." in item.text
+    assert "Driest month (least rain): December, 88.0 mm." in item.text
+    assert "Wettest month (most rain): July, 300.0 mm." in item.text

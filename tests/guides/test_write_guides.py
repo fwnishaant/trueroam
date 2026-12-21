@@ -5,7 +5,7 @@ import pytest
 from travel_agent.agent.budget import Budget, Caller, LimitReached, Limits
 from travel_agent.agent.check import Verdicts
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material
-from travel_agent.guides.write import ENTRY_LIVE, GuideDraft, write_guide
+from travel_agent.guides.write import GuideDraft, write_guide
 from travel_agent.providers.llm import LLMReply
 from travel_agent.retrieval.lookup import Evidence
 
@@ -95,10 +95,18 @@ def test_a_part_with_no_evidence_is_not_available_without_an_ai_call():
     assert not section(guide, "overview").not_available
 
 
-def test_a_claim_citing_another_parts_evidence_is_removed():
+def test_a_claim_filed_under_the_wrong_part_moves_to_its_evidence_part():
     wrong = GuideDraft(claims=[claim("food", "Kinkaku-ji is the Golden Pavilion.", 2)])
-    guide = run(FakeClient(wrong, MANUAL), FakeClient(all_supported(2)))
+    guide = run(FakeClient(wrong, MANUAL), FakeClient(all_supported(3)))
     assert section(guide, "food").claims == []
+    moved = [c.text for c in section(guide, "sights").claims]
+    assert moved == ["Kinkaku-ji is the Golden Pavilion."]
+
+
+def test_a_claim_citing_two_parts_evidence_is_removed():
+    text = "Kyoto was the capital, and Kinkaku-ji is gold."
+    mixed = GuideDraft(claims=[claim("food", text, 1, 2)])
+    guide = run(FakeClient(mixed, MANUAL), FakeClient(all_supported(2)))
     assert guide.unverified[0].reason == "It cites evidence from another part of the guide."
 
 
@@ -139,7 +147,7 @@ def test_entry_rules_are_never_written_into_any_part():
     guide = run(FakeClient(GuideDraft(claims=[claim("overview", CAPITAL, 1)]), manual),
                 FakeClient(all_supported(1)), m)  # fmt: skip
     assert section(guide, "arrival").claims == [] and section(guide, "checklist").claims == []
-    assert {r.reason for r in guide.unverified} == {ENTRY_LIVE}
+    assert guide.unverified == [] and guide.entry_left_out == 2  # old rules are never shown
 
 
 def test_the_visa_card_brand_is_not_an_entry_rule():
@@ -149,4 +157,6 @@ def test_the_visa_card_brand_is_not_an_entry_rule():
         "Aeon Bank charges no fee for any Visa or MasterCard withdrawal."
     )
     assert not _ENTRY_WORDS.search("Shops take Visa cards and Visa debit.")
+    assert not _ENTRY_WORDS.search("Visa, MasterCard accepted.")
     assert _ENTRY_WORDS.search("No visa is needed for 90 days.")
+    assert _ENTRY_WORDS.search("You need a visa and a passport.")

@@ -136,8 +136,9 @@ def _prompt(question, batch, claims, shown, evidence: dict[int, Evidence]) -> st
 
 def _size(prompt: str) -> int:
     text = SYSTEM + json.dumps(Verdicts.model_json_schema()) + prompt
-    # about 4 English letters a token, but 1 for Japanese or Thai
-    return round(sum(1 if ord(letter) > 127 else 0.25 for letter in text))
+    # 3 letters a token, like the budget: numbers and web addresses take more than English
+    # words. Japanese or Thai take about 1 a letter.
+    return round(sum(1 if ord(letter) > 127 else 1 / 3 for letter in text))
 
 
 def _marks(ids: list[int]) -> str:

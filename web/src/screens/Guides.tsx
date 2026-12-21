@@ -55,11 +55,25 @@ function Search() {
 function Guide({ title }: { title: string }) {
   const [guide, setGuide] = useState<api.WrittenGuide | null>(null);
   const [error, setError] = useState("");
+  const [writing, setWriting] = useState(false);
+  const failed = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
   useEffect(() => {
-    api.getGuide(title).then(setGuide, (e) => setError(e instanceof Error ? e.message : String(e)));
+    api.getGuide(title).then(setGuide, failed);
   }, [title]);
-  if (error) return <main><p>{error}</p></main>;
-  if (!guide) return <main><p>Loading…</p></main>;
+  function write() {
+    setWriting(true);
+    setError("");
+    api.writeGuide(title).then(setGuide, failed).finally(() => setWriting(false));
+  }
+  if (writing) return <main><p role="status">Writing this guide… this can take a few minutes.</p></main>;
+  if (error)
+    return (
+      <main>
+        <p role="status">{error}</p>
+        {error === api.WRITE_HINT && <button type="button" onClick={write}>Write it now</button>}
+      </main>
+    );
+  if (!guide) return <main><p role="status">Loading…</p></main>;
   return (
     <main className="guide">
       <h1>{guide.place}{guide.kind === "place" ? `, ${guide.country}` : ""}</h1>
@@ -68,6 +82,9 @@ function Guide({ title }: { title: string }) {
       {guide.sections.map((s) => (
         <section key={s.part}>
           <h2>{PARTS[s.part] ?? s.part}</h2>
+          {s.part === "entry" && guide.entry_left_out > 0 && (
+            <p>{guide.entry_left_out} entry rules in the source guide were left out, as they may be old.</p>
+          )}
           {s.part === "entry" ? <Latest title={guide.place} /> : s.not_available ? <p>Not available</p> : <Claims claims={s.claims} />}
         </section>
       ))}

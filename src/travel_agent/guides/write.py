@@ -18,11 +18,10 @@ from travel_agent.store import Store
 GUIDE_LIMITS = Limits(ai_calls=12, tokens=80_000, web_searches=0, seconds=900)
 PER_PART = 6
 LIVE_ONLY: list[Part] = ["entry"]  # changes too often to write in advance: "Check latest"
-ENTRY_LIVE = "Entry rules change often, so they are shown only when you press Check latest."
 # Guides put visa rules under "Get in", so entry claims are also found by their words
 # ("Visa or MasterCard" is the card, not a visa).
 _ENTRY_WORDS = re.compile(
-    r"\b(e-?visas?|visa-free|visas?(?!\s*(or|and|/|cards?|debit|credit|electron)\b)|"
+    r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
     r"immigration|entry (permission|permit|card)s?|residence cards?|"
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
     re.IGNORECASE,
@@ -73,6 +72,7 @@ class WrittenGuide(BaseModel):
     plans: list[DayPlan] | None = None
     route: list[str] | None = None
     unverified: list[Removed]
+    entry_left_out: int = 0  # entry-rule claims dropped: they are shown only by Check latest
     evidence: dict[int, Evidence]
     written_on: date
     model: str
@@ -93,7 +93,7 @@ def write_guide(
         for item in material.parts[part]:
             evidence[len(evidence) + 1] = item
             owner[len(evidence)] = part
-    kept, removed = [], []
+    kept, removed, entry_left_out = [], [], 0
     for parts in (PARTS_GUIDE, PARTS_MANUAL):
         written = [p for p in parts if material.parts[p]]
         if not written:
@@ -102,11 +102,14 @@ def write_guide(
         shown = {i: e for i, e in evidence.items() if owner[i] in written}
         draft = caller.ask(prompt + evidence_block(shown), system=SYSTEM, schema=GuideDraft, keep=1)
         for claim in draft.claims:
+            homes = {owner.get(i) for i in claim.evidence_ids}
+            if claim.part not in FROM_OTHERS and len(homes) == 1 and homes <= set(written):
+                claim = claim.model_copy(update={"part": homes.pop()})  # filed under the wrong part
             allowed = shown if claim.part in FROM_OTHERS else {
                 i: e for i, e in shown.items() if owner[i] == claim.part
             }  # fmt: skip
             if claim.topic == "entry" or _ENTRY_WORDS.search(claim.text):
-                removed.append(Removed(claim=claim, reason=ENTRY_LIVE))
+                entry_left_out += 1  # old rules are never shown, not even as removed
                 continue
             if (
                 claim.part not in parts
@@ -137,6 +140,7 @@ def write_guide(
         plans=plans,
         route=route,
         unverified=removed,
+        entry_left_out=entry_left_out,
         evidence=evidence,
         written_on=today,
         model=caller.main.model,
