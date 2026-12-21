@@ -141,3 +141,17 @@ def test_the_server_listens_only_on_this_computer(monkeypatch, tmp_path):
 
     assert CliRunner().invoke(cli_module.app, ["serve"]).exit_code == 0
     assert seen == {"host": "127.0.0.1", "port": 8765}
+
+
+def test_the_web_pages_are_served_and_any_page_address_opens_them(tmp_path):
+    site = tmp_path / "dist"
+    (site / "assets").mkdir(parents=True)
+    (site / "index.html").write_text("<div id=root></div>", encoding="utf-8")
+    (site / "assets" / "app.js").write_text("run()", encoding="utf-8")
+    parts = ApiParts(db_path=tmp_path / "t.sqlite", answer=None, write=None, reports=tmp_path,
+                     results=[], site=site)  # fmt: skip
+    client = TestClient(create_app(parts))
+    assert client.get("/").text == "<div id=root></div>"
+    assert client.get("/guides/Kyoto").text == "<div id=root></div>"  # the page picks the screen
+    assert client.get("/assets/app.js").text == "run()"
+    assert client.get("/api/nothing").status_code == 404

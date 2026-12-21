@@ -9,7 +9,8 @@ from difflib import get_close_matches
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from travel_agent.agent.graph import AgentAnswer
@@ -35,6 +36,7 @@ class ApiParts:
     write: Callable[[str], WrittenGuide]  # writes one guide; uses AI quota
     reports: Path
     results: list[str]
+    site: Path | None = None  # the built web pages (web/dist)
 
 
 class Question(BaseModel):
@@ -134,5 +136,14 @@ def create_app(parts: ApiParts) -> FastAPI:
             {"name": f.name, "markdown": f.read_text(encoding="utf-8")} for f in files if f.exists()
         ]
         return {"reports": reports}
+
+    if parts.site and (parts.site / "index.html").exists():
+        app.mount("/assets", StaticFiles(directory=parts.site / "assets"), name="assets")
+
+        @app.get("/{path:path}", include_in_schema=False)
+        def page(path: str) -> FileResponse:
+            if path.startswith("api/"):
+                raise HTTPException(404, "Not found.")
+            return FileResponse(parts.site / "index.html")  # the page picks the screen
 
     return app

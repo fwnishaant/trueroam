@@ -1,0 +1,6 @@
+/* Plain layout; the chosen look is added in Task 7. */
+@media print {
+  .no-print, nav, button, .latest input, .latest label { display: none; }
+  details { display: block; }
+  a[href]::after { content: " (" attr(href) ")"; }
+}

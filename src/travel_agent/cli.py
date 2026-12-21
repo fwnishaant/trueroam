@@ -801,12 +801,15 @@ def api_parts():
         write=write,
         reports=Path("docs/reports"),
         results=RESULTS_FILES,
+        site=Path("web/dist"),
     )
 
 
 @app.command("serve")
 def serve_command() -> None:
     """Start the local web API on http://127.0.0.1:8765 (this computer only)."""
+    if not Path("web/dist/index.html").exists():
+        typer.echo("The web pages are not built: run `npm run build` in web/. The API still works.")
     uvicorn.run(create_app(api_parts()), host="127.0.0.1", port=8765)
 
 

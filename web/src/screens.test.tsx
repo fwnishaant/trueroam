@@ -1,0 +1,78 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
+import * as api from "./api";
+import { answer, guide } from "./fixtures";
+import { Ask } from "./screens/Ask";
+import { Guides } from "./screens/Guides";
+import { Results } from "./screens/Results";
+
+afterEach(() => vi.restoreAllMocks());
+
+test("the privacy note shows before the first question, then steps and the answer", async () => {
+  vi.spyOn(api, "ask").mockImplementation(async (_q, onStep) => {
+    onStep("plan");
+    onStep("search");
+    return answer;
+  });
+  render(<Ask />);
+  expect(screen.getByText("Your question and the sources found are sent to Google Gemini, Groq and Tavily.")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Question"), { target: { value: "How much is Kinkaku-ji?" } });
+  fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+  await screen.findByText(/Kinkaku-ji costs ¥500/);
+  const steps = screen.getAllByRole("listitem").map((li) => li.textContent);
+  expect(steps.indexOf("Planned")).toBeLessThan(steps.indexOf("Searched"));
+});
+
+test("a declined answer shows its reason", async () => {
+  vi.spyOn(api, "ask").mockResolvedValue({ ...answer, claims: [], declined: true, message: "The sources do not answer: the 2027 price." });
+  render(<Ask />);
+  fireEvent.change(screen.getByLabelText("Question"), { target: { value: "x" } });
+  fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+  expect(await screen.findByText("The sources do not answer: the 2027 price.")).toBeTruthy();
+});
+
+function guidePage() {
+  render(
+    <MemoryRouter initialEntries={["/guides/Kyoto"]}>
+      <Routes><Route path="/guides/:title" element={<Guides />} /></Routes>
+    </MemoryRouter>,
+  );
+}
+
+test("a guide shows missing parts, limited information, Check latest and the credit line", async () => {
+  vi.spyOn(api, "getGuide").mockResolvedValue(guide);
+  const latest = vi.spyOn(api, "checkLatest").mockResolvedValue(answer);
+  guidePage();
+  expect(await screen.findByText("Limited information")).toBeTruthy();
+  expect(screen.getAllByText("Not available").length).toBe(2);
+  expect(screen.getByText("Day plans: Not available")).toBeTruthy();
+  expect(screen.getByText("Text from Wikivoyage (CC BY-SA 4.0), climate from Open-Meteo (CC BY 4.0), facts from Wikidata (CC0).")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Passport"), { target: { value: "Indian" } });
+  fireEvent.click(screen.getByText("Check latest"));
+  await waitFor(() => expect(latest).toHaveBeenCalledWith("Kyoto", "Indian"));
+  expect(await screen.findByText(/Kinkaku-ji costs ¥500/)).toBeTruthy();
+});
+
+test("an unwritten guide says so", async () => {
+  vi.spyOn(api, "getGuide").mockRejectedValue(new api.ApiError("This guide is not written yet."));
+  guidePage();
+  expect(await screen.findByText("This guide is not written yet.")).toBeTruthy();
+});
+
+test("an unknown place shows close names", async () => {
+  vi.spyOn(api, "findPlaces").mockResolvedValue({ matches: [], suggestions: ["Kyoto", "Kyotango"] });
+  render(<MemoryRouter><Guides /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Place"), { target: { value: "Kyotto" } });
+  expect(await screen.findByText("No place found")).toBeTruthy();
+  expect(screen.getByText("Kyotango")).toBeTruthy();
+});
+
+test("a report renders its table, and planted script or links stay text", async () => {
+  const markdown = "| Run | Score |\n|---|---|\n| dev | 16/16 |\n\n<script>alert(1)</script>\n\n[click](javascript:alert(1))";
+  vi.spyOn(api, "getResults").mockResolvedValue({ reports: [{ name: "phase-4-agent.md", markdown }] });
+  const { container } = render(<Results />);
+  expect(await screen.findByRole("table")).toBeTruthy();
+  expect(container.querySelector("script")).toBeNull();
+  expect(screen.getByText("click").getAttribute("href") ?? "").not.toMatch(/^\s*javascript:/i);
+  expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeTruthy();
+});
