@@ -1,0 +1,80 @@
+"""Code gathers each part of a place's guide and manual from the store. No AI."""
+
+from typing import Literal
+
+from pydantic import BaseModel
+
+from travel_agent.models import StoredGuide
+from travel_agent.retrieval.lookup import Evidence, climate, country_facts, guide_evidence
+from travel_agent.retrieval.passages import build_passages
+from travel_agent.store import Store
+
+Part = Literal[
+    "overview", "best_months", "sights", "food", "stay",
+    "checklist", "entry", "arrival", "getting_around", "money", "connect", "customs", "safety",
+    "health", "emergency",
+]  # fmt: skip
+PARTS_GUIDE: list[Part] = ["overview", "best_months", "sights", "food", "stay"]
+PARTS_MANUAL: list[Part] = [
+    "checklist", "entry", "arrival", "getting_around", "money", "connect", "customs", "safety",
+    "health", "emergency",
+]  # fmt: skip
+PART_LETTERS = 2_500  # keeps a whole guide inside one writer call
+LIMITED_LETTERS = 3_000  # less guide text than this is "Limited information"
+
+# The guide sections each part is written from, by their top heading.
+SECTIONS: dict[str, Part] = {
+    "overview": "overview", "understand": "overview", "see": "sights", "do": "sights",
+    "eat": "food", "drink": "food", "sleep": "stay", "get in": "arrival",
+    "get around": "getting_around", "buy": "money", "connect": "connect", "respect": "customs",
+    "stay safe": "safety", "stay healthy": "health",
+}  # fmt: skip
+FACTS: dict[str, Part] = {
+    "currency": "money", "plug type": "connect", "voltage": "connect", "calling code": "connect",
+    "emergency number": "emergency",
+}  # fmt: skip
+
+
+FROM_COUNTRY: list[Part] = ["customs", "safety", "health"]
+
+
+class Material(BaseModel):
+    place: str
+    country: str
+    kind: Literal["place", "country"]
+    parts: dict[Part, list[Evidence]]
+    limited: bool
+
+
+def gather(title: str, store: Store) -> Material | None:
+    place = store.get_place(title)
+    if place is None:
+        return None
+    parts = _sections(place)
+    country = store.get_place(place.country) if place.kind != "country" else None
+    if country:  # a city guide rarely repeats the country's customs, safety and health
+        from_country = _sections(country)
+        for part in FROM_COUNTRY:
+            parts[part] = parts[part] or from_country[part]
+    if item := climate(place, []):
+        parts["best_months"].append(item)
+    for fact in country_facts(place.country, store):
+        if part := FACTS.get(fact.title.split(": ", 1)[1]):
+            parts[part].append(fact)
+    return Material(
+        place=place.title,
+        country=place.country,
+        kind="country" if place.kind == "country" else "place",
+        parts=parts,
+        limited=sum(len(s.text) for s in place.sections) < LIMITED_LETTERS,
+    )
+
+
+def _sections(place: StoredGuide) -> dict[Part, list[Evidence]]:
+    parts: dict[Part, list[Evidence]] = {p: [] for p in [*PARTS_GUIDE, *PARTS_MANUAL]}
+    for passage in build_passages(place):
+        part = SECTIONS.get(passage.section.split(" > ")[0].strip().lower())
+        size = sum(len(e.text) for e in parts[part]) if part else 0
+        if part and size + len(passage.text) <= PART_LETTERS:
+            parts[part].append(guide_evidence(passage))
+    return parts

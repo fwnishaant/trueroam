@@ -1,0 +1,108 @@
+from datetime import UTC, date, datetime
+
+from conftest import make_guide
+
+from travel_agent.guides.material import gather
+from travel_agent.models import ClimateMonth, ClimateSource, CountryFact, Section
+
+NOW = datetime(2026, 12, 1, tzinfo=UTC)
+NAMES = ["Overview", "Understand", "See", "Do", "Eat", "Drink", "Sleep", "Get in", "Get around",
+         "Buy", "Connect", "Respect", "Stay safe", "Stay healthy", "Go next"]  # fmt: skip
+
+
+def sections(*names, text="Some text about it."):
+    return [
+        Section(heading=n, path=n, position=i, text=f"{n}: {text}") for i, n in enumerate(names)
+    ]
+
+
+def put(store, guide, facts=(), months=0):
+    store.replace_guides("Japan", [guide, make_guide(title="Japan", page_id=3, kind="country")])
+    made = [
+        CountryFact(name=n, value=v, source_url="https://w", retrieved_at=NOW) for n, v in facts
+    ]
+    store.replace_facts("Japan", made)
+    if months:
+        source = ClimateSource(
+            source_url="https://om",
+            first_day=date(2016, 1, 1),
+            last_day=date(2025, 12, 31),
+            lat=35,
+            lon=135.7,
+            retrieved_at=NOW,
+        )
+        store.replace_climate(guide.page_id, [
+            ClimateMonth(month=m, avg_high_c=20, avg_low_c=10, avg_rain_mm=50, avg_rainy_days=7,
+                         years=10) for m in range(1, months + 1)], source)  # fmt: skip
+    return store
+
+
+def titles(material, part):
+    return [e.title for e in material.parts[part]]
+
+
+def test_each_part_takes_its_guide_sections(store):
+    m = gather("Kyoto", put(store, make_guide(sections=sections(*NAMES), listings=[])))
+    assert titles(m, "overview") == ["Kyoto > Overview", "Kyoto > Understand"]
+    assert titles(m, "sights") == ["Kyoto > See", "Kyoto > Do"]
+    assert titles(m, "food") == ["Kyoto > Eat", "Kyoto > Drink"]
+    assert titles(m, "stay") == ["Kyoto > Sleep"]
+    assert titles(m, "arrival") == ["Kyoto > Get in"]
+    assert titles(m, "getting_around") == ["Kyoto > Get around"]
+    assert titles(m, "money") == ["Kyoto > Buy"] and titles(m, "connect") == ["Kyoto > Connect"]
+    assert titles(m, "customs") == ["Kyoto > Respect"] and titles(m, "safety") == [
+        "Kyoto > Stay safe"
+    ]
+    assert titles(m, "health") == ["Kyoto > Stay healthy"]
+    assert m.kind == "place" and m.country == "Japan"
+
+
+def test_best_months_come_from_climate(store):
+    m = gather("Kyoto", put(store, make_guide(), months=12))
+    (item,) = m.parts["best_months"]
+    assert item.kind == "climate" and "December" in item.text
+    assert gather("Japan", store).parts["best_months"] == []
+
+
+def test_facts_fill_money_connect_and_emergency(store):
+    facts = [("currency", "yen"), ("plug_type", "Type A"), ("voltage", "100 V"),
+             ("emergency_number", "119"), ("capital", "Tokyo")]  # fmt: skip
+    m = gather("Kyoto", put(store, make_guide(sections=[], listings=[]), facts))
+    assert titles(m, "money") == ["Japan: currency"]
+    assert titles(m, "connect") == ["Japan: plug type", "Japan: voltage"]
+    assert titles(m, "emergency") == ["Japan: emergency number"]
+
+
+def test_entry_and_checklist_hold_no_stored_text(store):
+    m = gather("Kyoto", put(store, make_guide(sections=sections(*NAMES))))
+    assert m.parts["entry"] == [] and m.parts["checklist"] == []
+
+
+def test_a_part_is_capped_at_2500_letters(store):
+    lines = "\n".join(
+        f"Temple number {n} is worth a long visit in the morning." for n in range(160)
+    )
+    big = [Section(heading="See", path="See", position=0, text=lines)]
+    m = gather("Kyoto", put(store, make_guide(sections=big, listings=[])))
+    texts = [e.text for e in m.parts["sights"]]
+    assert 0 < sum(map(len, texts)) <= 2500 and all(t in lines for t in texts)
+
+
+def test_a_place_with_little_text_is_limited(store):
+    assert gather("Kyoto", put(store, make_guide())).limited
+    rich = sections(*NAMES, text="Long text. " * 30)
+    assert not gather("Kyoto", put(store, make_guide(sections=rich))).limited
+
+
+def test_an_unknown_title_gives_none(store):
+    assert gather("Atlantis", store) is None
+
+
+def test_customs_safety_and_health_come_from_the_country_when_the_place_has_none(store):
+    country = sections("Respect", "Stay safe", "Overview")
+    japan = make_guide(title="Japan", page_id=3, kind="country", sections=country, listings=[])
+    store.replace_guides("Japan", [make_guide(sections=sections("See"), listings=[]), japan])
+    m = gather("Kyoto", store)
+    assert titles(m, "customs") == ["Japan > Respect"]
+    assert titles(m, "safety") == ["Japan > Stay safe"]
+    assert titles(m, "overview") == [] and titles(m, "health") == []
