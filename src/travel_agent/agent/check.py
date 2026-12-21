@@ -1,5 +1,6 @@
 """A second model, from another company, judges whether each claim's evidence states it."""
 
+import json
 import time
 from collections.abc import Callable
 from typing import Literal
@@ -9,14 +10,15 @@ from pydantic import BaseModel
 from travel_agent.agent.budget import Caller
 from travel_agent.agent.grade import evidence_block
 from travel_agent.agent.write import Claim, Removed, sources_of
-from travel_agent.providers.llm import QuotaExceeded
+from travel_agent.providers.llm import GROQ_REPLY_TOKENS, QuotaExceeded
 from travel_agent.retrieval.lookup import Evidence
 
 # Groq's free plan allows 8,000 tokens a minute and refuses a bigger single request (status 413).
-# A request is the evidence, the claims, the instructions and room for the reply.
+# CHECK_TOKENS limits the whole request: instructions, evidence and claims.
 GROQ_MINUTE_TOKENS = 8_000
-REPLY_ROOM = 4_000  # claims, instructions, and the checker's reasoning and verdicts
+REPLY_ROOM = GROQ_REPLY_TOKENS  # the checker's reasoning and verdicts
 CHECK_TOKENS = GROQ_MINUTE_TOKENS - REPLY_ROOM
+CLAIMS_PER_CHECK = 10  # so the verdicts fit in the reply: 40 claims needed over 3,000 tokens
 MINUTE_WAIT_S = 60  # a longer wait means the daily limit, which is not waited out
 
 SYSTEM = """You check the claims of a travel assistant against the numbered evidence.
@@ -57,15 +59,20 @@ def check_claims(
 ) -> tuple[list[Claim], list[Removed]]:
     """Claims that stay, labelled, and claims that are removed. No verdict means removed."""
     shown = {n: _shown(c, evidence) for n, c in enumerate(claims, 1)}
-    too_big = {n for n, ids in shown.items() if _size({i: evidence[i] for i in ids}) > CHECK_TOKENS}
+    too_big = {
+        n for n in shown if _size(_prompt(question, [n], claims, shown, evidence)) > CHECK_TOKENS
+    }
     judged: dict[int, Verdict] = {}
     split: set[int] = set()  # claims given two different labels
     seen: dict[int, set[int]] = {}  # evidence the checker saw with each claim
-    for batch in _batches([n for n in shown if n not in too_big], shown, evidence):
+
+    def fits(batch: list[int]) -> bool:
+        size = _size(_prompt(question, batch, claims, shown, evidence))
+        return len(batch) <= CLAIMS_PER_CHECK and size <= CHECK_TOKENS
+
+    for batch in _batches([n for n in shown if n not in too_big], fits):
         ids = sorted({i for n in batch for i in shown[n]})
-        listed = "\n".join(f"{n}. {claims[n - 1].text} (cites {_marks(shown[n])})" for n in batch)
-        prompt = f"Question: {question}\n\n{evidence_block({i: evidence[i] for i in ids})}"
-        prompt += f"\n\nClaims:\n{listed}"
+        prompt = _prompt(question, batch, claims, shown, evidence)
         seen |= dict.fromkeys(batch, set(ids))
         for verdict in _ask(caller, prompt, sleep).verdicts:
             if verdict.claim in batch:
@@ -108,11 +115,10 @@ def _shown(claim: Claim, evidence: dict[int, Evidence]) -> list[int]:
     return list(dict.fromkeys([*ids, *sources_of(ids, evidence)]))
 
 
-def _batches(numbers: list[int], shown: dict[int, list[int]], evidence: dict[int, Evidence]):
+def _batches(numbers: list[int], fits: Callable[[list[int]], bool]):
     batch: list[int] = []
     for n in numbers:
-        ids = {i for m in [*batch, n] for i in shown[m]}
-        if batch and _size({i: evidence[i] for i in ids}) > CHECK_TOKENS:
+        if batch and not fits([*batch, n]):
             yield batch
             batch = []
         batch.append(n)
@@ -120,8 +126,17 @@ def _batches(numbers: list[int], shown: dict[int, list[int]], evidence: dict[int
         yield batch
 
 
-def _size(evidence: dict[int, Evidence]) -> int:
-    text = evidence_block(evidence)  # about 4 English letters a token, but 1 for Japanese or Thai
+def _prompt(question, batch, claims, shown, evidence: dict[int, Evidence]) -> str:
+    """The whole request, with the instructions, so its size can be measured."""
+    ids = sorted({i for n in batch for i in shown[n]})
+    listed = "\n".join(f"{n}. {claims[n - 1].text} (cites {_marks(shown[n])})" for n in batch)
+    prompt = f"Question: {question}\n\n{evidence_block({i: evidence[i] for i in ids})}"
+    return f"{prompt}\n\nClaims:\n{listed}"
+
+
+def _size(prompt: str) -> int:
+    text = SYSTEM + json.dumps(Verdicts.model_json_schema()) + prompt
+    # about 4 English letters a token, but 1 for Japanese or Thai
     return round(sum(1 if ord(letter) > 127 else 0.25 for letter in text))
 
 

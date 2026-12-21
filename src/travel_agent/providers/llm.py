@@ -164,6 +164,10 @@ def _gemini_wait(details: Any) -> float | None:
     return None
 
 
+# Groq counts a request as its prompt plus the reply it may give, so the reply is capped.
+GROQ_REPLY_TOKENS = 2_000
+
+
 class GroqClient(StructuredClient):
     provider = "groq"
 
@@ -174,7 +178,7 @@ class GroqClient(StructuredClient):
         self.limits: dict[str, str] = {}
 
     def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
-        options: dict[str, Any] = {}
+        options: dict[str, Any] = {"max_completion_tokens": GROQ_REPLY_TOKENS}
         if schema:
             rules = json.dumps(schema.model_json_schema())
             system = f"{system}\nReply only with JSON that matches this schema:\n{rules}".strip()

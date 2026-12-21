@@ -178,3 +178,17 @@ def test_replies_say_how_many_requests_they_used():
     with pytest.raises(BadReply) as e:
         Scripted("bad", "bad").generate("x", schema=City)
     assert (e.value.requests, e.value.tokens) == (2, 30)
+
+
+def test_groq_replies_are_capped_so_a_request_fits_its_minute_limit():
+    # Groq counts a request as its prompt plus the reply it may give, against 8,000 a minute.
+    from travel_agent.providers.llm import GROQ_REPLY_TOKENS
+
+    sent = {}
+    completion = Fake(choices=[groq_choice("ok", "stop")], usage=None)
+    client = GroqClient("key", "m")
+    client._create = lambda **options: (
+        sent.update(options) or Fake(headers={}, parse=lambda: completion)
+    )
+    client.generate("x")
+    assert sent["max_completion_tokens"] == GROQ_REPLY_TOKENS

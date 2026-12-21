@@ -125,3 +125,26 @@ def test_a_check_request_leaves_room_for_the_reply_inside_groqs_8000_tokens():
     from travel_agent.agent.check import GROQ_MINUTE_TOKENS, REPLY_ROOM
 
     assert CHECK_TOKENS + REPLY_ROOM <= GROQ_MINUTE_TOKENS  # a bigger request is refused (413)
+
+
+def test_many_claims_are_split_so_the_whole_request_fits():
+    from travel_agent.agent.check import SYSTEM
+
+    long = "Kinkaku-ji costs ¥500 " + "and is worth seeing " * 15  # about 80 tokens a claim
+    claims = [claim(1, text=f"{n}. {long}") for n in range(80)]
+    client = FakeClient(*[verdicts(*((n, "supported", "ok") for n in range(1, 81)))] * 20)
+    run(client, claims, {1: page()})
+    assert len(client.prompts) > 1
+    assert all((len(SYSTEM) + len(p)) / 4 <= CHECK_TOKENS for p in client.prompts)
+
+
+def test_a_request_holds_few_enough_claims_for_the_reply_to_fit():
+    from travel_agent.agent.check import CLAIMS_PER_CHECK, REPLY_ROOM
+    from travel_agent.providers.llm import GROQ_REPLY_TOKENS
+
+    assert REPLY_ROOM == GROQ_REPLY_TOKENS
+    claims = [claim(1, text=f"Kinkaku-ji costs ¥500, fact {n}.") for n in range(25)]
+    client = FakeClient(*[verdicts(*((n, "supported", "ok") for n in range(1, 26)))] * 5)
+    kept, _ = run(client, claims, {1: page()})
+    sizes = [p.split("Claims:\n")[1].count("\n") + 1 for p in client.prompts]
+    assert max(sizes) <= CLAIMS_PER_CHECK and sum(sizes) == 25 and len(kept) == 25
