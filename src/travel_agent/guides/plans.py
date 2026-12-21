@@ -63,6 +63,15 @@ def country_route(capital: str, places: list[tuple[str, float, float]]) -> list[
     return [name for name, *_ in route]
 
 
+def route_for(capital: str, featured: list[str], store: Store) -> list[str] | None:
+    """A country's route through its featured places, from the one nearest the capital."""
+    places = [(p.title, p.lat, p.lon) for t in featured if (p := store.get_place(t)) and p.lat]
+    home = store.get_place(capital)
+    if home and home.lat is not None and places:
+        capital = min(places, key=lambda p: _distance((home.lat, home.lon), p[1:]))[0]
+    return country_route(capital, places)
+
+
 def _km(a: Listing, b: Listing) -> float:
     return _distance((a.lat, a.lon), (b.lat, b.lon))
 

@@ -309,3 +309,35 @@ def test_a_scored_agent_run_depends_on_the_checker_and_the_number_rule():
     code = cli_module.agent_code(SimpleNamespace(checker=SimpleNamespace(model="judge-x")))
     assert "checker judge-x" in code
     assert open(numbers.__file__, encoding="utf-8").read() in code
+
+
+def test_write_guides_skips_saved_ones_saves_none_half_written_and_pauses(cli, monkeypatch):
+    from travel_agent.agent.budget import LimitReached
+    from travel_agent.guides import write as guide_write
+    from travel_agent.providers.llm import QuotaExceeded
+
+    settings = cli_module.get_settings()
+    with Store(settings.db_path) as store:
+        store.replace_guides("Japan", [make_guide(), make_guide(title="Nara", page_id=2),
+                                       make_guide(title="Osaka", page_id=3)])  # fmt: skip
+        store.save_guide("Kyoto", "{}")
+    monkeypatch.setattr(
+        cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
+    )
+    monkeypatch.setattr(cli_module, "guide_clients", lambda: (object(), object()))
+    monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
+    written = []
+
+    def fake_write(material, caller, checker, today, plans=None, route=None):
+        written.append(material.place)
+        if material.place == "Nara":
+            raise LimitReached("Limit of 12 AI calls reached.")
+        raise QuotaExceeded("gemini", 3600)
+
+    monkeypatch.setattr(guide_write, "write_guide", fake_write)
+    result = cli("write-guides")
+    assert written == ["Nara", "Osaka"]  # Kyoto was saved before
+    assert "Nara: stopped by a limit" in result.output and "not saved" in result.output
+    assert result.exit_code == 1 and "Run the command again later" in result.output
+    with Store(settings.db_path) as store:
+        assert store.get_guide("Nara") is None and store.get_guide("Osaka") is None

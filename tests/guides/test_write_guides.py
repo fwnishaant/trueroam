@@ -1,0 +1,129 @@
+from datetime import date
+
+import pytest
+
+from travel_agent.agent.budget import Budget, Caller, LimitReached, Limits
+from travel_agent.agent.check import Verdicts
+from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material
+from travel_agent.guides.write import GuideDraft, write_guide
+from travel_agent.providers.llm import LLMReply
+from travel_agent.retrieval.lookup import Evidence
+
+TODAY = date(2026, 12, 21)
+
+
+def page(title, text):
+    return Evidence(kind="guide", title=f"Kyoto > {title}", text=text, source_url="https://g",
+                    as_of=date(2026, 11, 1))  # fmt: skip
+
+
+def material(**parts):
+    empty = {p: [] for p in [*PARTS_GUIDE, *PARTS_MANUAL]}
+    return Material(place="Kyoto", country="Japan", kind="place", parts=empty | parts,
+                    limited=False)  # fmt: skip
+
+
+KYOTO = material(
+    overview=[page("Understand", "Kyoto was the capital for over 1,000 years.")],
+    sights=[page("See", "Kinkaku-ji is the Golden Pavilion.")],
+    arrival=[page("Get in", "The Shinkansen from Tokyo takes 2 hours 15 minutes.")],
+)
+
+
+def claim(part, text, *ids, topic="other"):
+    return {"part": part, "text": text, "evidence_ids": list(ids), "topic": topic}
+
+
+class FakeClient:
+    model = "fake"
+
+    def __init__(self, *replies):
+        self.replies, self.prompts = list(replies), []
+
+    def generate(self, prompt, *, system="", schema=None):
+        self.prompts.append(prompt)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        return LLMReply(text="x", parsed=reply, provider="fake", model="fake", input_tokens=100,
+                        output_tokens=10, latency_ms=1)  # fmt: skip
+
+
+def all_supported(n):
+    return Verdicts(verdicts=[{"claim": i, "label": "supported", "reason": "ok"}
+                              for i in range(1, n + 1)])  # fmt: skip
+
+
+CAPITAL = "Kyoto was the capital for over 1,000 years."
+TRAIN = "The Shinkansen from Tokyo takes 2 hours 15 minutes."
+GUIDE = GuideDraft(claims=[claim("overview", CAPITAL, 1),
+                           claim("sights", "Kinkaku-ji is the Golden Pavilion.", 2)])  # fmt: skip
+PLAN_TRIP = "Plan the Shinkansen trip from Tokyo."
+MANUAL = GuideDraft(claims=[claim("arrival", TRAIN, 3), claim("checklist", PLAN_TRIP, 3)])
+ENOUGH = Limits(ai_calls=12, tokens=80_000, seconds=900)
+
+
+def run(writer, checker, m=KYOTO, limits=ENOUGH):
+    budget = Budget(limits)
+    caller = Caller(writer, None, budget, lambda s: None)
+    check = Caller(checker, None, budget, lambda s: None) if checker else None
+    return write_guide(m, caller, check, TODAY)
+
+
+def section(guide, part):
+    return next(s for s in guide.sections if s.part == part)
+
+
+def test_a_guide_is_written_in_two_calls_and_checked():
+    writer, checker = FakeClient(GUIDE, MANUAL), FakeClient(all_supported(4))
+    guide = run(writer, checker)
+    assert len(writer.prompts) == 2 and len(checker.prompts) == 1
+    assert "Kinkaku-ji" in writer.prompts[0] and "Shinkansen" not in writer.prompts[0]
+    assert "Shinkansen" in writer.prompts[1]
+    assert [c.text for c in section(guide, "sights").claims] == [
+        "Kinkaku-ji is the Golden Pavilion."
+    ]
+    assert guide.evidence[3].title == "Kyoto > Get in" and guide.checker == "fake"
+
+
+def test_a_part_with_no_evidence_is_not_available_without_an_ai_call():
+    only_overview = material(overview=KYOTO.parts["overview"])
+    writer = FakeClient(GuideDraft(claims=[claim("overview", "Kyoto was the capital.", 1)]))
+    guide = run(writer, FakeClient(all_supported(1)), only_overview)
+    assert len(writer.prompts) == 1  # no manual call: no manual part has evidence
+    assert section(guide, "entry").not_available and section(guide, "food").not_available
+    assert not section(guide, "overview").not_available
+
+
+def test_a_claim_citing_another_parts_evidence_is_removed():
+    wrong = GuideDraft(claims=[claim("food", "Kinkaku-ji is the Golden Pavilion.", 2)])
+    guide = run(FakeClient(wrong, MANUAL), FakeClient(all_supported(2)))
+    assert section(guide, "food").claims == []
+    assert guide.unverified[0].reason == "It cites evidence from another part of the guide."
+
+
+def test_the_checklist_may_cite_any_manual_part():
+    guide = run(FakeClient(GUIDE, MANUAL), FakeClient(all_supported(4)))
+    assert [c.evidence_ids for c in section(guide, "checklist").claims] == [[3]]
+
+
+def test_unverified_guide_claims_are_listed_not_shown():
+    verdicts = Verdicts(verdicts=[
+        {"claim": 1, "label": "supported", "reason": "ok"},
+        {"claim": 2, "label": "unverified", "reason": "not stated"},
+        {"claim": 3, "label": "supported", "reason": "ok"},
+        {"claim": 4, "label": "supported", "reason": "ok"}])  # fmt: skip
+    guide = run(FakeClient(GUIDE, MANUAL), FakeClient(verdicts))
+    assert section(guide, "sights").claims == []
+    assert [r.reason for r in guide.unverified] == ["not stated"]
+
+
+def test_a_number_not_in_the_evidence_is_removed_by_the_rules():
+    bad = GuideDraft(claims=[claim("overview", "Kyoto was the capital for 900 years.", 1)])
+    guide = run(FakeClient(bad, MANUAL), FakeClient(all_supported(2)))
+    assert section(guide, "overview").claims == [] and "900" in guide.unverified[0].reason
+
+
+def test_a_limit_stops_the_guide():
+    with pytest.raises(LimitReached):
+        run(FakeClient(GUIDE, MANUAL), FakeClient(all_supported(4)), limits=Limits(ai_calls=2))

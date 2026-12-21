@@ -66,3 +66,10 @@ def test_a_guide_title_wins_over_another_guides_old_name(store):
         [make_guide(other_titles=["Nara"]), make_guide(title="Nara", page_id=2)],
     )
     assert store.all_titles()["Nara"] == "Nara"
+
+
+def test_a_saved_guide_reads_back_the_same(store):
+    assert store.get_guide("Kyoto") is None
+    store.save_guide("Kyoto", '{"place": "Kyoto"}')
+    store.save_guide("Kyoto", '{"place": "Kyoto", "v": 2}')  # writing again replaces it
+    assert store.get_guide("Kyoto") == '{"place": "Kyoto", "v": 2}'

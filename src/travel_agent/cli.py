@@ -688,6 +688,104 @@ def compare_checkers_command(
     typer.echo(f"{text}\nWritten: {path}")
 
 
+def guide_clients():
+    """The scored writer and checker: no backup model, so a limit pauses the run."""
+    from travel_agent.baseline import WRITER
+
+    settings = get_settings()
+    keys = (settings.gemini_api_key, settings.groq_api_key)
+    if None in keys:
+        typer.echo("A key is missing. Run `tra check-keys`.", err=True)
+        raise typer.Exit(1)
+    gemini, groq_key = (key.get_secret_value() for key in keys)
+    return GeminiClient(gemini, WRITER), GroqClient(groq_key, CHECKER)
+
+
+@app.command("write-guides")
+def write_guides_command() -> None:
+    """Write and check the guides of the featured places and their countries. Safe to run again."""
+    from travel_agent.agent.budget import Budget, Caller, LimitReached
+    from travel_agent.guides import write as guide_write
+    from travel_agent.guides.material import gather
+    from travel_agent.guides.plans import day_plans, route_for, sights_of
+
+    countries = chosen_countries(None)
+    writer, checker = guide_clients()
+    with Store(get_settings().db_path) as store:
+        for title in [*(p for places in countries.values() for p in places), *countries]:
+            if store.get_guide(title) is not None:
+                continue
+            material = gather(title, store)
+            if material is None:
+                typer.echo(f"{title}: no guide is stored.", err=True)
+                continue
+            if material.kind == "country":
+                capital = next((f.value for f in store.get_facts(title) if f.name == "capital"), "")
+                plans, route = None, route_for(capital, countries[title], store)
+            else:
+                plans, route = day_plans(sights_of(title, store)), None
+            budget = Budget(guide_write.GUIDE_LIMITS)
+            try:
+                guide = guide_write.write_guide(
+                    material,
+                    Caller(writer, None, budget, time.sleep),
+                    Caller(checker, None, budget, time.sleep),
+                    date.today(),
+                    plans,
+                    route,
+                )
+            except LimitReached as limit:
+                typer.echo(f"{title}: stopped by a limit ({limit}), not saved.")
+                continue
+            except ProviderError as error:
+                typer.echo(f"Stopped at {title}: {error} Run the command again later.", err=True)
+                raise typer.Exit(1) from None
+            store.save_guide(title, guide.model_dump_json())
+            claims = sum(len(s.claims) for s in guide.sections)
+            typer.echo(
+                f"{title}: {claims} claims kept, {len(guide.unverified)} removed, "
+                f"{budget.ai_calls} AI calls, {budget.tokens:,} tokens"
+            )
+            time.sleep(5)
+
+
+@app.command("guide")
+def guide_command(place: str) -> None:
+    """Print a written guide, with its sources."""
+    from travel_agent.guides.write import WrittenGuide
+
+    with Store(get_settings().db_path) as store:
+        title = store.all_titles().get(place) or place
+        saved = store.get_guide(title)
+    if saved is None:
+        typer.echo(f"No written guide for {place}. Run `tra write-guides`.", err=True)
+        raise typer.Exit(1)
+    guide = WrittenGuide.model_validate_json(saved)
+    typer.echo(
+        f"{guide.place}, {guide.country}" + (" (Limited information)" if guide.limited else "")
+    )
+    for section in guide.sections:
+        typer.echo(f"\n{section.part.replace('_', ' ').capitalize()}")
+        if section.not_available:
+            typer.echo(
+                "  Not available" + ("; press Check latest" if section.part == "entry" else "")
+            )
+        for claim in section.claims:
+            typer.echo(f"  {claim.text} {' '.join(f'[{i}]' for i in claim.evidence_ids)}")
+    for plan in guide.plans or []:
+        typer.echo(f"\n{plan.days}-day plan: " + " | ".join(", ".join(g) for g in plan.groups))
+    if guide.route:
+        typer.echo("\nRoute: " + " > ".join(guide.route))
+    if guide.unverified:
+        typer.echo("\nCouldn't verify:")
+        for removed in guide.unverified:
+            typer.echo(f"  {removed.claim.text} ({removed.reason})")
+    typer.echo("\nSources:")
+    for number, item in guide.evidence.items():
+        typer.echo(f"  [{number}] {item.title}: {item.source_url}")
+    typer.echo(f"\nWritten {guide.written_on} by {guide.model}, checked by {guide.checker}.")
+
+
 @app.command("eval-attacks")
 def eval_attacks_command() -> None:
     """Answer 8 questions with planted web pages. About 40 Gemini and 8 Groq requests."""

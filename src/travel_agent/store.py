@@ -74,6 +74,10 @@ CREATE TABLE IF NOT EXISTS climate_sources (
     first_day TEXT NOT NULL, last_day TEXT NOT NULL,
     lat REAL NOT NULL, lon REAL NOT NULL, retrieved_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS written_guides (
+    place TEXT PRIMARY KEY,
+    guide TEXT NOT NULL  -- JSON of a checked WrittenGuide
+);
 CREATE TABLE IF NOT EXISTS ingest_runs (
     id INTEGER PRIMARY KEY, step TEXT NOT NULL, finished_at TEXT NOT NULL,
     source_version TEXT NOT NULL, details TEXT NOT NULL
@@ -189,6 +193,16 @@ class Store:
             "UNION ALL SELECT title, title FROM places"
         )
         return {title: guide for title, guide in rows}  # real titles come last, so they win
+
+    def save_guide(self, place: str, guide: str) -> None:
+        with self._db:
+            self._db.execute("INSERT OR REPLACE INTO written_guides VALUES (?, ?)", (place, guide))
+
+    def get_guide(self, place: str) -> str | None:
+        row = self._db.execute(
+            "SELECT guide FROM written_guides WHERE place = ?", (place,)
+        ).fetchone()
+        return row[0] if row else None
 
     def children(self, title: str) -> list[str]:
         """Guides whose parent is this one, such as a city's districts."""

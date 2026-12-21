@@ -1,6 +1,6 @@
 from conftest import make_guide
 
-from travel_agent.guides.plans import DayPlan, country_route, day_plans, sights_of
+from travel_agent.guides.plans import DayPlan, country_route, day_plans, route_for, sights_of
 from travel_agent.models import Listing
 
 
@@ -69,3 +69,12 @@ def test_sights_are_taken_from_the_city_and_each_district_in_turn(store):
                                 sight("B1", 35, 135.8)])  # fmt: skip
     store.replace_guides("Japan", [kyoto, east])
     assert [s.name for s in sights_of("Kyoto", store)] == ["A0", "B0", "A1", "B1", "A2"]
+
+
+def test_the_route_starts_at_the_featured_place_nearest_the_capital(store):
+    points = [("New Delhi", 28.61, 77.21), ("Agra", 27.18, 78.01), ("Delhi", 28.65, 77.23),
+              ("Goa", 15.5, 73.8)]  # fmt: skip
+    guides = [make_guide(title=t, page_id=n, lat=lat, lon=lon, listings=[])
+              for n, (t, lat, lon) in enumerate(points, 1)]  # fmt: skip
+    store.replace_guides("India", guides)
+    assert route_for("New Delhi", ["Agra", "Goa", "Delhi"], store) == ["Delhi", "Agra", "Goa"]
