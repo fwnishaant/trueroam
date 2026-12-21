@@ -42,6 +42,18 @@ Run the first two lines in every new terminal, from the project folder. The firs
 
 The climate step takes about two hours because it respects a free service's limits. It can be stopped and run again.
 
+### The website
+
+Needs [Node.js](https://nodejs.org/). Build the pages once, then start the local server:
+
+```powershell
+cd web; npm install; npm run build; cd ..
+uv run tra write-guides
+uv run tra serve
+```
+
+Open http://127.0.0.1:8765. The server listens on this computer only. `tra write-guides` writes the 33 featured guides; it uses Gemini and Groq quota (Groq allows 100 requests a day, so it can take two or three days) and can be run again: it skips guides already written. Other places are written the first time they are opened.
+
 Search downloads about 2.4 GB of local models the first time, plus about 3 GB of Python packages. It was tested on an NVIDIA GPU with 6 GB of memory, where it used about 2 GB.
 
 ## Commands
@@ -53,6 +65,9 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 | `uv run tra search "night train to Chiang Mai"` | Searches the stored guides |
 | `uv run tra ask "Is Jaipur hotter than Udaipur in May?"` | An answer from the research agent. Add `--trace` to see how it was made |
 | `uv run tra ask-baseline "Is Jaipur hotter than Udaipur in May?"` | A simple AI answer with sources |
+| `uv run tra serve` | Starts the website at http://127.0.0.1:8765 (Ask, Guides, Results) |
+| `uv run tra write-guides` | Writes and checks the featured guides. Uses free AI quota |
+| `uv run tra guide Kyoto` | Prints a written guide with its sources |
 | `uv run tra index` | Rebuilds the search index after guides are reloaded |
 | `uv run tra eval-search` | Scores search on the development questions |
 | `uv run tra eval-baseline` | Scores the simple AI answers. Uses free AI and web quota |
@@ -62,6 +77,7 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 | `uv run tra check-keys` | Tests the API keys in `.env` |
 | `uv run tra compare-models` | Scores AI models on ten fixed cases |
 | `uv run pytest` | Runs the tests, with no network or AI use |
+| `npm test` (in `web/`) | Runs the website tests |
 
 ## Project files
 
