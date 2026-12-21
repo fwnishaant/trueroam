@@ -341,3 +341,24 @@ def test_write_guides_skips_saved_ones_saves_none_half_written_and_pauses(cli, m
     assert result.exit_code == 1 and "Run the command again later" in result.output
     with Store(settings.db_path) as store:
         assert store.get_guide("Nara") is None and store.get_guide("Osaka") is None
+
+
+def test_write_guides_waits_out_a_busy_service_and_tries_the_place_again(cli, monkeypatch):
+    from travel_agent.guides import write as guide_write
+    from travel_agent.providers.llm import Unavailable
+
+    monkeypatch.setattr(cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto"]})
+    monkeypatch.setattr(cli_module, "guide_clients", lambda: (object(), object()))
+    waits = []
+    monkeypatch.setattr(cli_module.time, "sleep", waits.append)
+    tries = []
+
+    def busy_then_done(title, *args):
+        tries.append(title)
+        if len(tries) == 1:
+            raise Unavailable("gemini request failed (status 503).")
+        return None
+
+    monkeypatch.setattr(guide_write, "write_place", busy_then_done)
+    result = cli("write-guides")
+    assert tries == ["Kyoto", "Kyoto", "Japan"] and 60 in waits and result.exit_code == 0

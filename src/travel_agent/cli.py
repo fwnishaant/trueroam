@@ -703,11 +703,15 @@ def guide_clients():
     return GeminiClient(gemini, WRITER), GroqClient(groq_key, CHECKER)
 
 
+BUSY_TRIES, BUSY_WAIT_S = 3, 60  # a place is written again when the service was busy
+
+
 @app.command("write-guides")
 def write_guides_command() -> None:
     """Write and check the guides of the featured places and their countries. Safe to run again."""
     from travel_agent.agent.budget import LimitReached
     from travel_agent.guides.write import write_place
+    from travel_agent.providers.llm import Unavailable
 
     countries = chosen_countries(None)
     writer, checker = guide_clients()
@@ -715,16 +719,28 @@ def write_guides_command() -> None:
         for title in [*(p for places in countries.values() for p in places), *countries]:
             if store.get_guide(title) is not None:
                 continue
-            try:
-                made = write_place(
-                    title, store, writer, checker, countries, date.today(), time.sleep
-                )
-            except LimitReached as limit:
-                typer.echo(f"{title}: stopped by a limit ({limit}), not saved.")
+            for attempt in range(1, BUSY_TRIES + 1):
+                try:
+                    made = write_place(
+                        title, store, writer, checker, countries, date.today(), time.sleep
+                    )
+                    break
+                except LimitReached as limit:
+                    typer.echo(f"{title}: stopped by a limit ({limit}), not saved.")
+                    made = False
+                    break
+                except Unavailable as error:  # busy for now: wait, then write the place again
+                    if attempt == BUSY_TRIES:
+                        typer.echo(f"Stopped at {title}: {error} Run again later.", err=True)
+                        raise typer.Exit(1) from None
+                    time.sleep(BUSY_WAIT_S)
+                except ProviderError as error:  # a daily limit or a refusal: stop, never switch
+                    typer.echo(
+                        f"Stopped at {title}: {error} Run the command again later.", err=True
+                    )
+                    raise typer.Exit(1) from None
+            if made is False:
                 continue
-            except ProviderError as error:
-                typer.echo(f"Stopped at {title}: {error} Run the command again later.", err=True)
-                raise typer.Exit(1) from None
             if made is None:
                 typer.echo(f"{title}: no guide is stored.", err=True)
                 continue
