@@ -37,6 +37,7 @@
 - **2026-12-16, the answer key accepted some wrong answers.** For example, it gave full marks for saying Ko Samui was drier than Phuket. Found by a fresh review. Values are now tied to their subject, and tests refuse a wrong example for every question with an answer.
 - **2026-12-16, old web pages looked new.** Web results were dated the day they were read. They now say that the page's own date is unknown, and the baseline was run again.
 - **2026-12-16, a stopped guide reload could leave an old search index in use.** Search now refuses until `tra index` is run.
+- **2026-12-21, mixed bold and italics hid later headings in 10 guides.** A line such as `'''''futon'' bedding'''` made the wiki parser treat everything after it as one bold block, so Japan lost 32 sections (Stay safe, Stay healthy, Learn, Work and more were filed under Sleep), and Goa 13. Found while gathering guide material in Phase 5. The parser now leaves bold and italics as text (they were removed anyway); guides were reloaded and the index rebuilt (65,402 passages); search scores did not change.
 - **2026-12-16, rare characters in web text could lose saved answers.** Saved runs now read them correctly, and a damaged file is refused, not overwritten.
 - **2026-12-16, a paused test could continue with changed data.** It now refuses if the search index, stored facts or prompt changed.
 - **2026-12-17, a fix that made an answer wrong.** Telling the answer writer today's date made it give the wrong rail pass price in 8 of 8 tests. The date was removed.

@@ -14,7 +14,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 - Medical, legal and emergency questions get a fixed message to seek official help
 - Monthly climate from ten years of daily weather (2016 to 2025) for all 30 featured places
 - A source link, version and date for stored guides, and a report of known gaps
-- Local search over 65,368 passages. It found 13 of 13 expected passages in a small test
+- Local search over 65,402 passages. It found 13 of 13 expected passages in a small test
 - A simple AI answer with sources, which the agent must beat
 - A research agent that plans, searches official sites first, grades its evidence, calculates in code and cites every claim. On 3 tuning questions about current prices it always cited the official site, and the baseline never did. On 8 unseen hard questions, asked twice, it had every expected fact in 9 of 16 answers, against 11 of 16: [what worked and what did not](docs/reports/phase-3-agent.md)
 

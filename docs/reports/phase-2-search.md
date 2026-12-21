@@ -1,13 +1,13 @@
 # Phase 2: search scores
 
-Created 2026-12-17. 9 of the 20 development questions need a guide passage, 13 passages in total. Each search looks through 65,368 passages and returns 8.
+Created 2026-12-21. 9 of the 20 development questions need a guide passage, 13 passages in total. Each search looks through 65,402 passages and returns 8.
 
 | Search | Expected passages found | Mean reciprocal rank | Time per question |
 |---|---|---|---|
 | Keywords only | 10 of 13 | 0.48 | 7 ms |
-| Meaning only | 12 of 13 | 0.70 | 61 ms |
+| Meaning only | 12 of 13 | 0.70 | 58 ms |
 | Both joined | 12 of 13 | 0.68 | 65 ms |
-| Both joined, then re-ranked | 13 of 13 | 0.82 | 490 ms |
+| Both joined, then re-ranked | 13 of 13 | 0.82 | 448 ms |
 
 Mean reciprocal rank is 1.00 when every expected passage comes first. Questions that need two passages cannot reach it.
 
