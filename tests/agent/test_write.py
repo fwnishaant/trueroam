@@ -18,7 +18,7 @@ EVIDENCE = {
                 as_of=date(2024, 5, 1)),
     2: web("official"),
     3: web("other"),
-    4: web("official", ["8 Nov 2023"]),
+    4: web("official", ["8 Nov 2026"]),
     5: web("listed"),
     6: Evidence(kind="guide", title="Undated", text="¥400", source_url="https://g", as_of=None),
     7: Evidence(kind="calculation", title="Calculated sum", text="= 900 yen", source_url="",
@@ -65,13 +65,13 @@ def test_a_visa_claim_is_found_even_with_the_wrong_topic():
     [
         ([1], "(as of 2024-05-01)"),
         ([2], "(page read on 2026-12-17, no date found)"),
-        ([4], "(page read on 2026-12-17, dates on the page: 8 Nov 2023)"),
+        ([4], "(page read on 2026-12-17, dates on the page: 8 Nov 2026)"),
         ([6], "(date unknown)"),
         ([1, 2], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
         (
             [2, 4, 5],
             "([2], [5] page read on 2026-12-17, no date found; "
-            "[4] page read on 2026-12-17, dates on the page: 8 Nov 2023)",
+            "[4] page read on 2026-12-17, dates on the page: 8 Nov 2026)",
         ),
         ([7], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
     ],
