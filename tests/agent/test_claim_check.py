@@ -155,3 +155,18 @@ def test_the_size_estimate_is_no_lower_than_the_budgets():
     from travel_agent.agent.check import _size
 
     assert _size("x" * 3000) - _size("") >= 1000
+
+
+def test_several_values_of_one_country_fact_are_not_a_dispute():
+    def plug(value):
+        return Evidence(kind="fact", title="Japan: plug type", text=f"Japan plug type: {value}",
+                        source_url="https://w", as_of=None)  # fmt: skip
+
+    evidence = {1: plug("NEMA 1-15"), 2: plug("NEMA 5-15"), 3: page("Japan uses Europlug.")}
+    claims = [claim(1, text="Japan uses NEMA 1-15."), claim(2, 3, text="Japan uses NEMA 5-15.")]
+    reply = verdicts(
+        (1, "disputed", "[2] differs", {"other_ids": [2]}),
+        (2, "disputed", "[1] and [3] differ", {"other_ids": [1, 3]}),
+    )
+    kept, _ = run(FakeClient(reply), claims, evidence)
+    assert [(c.label, c.other_ids) for c in kept] == [("supported", []), ("disputed", [3])]

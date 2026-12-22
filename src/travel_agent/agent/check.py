@@ -92,7 +92,11 @@ def check_claims(
             removed.append(Removed(claim=claim, reason=verdict.reason))
         else:
             other = [i for i in verdict.other_ids if i in seen[n]]
-            kept.append(claim.model_copy(update={"label": verdict.label, "other_ids": other}))
+            # A country fact can have several values, such as plug types. They do not disagree.
+            facts = {evidence[i].title for i in shown[n] if evidence[i].kind == "fact"}
+            against = [i for i in other if evidence[i].title not in facts]
+            label = "supported" if other and not against else verdict.label
+            kept.append(claim.model_copy(update={"label": label, "other_ids": against}))
     return kept, removed
 
 
