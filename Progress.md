@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 5 (guides and interface) is built: Tasks 1 to 6, the fresh review and its fix pass are done; 613 Python and 10 website tests pass. The owner said to use any look for now (look A is in; the owner will give a template later). Still to do: write the other 22 guides with `tra write-guides` (Groq's daily allowance stops it after about 11 a day; the 11 old guides also lack best months until rewritten), read Thailand and India guides, try Check latest and one question in the browser, and finish the [draft report](docs/reports/phase-5-guides.md).
+**Now:** Phase 5 (guides and interface) is built and every open problem from the review is fixed (day plans, Goa, checklist, waiting questions, old names, expired claims); the look is a placeholder until the owner gives a template. Still to do: run `tra write-guides --rewrite-before 2026-12-23` until it finishes (it writes the missing guides first, then rewrites the 11 old ones; Groq's daily allowance stops it after about 11 a day, so run it again the next day), read one more Thailand and two India guides against their sources, try Check latest and one question in the browser, and finish the [draft report](docs/reports/phase-5-guides.md). A copy of the database from before the rewrite is `D:\travel-agent-data\travel-before-guide-rewrite.sqlite`.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.

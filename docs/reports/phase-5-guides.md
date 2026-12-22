@@ -49,10 +49,17 @@ Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbo
 
 ## Known gaps
 
-- Day plans follow guide order, so some are weak: one Tokyo day is a single bath house at Haneda Airport.
-- Goa has no day plans: its towns are two guide levels down.
-- The checklist repeats facts (plug type, voltage) rather than giving things to do.
-- A question waits silently while another question or guide is running.
+- Day plans choose main sights by whether the place's own See and Do text names them, then by how much the guide says about them. That is a good sign, not a ranking: some days still hold minor sights, and the Taj Mahal appears under its guide entry's name, "Mausoleum".
+- Phuket and Ko Samui have few sights with map positions, so their plans are short.
+- An answer with more than 10 claims (about 2 of 65 past answers) takes a second check and a 60-second wait for Groq's minute limit.
+
+## Fixed after the review
+
+- Day plans lead with main sights, use all sights with a map position (not the first 20), skip airports and list each sight once. A one-sight day is used only when no fuller day exists. Goa now has plans.
+- The checklist holds only advice the sources give (book, bring, buy), not repeated facts.
+- Claims about something that has ended are removed. The Bangkok guide had "mourning period until October 2026".
+- A question that waits says so, and is dropped if its page closes first. Progress, results and errors are announced to screen readers.
+- A slow old search no longer replaces a newer one; `tra guide bombay` works; removed claims show their part.
 
 ## Tried in the browser
 
