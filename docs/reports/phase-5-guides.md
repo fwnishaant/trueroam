@@ -1,6 +1,6 @@
 # Phase 5: guides and the website
 
-Created 2026-12-21. **Draft:** 11 of 33 guides are written; the rest wait for Groq's free daily allowance. Parts marked *pending* are filled in when they are done.
+Created 2026-12-21. **Draft:** 25 of 33 guides are written; the rest wait for Groq's free daily allowance. Parts marked *pending* are filled in when they are done.
 
 ## What was built
 
@@ -11,23 +11,37 @@ Created 2026-12-21. **Draft:** 11 of 33 guides are written; the rest wait for Gr
 
 ## Guides written
 
-| Guide | Claims kept | Removed | Parts not available |
-|---|---|---|---|
-| Kyoto | 39 | 0 | entry |
-| Tokyo | 40 | 0 | best months, entry |
-| Osaka | 47 | 2 | entry, health |
-| Hiroshima | 45 | 3 | entry |
-| Nara | 43 | 2 | best months, entry |
-| Sapporo | 38 | 0 | best months, entry |
-| Fukuoka | 43 | 3 | entry |
-| Kanazawa | 33 | 1 | best months, entry |
-| Nikko | 39 | 3 | entry, emergency |
-| Hakone | 42 | 6 | best months, entry, emergency |
-| Japan | 35 | 3 | best months, checklist, entry, arrival |
+| Guide | Written | Claims shown | Removed | Entry rules left out | Other parts not available |
+|---|---|---|---|---|---|
+| Tokyo | 2026-12-21 | 38 | 0 | 0 | best months, checklist |
+| Kyoto | 2026-12-21 | 35 | 0 | 0 | - |
+| Osaka | 2026-12-21 | 43 | 2 | 0 | health |
+| Hiroshima | 2026-12-21 | 44 | 3 | 0 | checklist |
+| Nara | 2026-12-21 | 42 | 2 | 0 | best months |
+| Sapporo | 2026-12-21 | 37 | 0 | 0 | best months |
+| Fukuoka | 2026-12-21 | 41 | 3 | 0 | - |
+| Kanazawa | 2026-12-21 | 28 | 1 | 0 | best months |
+| Nikko | 2026-12-21 | 40 | 3 | 0 | - |
+| Hakone | 2026-12-21 | 41 | 6 | 0 | best months |
+| Bangkok | 2026-12-23 | 46 | 1 | 2 | - |
+| Chiang Mai | 2026-12-23 | 47 | 1 | 0 | - |
+| Phuket | 2026-12-23 | 43 | 2 | 1 | - |
+| Krabi Town | 2026-12-23 | 57 | 1 | 0 | - |
+| Ayutthaya | 2026-12-23 | 43 | 0 | 0 | - |
+| Chiang Rai | 2026-12-23 | 55 | 0 | 0 | - |
+| Ko Samui | 2026-12-23 | 45 | 0 | 1 | - |
+| Sukhothai | 2026-12-23 | 51 | 0 | 0 | - |
+| Hua Hin | 2026-12-23 | 47 | 2 | 0 | checklist |
+| Kanchanaburi | 2026-12-23 | 46 | 2 | 5 | checklist |
+| Delhi | 2026-12-23 | 54 | 0 | 0 | - |
+| Mumbai | 2026-12-23 | 52 | 1 | 0 | - |
+| Jaipur | 2026-12-23 | 52 | 4 | 0 | - |
+| Agra | 2026-12-23 | 40 | 1 | 1 | safety |
+| Japan | 2026-12-21 | 35 | 3 | 6 | best months, checklist, arrival |
 
-"Entry" is always empty on purpose (see above). Japan also had 6 entry rules left out.
+**Still to write:** Varanasi, Goa, Udaipur, Bengaluru, Kochi, Leh, Thailand, India. The guides of 2026-12-21 are rewritten after those. Entry rules are always left out on purpose (see above). Country facts (currency, plugs, voltage, calling code, emergency numbers) are now written by code, so the guides saved before that were repaired by script, without AI.
 
-**Cost:** 6 or 7 AI calls a guide (2 Gemini, 4 or 5 Groq), about 20,000 to 29,000 tokens, and 80 seconds when no limit is hit. Groq's free plan also limits tokens over a rolling day: after 11 guides (plus some tests) it refused every check for the rest of the evening, so expect about 11 guides a day.
+**Cost:** 6 or 7 AI calls a guide (2 Gemini, 4 or 5 Groq), about 20,000 to 29,000 tokens, and 80 seconds when no limit is hit. Groq's free plan also limits tokens over a rolling day: after 11 guides (plus some tests) it refused every check for the rest of the evening, so expect about 11 to 14 guides a day.
 
 ## Reading guides against their sources
 
@@ -35,9 +49,12 @@ Created 2026-12-21. **Draft:** 11 of 33 guides are written; the rest wait for Gr
 |---|---|---|---|
 | Tokyo | 40 | 0 | 3 |
 | Japan | 40 | 0 | 0, but 6 were entry rules (now left out) |
-| Thailand and India guides | *pending* | | |
+| Bangkok | 48 | 1 (expired) | 1 |
+| Kanchanaburi | 46 | 1 (expired) | 0 |
+| Agra | 40 | 0 | 0 |
+| Delhi | 53 | 1 (one of three plug types) | 1 |
 
-Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers".
+Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers". In Bangkok, "the airport transfer" is the transfer between the two airports. In Delhi, asking at the station enquiry counter is listed as something to do before going. The three wrong claims are fixed in the guides, and code now stops their causes. The other guides have not been read claim by claim.
 
 ## Problems found and fixed
 
@@ -51,6 +68,7 @@ Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbo
 
 - Day plans choose main sights by whether the place's own See and Do text names them, then by how much the guide says about them. That is a good sign, not a ranking: some days still hold minor sights, and the Taj Mahal appears under its guide entry's name, "Mausoleum".
 - Phuket and Ko Samui have few sights with map positions, so their plans are short.
+- "Check latest" will often say it has no recent rule: many official pages carry no date, and the search finds old ones first.
 - An answer with more than 10 claims (about 2 of 65 past answers) takes a second check and a 60-second wait for Groq's minute limit.
 
 ## Fixed after the review
@@ -61,6 +79,16 @@ Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbo
 - A question that waits says so, and is dropped if its page closes first. Progress, results and errors are announced to screen readers.
 - A slow old search no longer replaces a newer one; `tra guide bombay` works; removed claims show their part.
 
+## Found by reading and trying it live
+
+- **Expired notices.** "Wear black, white or dark colours at temples" came from a mourning notice that ended in October 2026, and was in Kanchanaburi, Chiang Mai and Hua Hin. Paragraphs about something that has ended no longer reach the writer.
+- **"Check latest" gave an old visa rule.** For an Indian passport and Thailand it showed 60 days visa-free, from an official page of July 2024. Newer reports say this was cut to 30 days in 2026. An entry rule is now shown only when its page has a date in the last six months; otherwise the page says why and lists the official pages. Every entry answer also says to confirm with the embassy.
+- **Correct opening times were removed.** "6AM to 10PM" was read as the plain number 10. Times are now compared as times, in answers too.
+- **False "Disputed" marks.** Several plug types of one country were marked as disagreeing.
+- **Prices without a date.** Bus fares filed under another topic had none. Every amount of money now gets its date.
+
+These changes to the agent (entry rules, times, disputes) came after Phase 4's scored runs, which were not run again. No answer in those runs held an entry rule, so entry answers have never been scored.
+
 ## Tried in the browser
 
-Searching "bombay" lists Mumbai first; the keyboard can reach every link and button; pages work at 1280 and 375 pixels; a district guide opens with "Write it now"; Results shows the reports. *Pending (needs Groq's allowance):* "Check latest" for an Indian passport holder, and one development question asked on the Ask page.
+Searching "bombay" lists Mumbai first; the keyboard can reach every link and button; pages work at 1280 and 375 pixels; a district guide opens with "Write it now"; Results shows the reports. A development question about plugs in Japan and India gave the right values in 6.5 seconds, with 7 of 7 claims kept. "Check latest" was tried for an Indian passport on the Bangkok guide: it now declines, as described above. The final, strictest version of that rule and the "Disputed" fix are covered by tests but were not tried live again.

@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 5 (guides and interface) is built and every open problem from the review is fixed (day plans, Goa, checklist, waiting questions, old names, expired claims); the look is a placeholder until the owner gives a template. Still to do: run `tra write-guides --rewrite-before 2026-12-23` until it finishes (it writes the missing guides first, then rewrites the 11 old ones; Groq's daily allowance stops it after about 11 a day, so run it again the next day), read one more Thailand and two India guides against their sources, try Check latest and one question in the browser, and finish the [draft report](docs/reports/phase-5-guides.md). A copy of the database from before the rewrite is `D:\travel-agent-data\travel-before-guide-rewrite.sqlite`.
+**Now:** Phase 5 (guides and interface) is built, reviewed and tried live; 25 of 33 guides are written and 6 were read against their sources (see the [draft report](docs/reports/phase-5-guides.md)). Still to do: run `tra write-guides --rewrite-before 2026-12-23` once a day until it finishes (Varanasi, Goa, Udaipur, Bengaluru, Kochi, Leh, Thailand, India, then the 11 guides of 2026-12-21), then update the report's table. The look is a placeholder until the owner gives a template. Before the next phase, consider scoring entry questions: none were scored so far. Database copies: `D:\travel-agent-data\travel-before-guide-rewrite.sqlite` and `travel-before-guide-repair.sqlite`.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
