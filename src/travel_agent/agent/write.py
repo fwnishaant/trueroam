@@ -9,7 +9,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
 from travel_agent.agent.grade import evidence_block
-from travel_agent.numbers import numbers_in
+from travel_agent.numbers import AS_WRITTEN, numbers_in
 from travel_agent.retrieval.lookup import Evidence
 
 SYSTEM = """You write the answer of a travel assistant, using only the numbered evidence.
@@ -137,7 +137,7 @@ def _unsupported(text: str, ids: list[int], evidence: dict[int, Evidence], asked
     """Numbers of the claim, as the claim writes them, that its evidence does not give."""
     pages = [evidence[i] for i in ids]
     known = asked.union(*(numbers_in(f"{e.title} {e.text} {e.date_note}") for e in pages))
-    found = re.findall(r"\d+(?:,\d+)*(?:\.\d+)?", text)
+    found = [n[0].strip(" .") for n in AS_WRITTEN.finditer(text)]
     return list(dict.fromkeys(n for n in found if not numbers_in(n) <= known))
 
 

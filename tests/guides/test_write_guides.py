@@ -181,9 +181,47 @@ def test_a_removed_claim_keeps_its_part_when_saved():
     ],
 )
 def test_a_claim_about_something_that_has_ended_is_removed(text, ended):
-    m = material(overview=[page("Understand", text)])
+    # The source words it so that the notice is not recognised there, only in the claim.
+    m = material(overview=[page("Understand", text.replace("until", "up to"))])
     draft = GuideDraft(claims=[claim("overview", text, 1)])
     guide = run(FakeClient(draft), None, m)
     assert bool(guide.unverified) is ended
     if ended:
         assert guide.unverified[0].reason == "It speaks of something that has already ended."
+
+
+def fact(name, value):
+    return Evidence(kind="fact", title=f"India: {name}", text=f"India {name}: {value}",
+                    source_url="https://w", as_of=date(2026, 12, 15))  # fmt: skip
+
+
+def test_country_facts_are_written_in_full_by_code_not_by_the_ai():
+    m = material(connect=[page("Connect", "Cafés have Wi-Fi."), fact("plug type", "Europlug"),
+                          fact("plug type", "BS 546")],
+                 emergency=[fact("emergency number", "112 (police)"),
+                            fact("emergency number", "102 (ambulance)")])  # fmt: skip
+    writer = FakeClient(GuideDraft(claims=[claim("connect", "Cafés have Wi-Fi.", 1)]))
+    checker = FakeClient(all_supported(1))
+    guide = run(writer, checker, m)
+    assert [(c.text, c.evidence_ids) for c in section(guide, "connect").claims] == [
+        ("India plug type: Europlug, BS 546.", [2, 3]), ("Cafés have Wi-Fi.", [1])]  # fmt: skip
+    assert [c.text for c in section(guide, "emergency").claims] == [
+        "India emergency number: 112 (police), 102 (ambulance)."
+    ]
+    assert "Europlug" not in writer.prompts[0] and "- emergency" not in writer.prompts[0]
+
+
+def test_an_old_notice_never_reaches_the_writer():
+    notice = "Mourning lasts until October 2026. At temples, dark colours are expected."
+    m = material(customs=[page("Respect", notice), page("Dress", f"{notice}\nTake off shoes.")])
+    writer = FakeClient(GuideDraft(claims=[]))
+    guide = run(writer, None, m)
+    assert "dark colours" not in writer.prompts[0] and "Take off shoes." in writer.prompts[0]
+    assert len(guide.evidence) == 1
+
+
+@pytest.mark.parametrize("text", ["The bus costs 110 baht.", "A ride is ₹40.", "Entry is 500 yen."])
+def test_a_claim_with_an_amount_of_money_gets_its_date_whatever_its_topic(text):
+    draft = GuideDraft(claims=[claim("overview", text, 1)])
+    guide = run(FakeClient(draft), None, material(overview=[page("Understand", text)]))
+    assert section(guide, "overview").claims[0].text == f"{text} (as of 2026-11-01)"

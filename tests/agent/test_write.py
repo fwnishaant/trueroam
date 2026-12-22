@@ -213,3 +213,22 @@ def test_a_claim_only_from_other_sites_says_so():
     assert "not an official site" in kept[0].text
     kept, _ = apply_rules(draft(2), EVIDENCE)
     assert "not an official site" not in kept[0].text
+
+
+@pytest.mark.parametrize(
+    ("text", "source", "kept"),
+    [
+        ("Trains run from 6AM to 10PM.", "Trains run from 6AM to 10PM.", True),
+        ("Trains run until 10 pm.", "Trains run until 22:00.", True),
+        ("Trains run until 10PM.", "Trains run until 10AM.", False),
+        ("It opened on 2026-10-01.", "It opened on 1 October 2026.", True),
+    ],
+)
+def test_times_in_a_claim_are_compared_as_times(text, source, kept):
+    from travel_agent.agent.write import Claim, Draft, apply_rules
+    from travel_agent.retrieval.lookup import Evidence
+
+    page = Evidence(kind="guide", title="Agra", text=source, source_url="https://g", as_of=None)
+    draft = Draft(claims=[Claim(text=text, evidence_ids=[1], topic="other")], not_found=[],
+                  declined=False)  # fmt: skip
+    assert bool(apply_rules(draft, {1: page})[0]) is kept

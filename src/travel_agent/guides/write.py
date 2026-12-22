@@ -32,6 +32,9 @@ _UNTIL = re.compile(
     re.IGNORECASE,
 )
 HISTORY_YEARS = 5  # "the capital until 1868" is history, not an old notice
+_MONEY = re.compile(
+    r"[₹¥฿$€£]\s?\d|\d\s?(baht|thb|yen|jpy|rupees?|inr|usd|dollars?)\b", re.IGNORECASE
+)
 FROM_OTHERS: list[Part] = ["checklist"]  # written from the other manual parts
 
 SYSTEM = f"""You write one part of a travel guide, using only the numbered evidence.
@@ -101,16 +104,18 @@ def write_guide(
     """Two writer calls (guide, then manual) and one check of every claim. Limits are raised."""
     evidence, owner = {}, {}  # one numbering for the whole guide, and the part of each item
     for part in [*PARTS_GUIDE, *PARTS_MANUAL]:
-        for item in material.parts[part]:
+        for item in _current(material.parts[part], today):
             evidence[len(evidence) + 1] = item
             owner[len(evidence)] = part
+    facts = _facts(evidence, owner)  # code writes these in full; the AI never sees them
+    owner = {i: part for i, part in owner.items() if evidence[i].kind != "fact"}
     kept, removed, entry_left_out = [], [], 0
     for parts in (PARTS_GUIDE, PARTS_MANUAL):
-        written = [p for p in parts if material.parts[p]]
+        written = [p for p in parts if p in owner.values()]
         if not written:
             continue  # nothing to write from: no AI call
         prompt = _prompt(material, [*written, *(p for p in parts if p in FROM_OTHERS)], owner)
-        shown = {i: e for i, e in evidence.items() if owner[i] in written}
+        shown = {i: e for i, e in evidence.items() if owner.get(i) in written}
         draft = caller.ask(prompt + evidence_block(shown), system=SYSTEM, schema=GuideDraft, keep=1)
         for claim in draft.claims:
             homes = {owner.get(i) for i in claim.evidence_ids}
@@ -130,6 +135,8 @@ def write_guide(
                 reason = "It cites evidence from another part of the guide."
                 removed.append(Removed(claim=claim, reason=reason))
                 continue
+            if _MONEY.search(claim.text):
+                claim = claim.model_copy(update={"topic": "price"})  # so it gets its date
             if _ended(claim.text, today):
                 reason = "It speaks of something that has already ended."
                 removed.append(Removed(claim=claim, reason=reason))
@@ -144,7 +151,8 @@ def write_guide(
         removed += unchecked
     sections = []
     for part in [*PARTS_GUIDE, *PARTS_MANUAL]:
-        claims = [c for c in kept if c.part == part][:PER_PART]
+        claims = [c for c in facts if c.part == part]
+        claims += [c for c in kept if c.part == part][:PER_PART]
         sections.append(GuideSection(part=part, claims=claims, not_available=not claims))
     return WrittenGuide(
         place=material.place,
@@ -187,6 +195,30 @@ def write_place(
         route,
     )
     return guide, budget
+
+
+def _facts(evidence: dict[int, Evidence], owner: dict[int, Part]) -> list[GuideClaim]:
+    """One claim for each country fact with all its values, such as every plug type."""
+    groups: dict[str, list[int]] = {}
+    for i, item in evidence.items():
+        if item.kind == "fact":
+            groups.setdefault(item.title, []).append(i)
+    claims = []
+    for title, ids in groups.items():
+        values = ", ".join(evidence[i].text.split(": ", 1)[1] for i in ids)
+        text = f"{title.replace(': ', ' ')}: {values}."
+        claims.append(GuideClaim(text=text, evidence_ids=ids, topic="other", part=owner[ids[0]]))
+    return claims
+
+
+def _current(items: list[Evidence], today: date) -> list[Evidence]:
+    """The evidence without paragraphs about something that has ended."""
+    kept = []
+    for item in items:
+        lines = [line for line in item.text.split("\n") if not _ended(line, today)]
+        if any(line.strip() for line in lines):
+            kept.append(item.model_copy(update={"text": "\n".join(lines)}))
+    return kept
 
 
 def _ended(text: str, today: date) -> bool:
