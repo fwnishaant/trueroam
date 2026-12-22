@@ -1,9 +1,10 @@
 """The `tra` command."""
 
+import json
 import sys
 import time
 from calendar import month_abbr
-from datetime import date
+from datetime import date, datetime
 from difflib import get_close_matches
 from pathlib import Path
 from typing import Annotated
@@ -707,7 +708,12 @@ BUSY_TRIES, BUSY_WAIT_S = 3, 60  # a place is written again when the service was
 
 
 @app.command("write-guides")
-def write_guides_command() -> None:
+def write_guides_command(
+    rewrite_before: Annotated[
+        datetime | None,
+        typer.Option(formats=["%Y-%m-%d"], help="Also rewrite guides written before this day."),
+    ] = None,
+) -> None:
     """Write and check the guides of the featured places and their countries. Safe to run again."""
     from travel_agent.agent.budget import LimitReached
     from travel_agent.guides.write import write_place
@@ -716,9 +722,14 @@ def write_guides_command() -> None:
     countries = chosen_countries(None)
     writer, checker = guide_clients()
     with Store(get_settings().db_path) as store:
-        for title in [*(p for places in countries.values() for p in places), *countries]:
-            if store.get_guide(title) is not None:
-                continue
+        titles = [*(p for places in countries.values() for p in places), *countries]
+        todo = [t for t in titles if store.get_guide(t) is None]
+        if rewrite_before:  # an old guide stays until its new one is saved
+            for title in (t for t in titles if t not in todo):
+                written_on = json.loads(store.get_guide(title))["written_on"]
+                if date.fromisoformat(written_on) < rewrite_before.date():
+                    todo.append(title)
+        for title in todo:
             for attempt in range(1, BUSY_TRIES + 1):
                 try:
                     made = write_place(

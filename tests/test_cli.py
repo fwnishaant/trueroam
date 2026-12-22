@@ -379,3 +379,37 @@ def test_guide_opens_by_an_old_name_in_any_letters(cli):
         store.save_guide("Mumbai", guide.model_dump_json())
     result = cli("guide", "bombay")
     assert result.exit_code == 0 and "Mumbai, India" in result.output
+
+
+def test_write_guides_rewrites_old_ones_last_and_keeps_them_until_replaced(cli, monkeypatch):
+    from datetime import date
+
+    from travel_agent.guides import write as guide_write
+    from travel_agent.providers.llm import QuotaExceeded
+
+    def guide(place, day):
+        return guide_write.WrittenGuide(
+            place=place, country="Japan", kind="place", limited=False, sections=[], unverified=[],
+            evidence={}, written_on=date(2026, 12, day), model="m", checker="c")  # fmt: skip
+
+    with Store(cli_module.get_settings().db_path) as store:
+        for place, day in [("Kyoto", 21), ("Nara", 23), ("Japan", 21)]:
+            store.save_guide(place, guide(place, day).model_dump_json())
+    monkeypatch.setattr(
+        cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
+    )
+    monkeypatch.setattr(cli_module, "guide_clients", lambda: (object(), object()))
+    monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
+    tried = []
+
+    def write(title, *args):
+        tried.append(title)
+        if title == "Osaka":
+            return None
+        raise QuotaExceeded("groq", 3600)
+
+    monkeypatch.setattr(guide_write, "write_place", write)
+    assert cli("write-guides", "--rewrite-before", "2026-12-23").exit_code == 1
+    assert tried == ["Osaka", "Kyoto"]
+    with Store(cli_module.get_settings().db_path) as store:
+        assert "2026-12-21" in store.get_guide("Kyoto")
