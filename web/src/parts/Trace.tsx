@@ -32,7 +32,7 @@ export function Trace({ answer }: { answer: AgentAnswer }) {
       )}
       <p>Claims: {answer.claims.length} of {total} kept</p>
       <p>
-        {plural(t.ai_calls, "AI call")}, {plural(t.tokens, "token")}, {plural(t.web_searches, "web search").replace("searchs", "searches")}, {t.seconds} seconds
+        {plural(t.ai_calls, "AI call")}, {plural(t.tokens, "token")}, {plural(t.web_searches, "web search").replace("searchs", "searches")}, {Math.round(t.seconds * 10) / 10} seconds
       </p>
       {t.stopped_early && <p className="warning">Stopped early: {t.stopped_early}</p>}
       <p className="models">Written by {answer.model}{answer.checker ? `, checked by ${answer.checker}` : ""}.</p>

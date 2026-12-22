@@ -69,6 +69,7 @@ _ENTRY_WORDS = re.compile(
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
     re.IGNORECASE,
 )
+_FEE = re.compile(r"\b(admission|tickets?|fees?|costs?)\b|[¥₹฿$€£]", re.IGNORECASE)
 ENTRY_DAYS = 180  # an entry rule from a page with nothing newer than this is not shown
 _NUMBER_MARK = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
@@ -116,11 +117,8 @@ def apply_rules(
         elif rules and blog and not good:
             reason = "Entry and safety rules need an official source, and only other sites had it."
             removed.append(Removed(claim=claim, reason=reason))
-        elif is_entry(claim) and (newest := _old(sources, evidence)):
-            reason = (
-                f"The newest date on its source is {newest}, so this entry rule may have changed."
-            )
-            removed.append(Removed(claim=claim, reason=reason))
+        elif is_entry(claim) and (old := _old(sources, evidence)):
+            removed.append(Removed(claim=claim, reason=f"{old} Check the official pages."))
         elif wrong := _unsupported(text, [*ids, *sources], evidence, asked):
             reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
@@ -133,22 +131,28 @@ def apply_rules(
 
 
 def is_entry(claim: Claim) -> bool:
-    """The AI chooses the topic, so entry rules are also found by their words."""
-    return claim.topic == "entry" or bool(_ENTRY_WORDS.search(claim.text))
+    """The AI chooses the topic, so entry rules, and entry fees of sights, are found by words."""
+    if _ENTRY_WORDS.search(claim.text):
+        return True
+    return claim.topic == "entry" and not _FEE.search(claim.text)
 
 
 def _old(ids: list[int], evidence: dict[int, Evidence]) -> str:
-    """The newest date on the pages, if every page has a date and none is recent."""
-    newest = []
-    for page in (evidence[i] for i in ids if evidence[i].fetched):
+    """Why an entry rule from these sources may be old. Empty when one page is recent."""
+    pages, newest = [evidence[i] for i in ids if evidence[i].fetched], []
+    for page in pages:
         limit = page.fetched - timedelta(days=ENTRY_DAYS)
-        read = (page.fetched.year, page.fetched.month)
-        dates = [(month_of(d), d) for d in page.dates_in_text]
-        past = [d for d in dates if d[0] <= read]  # a later date is a plan, not an update
-        if not dates or (past and max(past)[0] >= (limit.year, limit.month)):
+        read = (page.fetched.year, page.fetched.month)  # a later date is a plan, not an update
+        past = [(m, d) for d in page.dates_in_text if (m := month_of(d)) <= read]
+        if past and max(past)[0] >= (limit.year, limit.month):
             return ""
-        newest.append(max(past or dates))
-    return max(newest)[1] if newest else ""
+        newest += past
+    if newest:
+        date_shown = max(newest)[1]
+        return (
+            f"The newest date on its source is {date_shown}, so this entry rule may have changed."
+        )
+    return "Its source does not say when this entry rule was checked, so it may be old."
 
 
 def decline_reason(draft: Draft, removed: list[Removed]) -> str:

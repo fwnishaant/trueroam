@@ -460,8 +460,12 @@ def test_each_finished_step_is_reported(make):
 def test_an_answer_with_an_entry_rule_says_to_confirm_it(make):
     from travel_agent.agent.graph import CONFIRM_ENTRY
 
-    rule = Draft(claims=[{"text": "Indians need a visa.", "evidence_ids": [1], "topic": "other"}],
-                 not_found=[], declined=False)  # fmt: skip
+    def web(query, domains):
+        return [WebResult(url="https://mofa.go.jp/1", title="Visa", fetched_at=NOW,
+                          content="1 December 2026: Indians need a visa.")]  # fmt: skip
+
+    rule = draft(1, text="Indians need a visa.", topic="entry")
+    step = WEB | {"topic": "entry"}
     checker = FakeClient(verdicts("supported"))
-    result = ask("x", make(plan(GUIDE), grade(1), rule, checker=checker))
+    result = ask("x", make(plan(step), grade(1), rule, web=web, checker=checker))
     assert result.claims and result.warnings == [CONFIRM_ENTRY]

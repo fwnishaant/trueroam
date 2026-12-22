@@ -13,7 +13,7 @@ test("a disputed claim shows the other source, removed claims show their reasons
 });
 
 test("the trace shows the plan, searches, rejected evidence and the cost", () => {
-  render(<Trace answer={answer} />);
+  render(<Trace answer={{ ...answer, trace: { ...answer.trace, seconds: 11.200000000034459 } }} />);
   expect(screen.getByText(/Kinkaku-ji entry fee/)).toBeTruthy();
   expect(screen.getByText("Searched the web: Kinkaku-ji fee")).toBeTruthy();
   expect(screen.getByText(/\[3\] About Nara, not Kyoto\./)).toBeTruthy();

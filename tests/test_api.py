@@ -17,8 +17,6 @@ from travel_agent.guides.write import WrittenGuide
 from travel_agent.providers.llm import ProviderError
 from travel_agent.store import Store
 
-NOW = date.today()
-
 
 def answer_to(question):
     trace = Trace(plan=Plan(kind="out_of_scope"), notes=[], rejected=[], removed=[], ai_calls=1,
@@ -100,7 +98,7 @@ def test_a_district_guide_opens_by_its_title_with_a_slash(api):
     assert client.get("/api/guides/Kyoto%2FEast").json()["place"] == "Kyoto/East"
     client.post("/api/latest/Kyoto%2FEast", json={"passport": "Indian"})
     assert calls["asked"] == [
-        f"What are the entry rules for Indian passport holders visiting Japan in {NOW:%B %Y}?"
+        "What are the entry rules for Indian passport holders visiting Japan?"
     ]
 
 
@@ -138,7 +136,7 @@ def test_check_latest_asks_the_entry_question(api):
     response = client.post("/api/latest/Kyoto", json={"passport": "Indian"})
     assert response.json()["question"] == calls["asked"][0]
     assert calls["asked"] == [
-        f"What are the entry rules for Indian passport holders visiting Japan in {NOW:%B %Y}?"
+        "What are the entry rules for Indian passport holders visiting Japan?"
     ]
 
 

@@ -51,7 +51,8 @@ def test_a_blank_claim_is_removed():
 def test_a_visa_claim_needs_more_than_a_blog(topic):
     assert rules(claim(3, topic=topic))[0] == []
     assert rules(claim(8, topic=topic))[0] == []  # a calculation does not hide the blog
-    for good in ([2], [5], [1], [3, 2]):
+    # An entry rule also needs a recent page, so a guide or an undated page is not enough.
+    for good in ([4], [3, 4]) if topic == "entry" else ([2], [5], [1], [3, 2]):
         assert len(rules(claim(*good, topic=topic))[0]) == 1
 
 
@@ -76,7 +77,7 @@ def test_a_visa_claim_is_found_even_with_the_wrong_topic():
         ([7], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
     ],
 )
-@pytest.mark.parametrize("topic", ["price", "hours", "entry"])
+@pytest.mark.parametrize("topic", ["price", "hours"])
 def test_changing_facts_show_their_date(topic, ids, shown):
     (kept,), _ = rules(claim(*ids, topic=topic))
     assert kept.text == f"It is so. {shown}"
@@ -252,7 +253,8 @@ def test_an_entry_rule_from_an_old_page_is_not_shown(topic):
     kept, removed = entry_rule(topic, entry_page("28 June 2024", "31 December 2024"))
     assert not kept
     assert removed[0].reason == (
-        "The newest date on its source is 31 December 2024, so this entry rule may have changed."
+        "The newest date on its source is 31 December 2024, so this entry rule may have changed. "
+        "Check the official pages."
     )
 
 
@@ -260,11 +262,10 @@ def test_an_entry_rule_from_an_old_page_is_not_shown(topic):
     "pages",
     [
         [entry_page("28 June 2024", "1 September 2026")],
-        [entry_page()],  # no date: shown, with "no date found"
         [entry_page("28 June 2024"), entry_page("October 2026")],
     ],
 )
-def test_an_entry_rule_from_a_recent_or_undated_page_is_shown(pages):
+def test_an_entry_rule_from_a_recent_page_is_shown(pages):
     assert entry_rule("entry", *pages)[0]
 
 
@@ -289,3 +290,26 @@ def test_the_month_of_a_date_as_a_page_writes_it(written, month):
     from travel_agent.agent.sources import dates_in, month_of
 
     assert dates_in(f"On {written} .") == [written] and month_of(written) == month
+
+
+def test_an_entry_rule_from_a_page_without_a_date_is_not_shown():
+    guide = Evidence(kind="guide", title="Thailand > Get in", text="60 days without a visa.",
+                     source_url="https://g", as_of=date(2026, 12, 1))  # fmt: skip
+    for source in (entry_page(), guide):
+        kept, removed = entry_rule("entry", source)
+        assert not kept and removed[0].reason == (
+            "Its source does not say when this entry rule was checked, so it may be old. "
+            "Check the official pages."
+        )
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["Entry to the castle costs ¥500.", "The entry fee is 500 yen.", "Admission is free."],
+)
+def test_an_entry_fee_is_not_an_entry_rule(text):
+    source = Evidence(kind="guide", title="Castle", text=text, source_url="https://g",
+                      as_of=date(2024, 5, 1))  # fmt: skip
+    draft = Draft(claims=[Claim(text=text, evidence_ids=[1], topic="entry")], not_found=[],
+                  declined=False)  # fmt: skip
+    assert apply_rules(draft, {1: source})[0]
