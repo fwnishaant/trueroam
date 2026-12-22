@@ -166,3 +166,24 @@ def test_a_removed_claim_keeps_its_part_when_saved():
     bad = GuideDraft(claims=[claim("overview", "Kyoto was the capital for 900 years.", 1)])
     saved = run(FakeClient(bad, GuideDraft(claims=[])), None).model_dump_json()
     assert WrittenGuide.model_validate_json(saved).unverified[0].part == "overview"
+
+
+@pytest.mark.parametrize(
+    ("text", "ended"),
+    [
+        ("Wear dark colours during the mourning period until October 2026.", True),
+        ("The hall is closed until 2025.", True),
+        ("The hall is closed until 20 December 2026.", True),
+        ("The hall is closed until December 2026.", False),
+        ("The hall is closed until 2027.", False),
+        ("The bus runs until 22:00.", False),
+        ("Kyoto was the capital until 1868.", False),
+    ],
+)
+def test_a_claim_about_something_that_has_ended_is_removed(text, ended):
+    m = material(overview=[page("Understand", text)])
+    draft = GuideDraft(claims=[claim("overview", text, 1)])
+    guide = run(FakeClient(draft), None, m)
+    assert bool(guide.unverified) is ended
+    if ended:
+        assert guide.unverified[0].reason == "It speaks of something that has already ended."

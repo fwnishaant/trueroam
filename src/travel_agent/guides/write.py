@@ -1,6 +1,7 @@
 """The writer turns a place's material into short claims, checked like answers."""
 
 import re
+from calendar import month_name
 from datetime import date
 from typing import Literal
 
@@ -26,6 +27,11 @@ _ENTRY_WORDS = re.compile(
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
     re.IGNORECASE,
 )
+_UNTIL = re.compile(
+    rf"\b(?:until|till|through)\s+(?:(\d{{1,2}})\s+)?(?:({'|'.join(month_name[1:])})\s+)?(\d{{4}})\b",
+    re.IGNORECASE,
+)
+HISTORY_YEARS = 5  # "the capital until 1868" is history, not an old notice
 FROM_OTHERS: list[Part] = ["checklist"]  # written from the other manual parts
 
 SYSTEM = f"""You write one part of a travel guide, using only the numbered evidence.
@@ -124,6 +130,10 @@ def write_guide(
                 reason = "It cites evidence from another part of the guide."
                 removed.append(Removed(claim=claim, reason=reason))
                 continue
+            if _ended(claim.text, today):
+                reason = "It speaks of something that has already ended."
+                removed.append(Removed(claim=claim, reason=reason))
+                continue
             good, bad = apply_rules(Draft(claims=[claim], not_found=[], declined=False), evidence)
             kept += good
             removed += bad
@@ -177,6 +187,16 @@ def write_place(
         route,
     )
     return guide, budget
+
+
+def _ended(text: str, today: date) -> bool:
+    """An old notice, such as "closed until October 2026" read in December 2026."""
+    for day, month, year in _UNTIL.findall(text):
+        number = list(month_name).index(month.capitalize()) if month else 12
+        end = (int(year), number, int(day or 31))
+        if today.year - HISTORY_YEARS <= end[0] and end < (today.year, today.month, today.day):
+            return True
+    return False
 
 
 def _prompt(material: Material, parts: list[Part], owner: dict[int, Part]) -> str:
