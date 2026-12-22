@@ -6,6 +6,7 @@ import queue
 import threading
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
+from datetime import date
 from difflib import get_close_matches
 from pathlib import Path
 
@@ -117,7 +118,11 @@ def create_app(parts: ApiParts) -> FastAPI:
         with Store(parts.db_path) as store:
             country = found(title, store).country
         passport = body.passport.strip()
-        question = f"What are the entry rules for {passport} passport holders visiting {country}?"
+        # The month helps the web search find the newest rules.
+        question = (
+            f"What are the entry rules for {passport} passport holders visiting {country} "
+            f"in {date.today():%B %Y}?"
+        )
         with one_at_a_time:
             try:
                 return parts.answer(question, lambda step: None)

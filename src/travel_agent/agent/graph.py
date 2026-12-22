@@ -17,7 +17,15 @@ from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import Rejection, grade
 from travel_agent.agent.plan import STOPPED, Plan, Step, make_plan
 from travel_agent.agent.sources import Sources
-from travel_agent.agent.write import Claim, Draft, Removed, apply_rules, decline_reason, write
+from travel_agent.agent.write import (
+    Claim,
+    Draft,
+    Removed,
+    apply_rules,
+    decline_reason,
+    is_entry,
+    write,
+)
 from travel_agent.baseline import BaselineAnswer, BaselineReply
 from travel_agent.providers.llm import BadReply, LLMClient, ProviderError
 from travel_agent.providers.search import WebResult
@@ -29,6 +37,10 @@ NOT_GRADED = "The evidence could not be checked, so there is no answer. These so
 NOT_WRITTEN = "The answer could not be written. These sources were found."
 NOT_CHECKED = "The answer could not be checked, so only the sources found are shown."
 NO_CHECKER = "Claims were not checked by a second model."
+CONFIRM_ENTRY = (
+    "Entry rules change often. Confirm this with the embassy or the official visa site before you "
+    "book."
+)
 
 
 @dataclass
@@ -134,6 +146,7 @@ def ask(
     graph = _graph(parts, limits, caller, sources, checker, progress)
     with tracing_context(enabled=False):  # nothing is sent to LangSmith
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
+    entry = any(is_entry(c) for c in end.get("claims", []))
     return AgentAnswer(
         question=question,
         claims=end.get("claims", []),
@@ -159,7 +172,12 @@ def ask(
         web_failed=sources.web_error is not None,
         warnings=list(
             dict.fromkeys(
-                [*caller.notes, *(checker.notes if checker else []), *end.get("warnings", [])]
+                [
+                    *caller.notes,
+                    *(checker.notes if checker else []),
+                    *end.get("warnings", []),
+                    *([CONFIRM_ENTRY] if entry else []),
+                ]
             )
         ),
     )

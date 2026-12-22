@@ -40,6 +40,9 @@ _THAI_MONTH = (
     r"ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.|"
     r"มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม"
 )
+_ENGLISH_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+_THAI_NAMES = _THAI_MONTH.replace("\\", "").split("|")
+_THAI_SHORT, _THAI_LONG = _THAI_NAMES[:12], _THAI_NAMES[12:]
 _DATE = re.compile(
     rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {_MONTH},? \d{{4}}\b"
     rf"|\b{_MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}\b"
@@ -55,6 +58,21 @@ _DATE = re.compile(
 def dates_in(text: str) -> list[str]:
     """Dates as the page writes them, each once."""
     return list(dict.fromkeys(m.group() for m in _DATE.finditer(text)))
+
+
+def month_of(written: str) -> tuple[int, int]:
+    """The year and month of a date that dates_in found."""
+    text = written.casefold()
+    if era := re.match(r"(令和|平成)(\d+)年(\d+)", text):
+        return {"令和": 2018, "平成": 1988}[era[1]] + int(era[2]), int(era[3])
+    year = int(re.search(r"(?:19|20|2[45])\d\d", text)[0])
+    for names in (_ENGLISH_MONTHS, _THAI_SHORT, _THAI_LONG):
+        for number, name in enumerate(names, 1):
+            if name in text:
+                return year - 543 if names is not _ENGLISH_MONTHS else year, number
+    parts = [int(n) for n in re.findall(r"\d+", text)]
+    first, second = (parts[1], parts[2]) if parts[0] == year else (parts[1], parts[0])
+    return year, first if first <= 12 else second  # 31/08/2026, and 08/31/2026 where it must be
 
 
 def _host(url: str) -> str:

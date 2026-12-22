@@ -455,3 +455,13 @@ def test_each_finished_step_is_reported(make):
     parts = make(plan(GUIDE), grade(1), draft(1), checker=FakeClient(verdicts("supported")))
     ask("x", parts, progress=steps.append)
     assert steps == ["plan", "search", "grade", "calculate", "write", "check"]
+
+
+def test_an_answer_with_an_entry_rule_says_to_confirm_it(make):
+    from travel_agent.agent.graph import CONFIRM_ENTRY
+
+    rule = Draft(claims=[{"text": "Indians need a visa.", "evidence_ids": [1], "topic": "other"}],
+                 not_found=[], declined=False)  # fmt: skip
+    checker = FakeClient(verdicts("supported"))
+    result = ask("x", make(plan(GUIDE), grade(1), rule, checker=checker))
+    assert result.claims and result.warnings == [CONFIRM_ENTRY]

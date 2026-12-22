@@ -232,3 +232,60 @@ def test_times_in_a_claim_are_compared_as_times(text, source, kept):
     draft = Draft(claims=[Claim(text=text, evidence_ids=[1], topic="other")], not_found=[],
                   declined=False)  # fmt: skip
     assert bool(apply_rules(draft, {1: page})[0]) is kept
+
+
+def entry_page(*dates, site="official"):
+    return Evidence(kind="web", title="MFA", text="Visitors may stay 60 days without a visa.",
+                    source_url="https://mfa.go.th", as_of=None, fetched=date(2026, 12, 22),
+                    site=site, dates_in_text=list(dates))  # fmt: skip
+
+
+def entry_rule(topic, *pages):
+    text = "Visitors may stay 60 days without a visa."
+    rule = Claim(text=text, evidence_ids=list(range(1, len(pages) + 1)), topic=topic)
+    draft = Draft(claims=[rule], not_found=[], declined=False)
+    return apply_rules(draft, dict(enumerate(pages, 1)))
+
+
+@pytest.mark.parametrize("topic", ["entry", "other"])
+def test_an_entry_rule_from_an_old_page_is_not_shown(topic):
+    kept, removed = entry_rule(topic, entry_page("28 June 2024", "31 December 2024"))
+    assert not kept
+    assert removed[0].reason == (
+        "The newest date on its source is 31 December 2024, so this entry rule may have changed."
+    )
+
+
+@pytest.mark.parametrize(
+    "pages",
+    [
+        [entry_page("28 June 2024", "1 September 2026")],
+        [entry_page()],  # no date: shown, with "no date found"
+        [entry_page("28 June 2024"), entry_page("October 2026")],
+    ],
+)
+def test_an_entry_rule_from_a_recent_or_undated_page_is_shown(pages):
+    assert entry_rule("entry", *pages)[0]
+
+
+def test_a_date_after_the_page_was_read_does_not_make_it_new():
+    assert not entry_rule("entry", entry_page("28 June 2024", "31 December 2027"))[0]
+
+
+@pytest.mark.parametrize(
+    ("written", "month"),
+    [
+        ("4 July 2024", (2024, 7)),
+        ("Sept 3, 2026", (2026, 9)),
+        ("2026-08-31", (2026, 8)),
+        ("31/08/2026", (2026, 8)),
+        ("31 สิงหาคม 2569", (2026, 8)),
+        ("31 ส.ค. 2569", (2026, 8)),
+        ("2026年8月31日", (2026, 8)),
+        ("令和8年8月", (2026, 8)),
+    ],
+)
+def test_the_month_of_a_date_as_a_page_writes_it(written, month):
+    from travel_agent.agent.sources import dates_in, month_of
+
+    assert dates_in(f"On {written} .") == [written] and month_of(written) == month

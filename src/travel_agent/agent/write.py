@@ -1,7 +1,7 @@
 """Writes the answer as separate claims, and applies the rules that the AI cannot skip."""
 
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Literal
 
 from pydantic import BaseModel
@@ -9,6 +9,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
 from travel_agent.agent.grade import evidence_block
+from travel_agent.agent.sources import month_of
 from travel_agent.numbers import AS_WRITTEN, numbers_in
 from travel_agent.retrieval.lookup import Evidence
 
@@ -61,6 +62,14 @@ _RULE_WORDS = re.compile(
     r"arrival cards?|overstay\w*|landmines?|(un)?safe|safety|danger\w*|vaccin\w*|malaria)\b",
     re.IGNORECASE,
 )
+# Visa rules by their words ("Visa or MasterCard" is the card, not a visa).
+_ENTRY_WORDS = re.compile(
+    r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
+    r"immigration|entry (permission|permit|card)s?|residence cards?|"
+    r"shore pass(es)?|admission is refused|overstay\w*)\b",
+    re.IGNORECASE,
+)
+ENTRY_DAYS = 180  # an entry rule from a page with nothing newer than this is not shown
 _NUMBER_MARK = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
@@ -107,6 +116,11 @@ def apply_rules(
         elif rules and blog and not good:
             reason = "Entry and safety rules need an official source, and only other sites had it."
             removed.append(Removed(claim=claim, reason=reason))
+        elif is_entry(claim) and (newest := _old(sources, evidence)):
+            reason = (
+                f"The newest date on its source is {newest}, so this entry rule may have changed."
+            )
+            removed.append(Removed(claim=claim, reason=reason))
         elif wrong := _unsupported(text, [*ids, *sources], evidence, asked):
             reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
@@ -116,6 +130,25 @@ def apply_rules(
             update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
             kept.append(claim.model_copy(update=update))
     return kept, removed
+
+
+def is_entry(claim: Claim) -> bool:
+    """The AI chooses the topic, so entry rules are also found by their words."""
+    return claim.topic == "entry" or bool(_ENTRY_WORDS.search(claim.text))
+
+
+def _old(ids: list[int], evidence: dict[int, Evidence]) -> str:
+    """The newest date on the pages, if every page has a date and none is recent."""
+    newest = []
+    for page in (evidence[i] for i in ids if evidence[i].fetched):
+        limit = page.fetched - timedelta(days=ENTRY_DAYS)
+        read = (page.fetched.year, page.fetched.month)
+        dates = [(month_of(d), d) for d in page.dates_in_text]
+        past = [d for d in dates if d[0] <= read]  # a later date is a plan, not an update
+        if not dates or (past and max(past)[0] >= (limit.year, limit.month)):
+            return ""
+        newest.append(max(past or dates))
+    return max(newest)[1] if newest else ""
 
 
 def decline_reason(draft: Draft, removed: list[Removed]) -> str:

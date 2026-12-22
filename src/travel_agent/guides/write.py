@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from travel_agent.agent.budget import Budget, Caller, Limits
 from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import evidence_block
-from travel_agent.agent.write import Claim, Draft, Removed, apply_rules
+from travel_agent.agent.write import Claim, Draft, Removed, apply_rules, is_entry
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material, Part, gather
 from travel_agent.guides.plans import DayPlan, day_plans, route_for, sights_of
 from travel_agent.retrieval.lookup import Evidence
@@ -19,14 +19,6 @@ from travel_agent.store import Store
 GUIDE_LIMITS = Limits(ai_calls=12, tokens=80_000, web_searches=0, seconds=900)
 PER_PART = 6
 LIVE_ONLY: list[Part] = ["entry"]  # changes too often to write in advance: "Check latest"
-# Guides put visa rules under "Get in", so entry claims are also found by their words
-# ("Visa or MasterCard" is the card, not a visa).
-_ENTRY_WORDS = re.compile(
-    r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
-    r"immigration|entry (permission|permit|card)s?|residence cards?|"
-    r"shore pass(es)?|admission is refused|overstay\w*)\b",
-    re.IGNORECASE,
-)
 _UNTIL = re.compile(
     rf"\b(?:until|till|through)\s+(?:(\d{{1,2}})\s+)?(?:({'|'.join(month_name[1:])})\s+)?(\d{{4}})\b",
     re.IGNORECASE,
@@ -124,7 +116,7 @@ def write_guide(
             allowed = shown if claim.part in FROM_OTHERS else {
                 i: e for i, e in shown.items() if owner[i] == claim.part
             }  # fmt: skip
-            if claim.topic == "entry" or _ENTRY_WORDS.search(claim.text):
+            if is_entry(claim):  # guides put visa rules under "Get in" too
                 entry_left_out += 1  # old rules are never shown, not even as removed
                 continue
             if (
