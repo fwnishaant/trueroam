@@ -2,16 +2,10 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import * as api from "../api";
 import { Answer } from "../parts/Answer";
-import { Claims } from "../parts/Claims";
+import { Claims, PARTS } from "../parts/Claims";
 import { Sources } from "../parts/Sources";
 
 export const CREDIT = "Text from Wikivoyage (CC BY-SA 4.0), climate from Open-Meteo (CC BY 4.0), facts from Wikidata (CC0).";
-const PARTS: Record<string, string> = {
-  overview: "Overview", best_months: "Best months", sights: "Sights", food: "Food", stay: "Where to stay",
-  entry: "Entry", arrival: "Getting there", getting_around: "Getting around", money: "Money",
-  connect: "Phone and power", customs: "Customs", safety: "Safety", health: "Health",
-  emergency: "Emergency", checklist: "Checklist",
-};
 
 export function Guides() {
   const { title } = useParams();
@@ -23,14 +17,20 @@ function Search() {
   const [places, setPlaces] = useState<api.Places | null>(null);
   useEffect(() => {
     if (!q.trim()) return setPlaces(null);
-    const wait = setTimeout(() => api.findPlaces(q).then(setPlaces, () => setPlaces(null)), 250);
-    return () => clearTimeout(wait);
+    let current = true; // a slow old reply never replaces a newer one
+    const show = (found: api.Places | null) => current && setPlaces(found);
+    const wait = setTimeout(() => api.findPlaces(q).then(show, () => show(null)), 250);
+    return () => {
+      current = false;
+      clearTimeout(wait);
+    };
   }, [q]);
   return (
     <main>
       <h1>Guides</h1>
       <label htmlFor="place">Place</label>
       <input id="place" value={q} onChange={(e) => setQ(e.target.value)} />
+      <p role="status">{places && (places.matches.length === 0 ? "No place found" : places.matches.length === 1 ? "1 place found" : `${places.matches.length} places found`)}</p>
       {places && places.matches.length > 0 && (
         <ul>
           {places.matches.map((m) => (
@@ -38,15 +38,10 @@ function Search() {
           ))}
         </ul>
       )}
-      {places && places.matches.length === 0 && (
-        <>
-          <p>No place found</p>
-          {places.suggestions.length > 0 && (
-            <ul>
-              {places.suggestions.map((s) => <li key={s}><Link to={`/guides/${encodeURIComponent(s)}`}>{s}</Link></li>)}
-            </ul>
-          )}
-        </>
+      {places && places.matches.length === 0 && places.suggestions.length > 0 && (
+        <ul>
+          {places.suggestions.map((s) => <li key={s}><Link to={`/guides/${encodeURIComponent(s)}`}>{s}</Link></li>)}
+        </ul>
       )}
     </main>
   );
@@ -132,7 +127,8 @@ function Latest({ title }: { title: string }) {
       <label htmlFor="passport">Passport</label>
       <input id="passport" placeholder="Indian" value={passport} onChange={(e) => setPassport(e.target.value)} />
       <button type="button" disabled={busy || passport.trim().length < 2} onClick={check}>Check latest</button>
-      {error && <p className="warning">{error}</p>}
+      <p role="status">{busy && "Looking up the rules… this can take a few minutes if another question is running."}</p>
+      {error && <p className="warning" role="alert">{error}</p>}
       {answer && <Answer answer={answer} />}
     </div>
   );

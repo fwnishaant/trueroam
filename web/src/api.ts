@@ -9,7 +9,7 @@ export type Evidence = {
   site: string | null;
 };
 export type Claim = { text: string; evidence_ids: number[]; topic: string; label: "supported" | "disputed"; other_ids: number[] };
-export type Removed = { claim: Claim; reason: string };
+export type Removed = { claim: Claim; reason: string; part?: string | null };
 export type Step = { question: string; source: string; places: string[]; months: number[]; topic: string };
 export type Trace = {
   plan: { kind: string; message: string; steps: Step[] };

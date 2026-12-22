@@ -4,7 +4,7 @@ import { Answer } from "../parts/Answer";
 
 export const PRIVACY = "Your question and the sources found are sent to Google Gemini, Groq and Tavily.";
 const STEPS: Record<string, string> = {
-  plan: "Planned", search: "Searched", grade: "Graded the evidence", again: "Searched again",
+  waiting: "Waiting for another question or guide to finish", plan: "Planned", search: "Searched", grade: "Graded the evidence", again: "Searched again",
   calculate: "Calculated", write: "Wrote the answer", check: "Checked the claims",
 };
 
@@ -44,7 +44,8 @@ export function Ask() {
           {steps.map((s, n) => <li key={n}>{s}</li>)}
         </ol>
       )}
-      {error && <p className="warning">{error}</p>}
+      <p role="status">{busy ? `Working: ${steps.at(-1) ?? "starting"}` : answer ? "Answer ready" : ""}</p>
+      {error && <p className="warning" role="alert">{error}</p>}
       {answer && <Answer answer={answer} />}
     </main>
   );

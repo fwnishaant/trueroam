@@ -1,5 +1,7 @@
 import json
 import logging
+import threading
+import time
 from datetime import date
 
 import pytest
@@ -12,6 +14,7 @@ from travel_agent.agent.graph import AgentAnswer, Trace
 from travel_agent.agent.plan import Plan
 from travel_agent.api import WRITE_HINT, ApiParts, create_app
 from travel_agent.guides.write import WrittenGuide
+from travel_agent.providers.llm import ProviderError
 from travel_agent.store import Store
 
 
@@ -161,6 +164,72 @@ def test_a_closed_stream_does_not_crash_and_keeps_the_limits(api, caplog):
         assert client.post("/api/ask", json={"question": "y"}).status_code == 200
     assert calls["asked"] == ["x", "y"] and calls["steps"] == 6  # the first one still finished
     assert not [r for r in caplog.records if r.levelno >= logging.ERROR]
+
+
+def waits_for(check):
+    for _ in range(200):
+        if check():
+            return True
+        time.sleep(0.02)
+    return False
+
+
+@pytest.fixture
+def busy(tmp_path):
+    """A real server whose first question runs until `go` is set."""
+    import uvicorn
+
+    asked, go = [], threading.Event()
+
+    def answer(question, progress):
+        asked.append(question)
+        if question == "first":
+            go.wait(10)
+        progress("plan")
+        return answer_to(question)
+
+    parts = ApiParts(db_path=tmp_path / "t.sqlite", answer=answer, write=None, reports=tmp_path,
+                     results=[])  # fmt: skip
+    config = uvicorn.Config(create_app(parts), host="127.0.0.1", port=0, log_level="error")
+    server = uvicorn.Server(config)
+    thread = threading.Thread(target=server.run)
+    thread.start()
+    assert waits_for(lambda: server.started)
+    port = server.servers[0].sockets[0].getsockname()[1]
+    yield f"http://127.0.0.1:{port}/api/ask", asked, go
+    go.set()
+    server.should_exit = True
+    thread.join(10)
+
+
+def test_a_waiting_question_says_so_and_is_dropped_when_its_page_closes(busy):
+    import httpx
+
+    url, asked, go = busy
+    with httpx.Client(timeout=10) as web, web.stream("POST", url, json={"question": "first"}):
+        assert waits_for(lambda: asked == ["first"])
+        with web.stream("POST", url, json={"question": "closed"}) as closed:
+            lines = closed.iter_lines()
+            assert [next(lines), next(lines)] == [
+                "event: progress", 'data: {"step": "waiting"}']  # fmt: skip
+        time.sleep(0.5)  # the server notices the closed page
+        go.set()
+        third = web.post(url, json={"question": "third"})
+    assert events(third.text)[-1][0] == "answer"
+    assert asked == ["first", "third"]
+
+
+def test_check_latest_says_why_it_could_not_answer(tmp_path):
+    def answer(question, progress):
+        raise ProviderError("groq is busy.")
+
+    path = tmp_path / "travel.sqlite"
+    with Store(path) as store:
+        store.replace_guides("Japan", [make_guide()])
+    parts = ApiParts(db_path=path, answer=answer, write=None, reports=tmp_path, results=[])
+    client = TestClient(create_app(parts), base_url="http://127.0.0.1:8765")
+    response = client.post("/api/latest/Kyoto", json={"passport": "Indian"})
+    assert response.status_code == 503 and response.json() == {"detail": "groq is busy."}
 
 
 def test_a_long_question_is_refused(api):

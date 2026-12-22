@@ -362,3 +362,20 @@ def test_write_guides_waits_out_a_busy_service_and_tries_the_place_again(cli, mo
     monkeypatch.setattr(guide_write, "write_place", busy_then_done)
     result = cli("write-guides")
     assert tries == ["Kyoto", "Kyoto", "Japan"] and 60 in waits and result.exit_code == 0
+
+
+def test_guide_opens_by_an_old_name_in_any_letters(cli):
+    from datetime import date
+
+    from travel_agent.guides.write import WrittenGuide
+
+    guide = WrittenGuide(place="Mumbai", country="India", kind="place", limited=False, sections=[],
+                         unverified=[], evidence={}, written_on=date(2026, 12, 23), model="m",
+                         checker="c")  # fmt: skip
+    with Store(cli_module.get_settings().db_path) as store:
+        store.replace_guides(
+            "India", [make_guide(title="Mumbai", page_id=9, other_titles=["Bombay"])]
+        )
+        store.save_guide("Mumbai", guide.model_dump_json())
+    result = cli("guide", "bombay")
+    assert result.exit_code == 0 and "Mumbai, India" in result.output

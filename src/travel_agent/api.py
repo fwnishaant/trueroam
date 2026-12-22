@@ -1,9 +1,10 @@
 """The local API behind the web pages. It listens only on this computer."""
 
+import asyncio
 import json
 import queue
 import threading
-from collections.abc import Callable, Iterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
 from difflib import get_close_matches
 from pathlib import Path
@@ -118,14 +119,22 @@ def create_app(parts: ApiParts) -> FastAPI:
         passport = body.passport.strip()
         question = f"What are the entry rules for {passport} passport holders visiting {country}?"
         with one_at_a_time:
-            return parts.answer(question, lambda step: None)
+            try:
+                return parts.answer(question, lambda step: None)
+            except (LimitReached, ProviderError) as error:
+                raise HTTPException(503, str(error)) from None
 
     @app.post("/api/ask")
     def ask(body: Question) -> StreamingResponse:
         events: queue.Queue = queue.Queue()
+        closed = threading.Event()
 
         def work() -> None:
+            if one_at_a_time.locked():
+                events.put(("progress", {"step": "waiting"}))
             with one_at_a_time:
+                if closed.is_set():
+                    return  # the page closed while the question waited: spend nothing
                 try:
                     reply = parts.answer(
                         body.question, lambda s: events.put(("progress", {"step": s}))
@@ -136,13 +145,20 @@ def create_app(parts: ApiParts) -> FastAPI:
 
         threading.Thread(target=work, daemon=True).start()
 
-        def stream() -> Iterator[str]:
-            # A closed page stops this loop only; the question finishes inside its limits.
-            while True:
-                name, data = events.get()
-                yield f"event: {name}\ndata: {json.dumps(data)}\n\n"
-                if name != "progress":
-                    return
+        async def stream() -> AsyncIterator[str]:
+            # A closed page ends this loop. A question already running finishes inside its limits.
+            try:
+                while True:
+                    try:
+                        name, data = events.get_nowait()
+                    except queue.Empty:
+                        await asyncio.sleep(0.1)
+                        continue
+                    yield f"event: {name}\ndata: {json.dumps(data)}\n\n"
+                    if name != "progress":
+                        return
+            finally:
+                closed.set()
 
         return StreamingResponse(stream(), media_type="text/event-stream")
 

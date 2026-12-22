@@ -1,5 +1,11 @@
 import type { Claim, Removed } from "../api";
 
+export const PARTS: Record<string, string> = {
+  overview: "Overview", best_months: "Best months", sights: "Sights", food: "Food", stay: "Where to stay",
+  entry: "Entry", arrival: "Getting there", getting_around: "Getting around", money: "Money",
+  connect: "Phone and power", customs: "Customs", safety: "Safety", health: "Health",
+  emergency: "Emergency", checklist: "Checklist",
+};
 const marks = (ids: number[]) => ids.map((i) => `[${i}]`).join(" ");
 
 export function Claims({ claims, unverified = [] }: { claims: Claim[]; unverified?: Removed[] }) {
@@ -24,7 +30,7 @@ export function Claims({ claims, unverified = [] }: { claims: Claim[]; unverifie
           <ul>
             {unverified.map((r, n) => (
               <li key={n}>
-                {r.claim.text} — {r.reason}
+                {r.part ? `${PARTS[r.part] ?? r.part}: ` : ""}{r.claim.text} — {r.reason}
               </li>
             ))}
           </ul>

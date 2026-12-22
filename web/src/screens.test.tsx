@@ -89,3 +89,46 @@ test("another place is written only after pressing Write it now", async () => {
   expect(await screen.findByText("Limited information")).toBeTruthy();
   expect(write).toHaveBeenCalledWith("Kyoto");
 });
+
+test("a question that waits says so, and errors are announced", async () => {
+  let fail = (_: Error) => {};
+  vi.spyOn(api, "ask").mockImplementation((_q, onStep) => {
+    onStep("waiting");
+    return new Promise((_, reject) => { fail = reject; });
+  });
+  render(<Ask />);
+  fireEvent.change(screen.getByLabelText("Question"), { target: { value: "x" } });
+  fireEvent.click(screen.getByRole("button", { name: "Ask" }));
+  await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Working: Waiting for another question or guide to finish"));
+  fail(new Error("The limit was reached."));
+  expect((await screen.findByRole("alert")).textContent).toBe("The limit was reached.");
+  expect(screen.getByRole("status").textContent).toBe("");
+});
+
+test("a slow old search never replaces a newer one", async () => {
+  const replies: Record<string, (p: api.Places) => void> = {};
+  vi.spyOn(api, "findPlaces").mockImplementation((q) => new Promise((done) => { replies[q] = done; }));
+  render(<MemoryRouter><Guides /></MemoryRouter>);
+  const found = (title: string) => ({ matches: [{ title, country: "Japan", featured: true }], suggestions: [] });
+  fireEvent.change(screen.getByLabelText("Place"), { target: { value: "ky" } });
+  await waitFor(() => expect(replies.ky).toBeTruthy());
+  fireEvent.change(screen.getByLabelText("Place"), { target: { value: "nara" } });
+  await waitFor(() => expect(replies.nara).toBeTruthy());
+  replies.nara(found("Nara"));
+  expect(await screen.findByText("Nara")).toBeTruthy();
+  replies.ky(found("Kyoto"));
+  await new Promise((r) => setTimeout(r, 20));
+  expect(screen.queryByText("Kyoto")).toBeNull();
+  expect(screen.getByRole("status").textContent).toBe("1 place found");
+});
+
+test("a removed guide claim shows its part, and Check latest says it is working", async () => {
+  const claim = { text: "Cards work everywhere.", evidence_ids: [1], topic: "other", label: "supported" as const, other_ids: [] };
+  vi.spyOn(api, "getGuide").mockResolvedValue({ ...guide, unverified: [{ claim, reason: "Not stated.", part: "money" }] });
+  vi.spyOn(api, "checkLatest").mockReturnValue(new Promise(() => {}));
+  guidePage();
+  expect(await screen.findByText("Money: Cards work everywhere. — Not stated.")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Passport"), { target: { value: "Indian" } });
+  fireEvent.click(screen.getByText("Check latest"));
+  expect((await screen.findByText(/Looking up the rules/)).getAttribute("role")).toBe("status");
+});

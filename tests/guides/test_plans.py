@@ -1,7 +1,7 @@
 from conftest import make_guide
 
 from travel_agent.guides.plans import DayPlan, country_route, day_plans, route_for, sights_of
-from travel_agent.models import Listing
+from travel_agent.models import Listing, Section
 
 
 def sight(name, lat=None, lon=None, kind="see"):
@@ -22,10 +22,10 @@ def test_nearby_sights_share_a_day():
 
 
 def test_a_day_holds_at_most_four_sights():
-    close = [sight(f"S{n}", 35.0, 135.8 + n * 0.0005) for n in range(9)]
+    close = [sight(f"S{n}", 35.0, 135.8 + n * 0.0005) for n in range(10)]
     plans = day_plans(close)
     assert all(len(group) <= 4 for plan in plans for group in plan.groups)
-    assert [p.days for p in plans] == [1, 3]  # 9 sights make 3 days, so no 5-day plan
+    assert [p.days for p in plans] == [1, 3]  # 10 sights make 3 days, so no 5-day plan
 
 
 def test_sights_without_coordinates_are_left_out():
@@ -78,3 +78,50 @@ def test_the_route_starts_at_the_featured_place_nearest_the_capital(store):
               for n, (t, lat, lon) in enumerate(points, 1)]  # fmt: skip
     store.replace_guides("India", guides)
     assert route_for("New Delhi", ["Agra", "Goa", "Delhi"], store) == ["Delhi", "Agra", "Goa"]
+
+
+def test_the_sights_the_place_text_names_come_first_then_the_most_described(store):
+    long = sight("Long", 35.0, 135.7).model_copy(update={"description": "Much to say. " * 9})
+    kyoto = make_guide(
+        listings=[sight("Plain"), long, sight("Gion"), sight("Alley")],
+        sections=[Section(heading="See", path="See", position=0, text="See Gion and the Alley."),
+                  Section(heading="Crime", path="Stay safe > Crime", position=1,
+                          text="Avoid the Alley.")])  # fmt: skip
+    store.replace_guides("Japan", [kyoto])
+    assert [s.name for s in sights_of("Kyoto", store)] == ["Gion", "Long", "Plain", "Alley"]
+
+
+def test_a_day_with_one_sight_is_left_out_when_fuller_days_exist():
+    assert day_plans([*EAST, WEST[0]]) == [DayPlan(days=1, groups=[["E0", "E1", "E2"]])]
+    assert day_plans([EAST[0], WEST[0]])[-1].groups == [["E0"], ["W0"]]
+
+
+def test_every_sight_can_be_planned_not_only_the_first_twenty():
+    far = [sight(f"F{n}", 30.0 + n, 130.0) for n in range(20)]
+    assert day_plans([*far, *EAST])[0].groups == [["E0", "E1", "E2"]]
+
+
+def test_a_region_plans_from_towns_two_levels_down_but_not_from_airports(store):
+    guides = [make_guide(title="Goa", listings=[]),
+              make_guide(title="North Goa", page_id=2, parent="Goa", listings=[]),
+              make_guide(title="Anjuna", page_id=3, parent="North Goa",
+                         listings=[sight("Fort", 15.6, 73.7)]),
+              make_guide(title="Goa Airport", page_id=4, parent="Goa",
+                         listings=[sight("Lounge", 15.4, 73.8)])]  # fmt: skip
+    store.replace_guides("India", guides)
+    assert [s.name for s in sights_of("Goa", store)] == ["Fort"]
+
+
+def test_a_sight_listed_by_the_city_and_a_district_is_planned_once(store):
+    kyoto = make_guide(listings=[sight("Gion", 35.0, 135.77)])
+    east = make_guide(title="Kyoto/East", page_id=2, parent="Kyoto",
+                      listings=[sight("Gion", 35.0, 135.77)])  # fmt: skip
+    store.replace_guides("Japan", [kyoto, east])
+    assert [s.name for s in sights_of("Kyoto", store)] == ["Gion"]
+
+
+def test_a_place_on_the_equator_stays_in_the_route(store):
+    guides = [make_guide(title=t, page_id=n, lat=lat, lon=30.0, listings=[])
+              for n, (t, lat) in enumerate([("A", 0.0), ("B", 1.0)], 1)]  # fmt: skip
+    store.replace_guides("Uganda", guides)
+    assert route_for("A", ["A", "B"], store) == ["A", "B"]

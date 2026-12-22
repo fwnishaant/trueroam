@@ -757,11 +757,13 @@ def write_guides_command() -> None:
 @app.command("guide")
 def guide_command(place: str) -> None:
     """Print a written guide, with its sources."""
+    from travel_agent.agent.plan import match_places
     from travel_agent.guides.write import WrittenGuide
 
     with Store(get_settings().db_path) as store:
-        title = store.all_titles().get(place) or place
-        saved = store.get_guide(title)
+        titles = store.all_titles()
+        found = [titles[place]] if place in titles else match_places([place], titles)[0]
+        saved = store.get_guide(found[0]) if found else None
     if saved is None:
         typer.echo(f"No written guide for {place}. Run `tra write-guides`.", err=True)
         raise typer.Exit(1)
@@ -786,7 +788,8 @@ def guide_command(place: str) -> None:
     if guide.unverified:
         typer.echo("\nCouldn't verify:")
         for removed in guide.unverified:
-            typer.echo(f"  {removed.claim.text} ({removed.reason})")
+            part = f"{removed.part.replace('_', ' ').capitalize()}: " if removed.part else ""
+            typer.echo(f"  {part}{removed.claim.text} ({removed.reason})")
     typer.echo("\nSources:")
     for number, item in guide.evidence.items():
         typer.echo(f"  [{number}] {item.title}: {item.source_url}")

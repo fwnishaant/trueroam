@@ -5,7 +5,7 @@ import pytest
 from travel_agent.agent.budget import Budget, Caller, LimitReached, Limits
 from travel_agent.agent.check import Verdicts
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material
-from travel_agent.guides.write import GuideDraft, write_guide
+from travel_agent.guides.write import GuideDraft, WrittenGuide, write_guide
 from travel_agent.providers.llm import LLMReply
 from travel_agent.retrieval.lookup import Evidence
 
@@ -160,3 +160,9 @@ def test_the_visa_card_brand_is_not_an_entry_rule():
     assert not _ENTRY_WORDS.search("Visa, MasterCard accepted.")
     assert _ENTRY_WORDS.search("No visa is needed for 90 days.")
     assert _ENTRY_WORDS.search("You need a visa and a passport.")
+
+
+def test_a_removed_claim_keeps_its_part_when_saved():
+    bad = GuideDraft(claims=[claim("overview", "Kyoto was the capital for 900 years.", 1)])
+    saved = run(FakeClient(bad, GuideDraft(claims=[])), None).model_dump_json()
+    assert WrittenGuide.model_validate_json(saved).unverified[0].part == "overview"
