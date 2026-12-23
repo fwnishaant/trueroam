@@ -2,9 +2,10 @@ from datetime import UTC, datetime
 
 import pytest
 
+from travel_agent.config import PROJECT_ROOT
 from travel_agent.ingest.dump import RawPage
 from travel_agent.ingest.geography import assign_countries, read_parent, resolve_title
-from travel_agent.ingest.pipeline import ConfigError, build_guides
+from travel_agent.ingest.pipeline import ConfigError, build_guides, load_parent_overrides
 
 
 def page(title, text="", page_id=None, redirect_to=None):
@@ -107,3 +108,12 @@ def test_redirects_become_other_titles_of_the_guide():
     titles = {g.title: g.other_titles for g in guides}
     assert titles["Krabi Town"] == ["Muang Krabi", "Old Krabi"]
     assert titles["Thailand"] == []
+
+
+def test_hawaii_belongs_to_the_united_states():
+    overrides = load_parent_overrides(PROJECT_ROOT / "config" / "parent_overrides.yaml")
+    parents = {"Honolulu": "Oahu", "Oahu": "Hawaii", "Hawaii": "Polynesia", "Polynesia": "Oceania"}
+    parents["United States"] = "North America"
+    pages = [page(t, f"{{{{IsPartOf|{p}}}}}{{{{usablecity}}}}") for t, p in parents.items()]
+    built = build_guides({"United States": ["Honolulu"]}, pages, {}, overrides)
+    assert "Honolulu" in {g.title for g in built.guides["United States"]}

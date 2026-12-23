@@ -7,7 +7,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from travel_agent.agent.budget import Budget
-from travel_agent.agent.plan import Step, fold, match_places
+from travel_agent.agent.plan import Step, fold, match_places, short_name
 from travel_agent.providers.llm import ProviderError
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import GuideIndex
@@ -49,6 +49,7 @@ _DATE = re.compile(
     r"|\b(?:19|20)\d\d([-/.])\d{1,2}\1\d{1,2}\b"
     r"|\b\d{1,2}([-/.])\d{1,2}\2(?:19|20)\d\d\b"
     rf"|\b{MONTH},? (?:19|20)\d\d\b"
+    r"|(?:19|20)\d\d년 ?\d{1,2}월(?: ?\d{1,2}일)?"  # Korean
     r"|(?:(?:19|20)\d\d|令和\d{1,2}|平成\d{1,2})年\d{1,2}月(?:\d{1,2}日)?"
     rf"|\b\d{{1,2}} (?:{_THAI_MONTH}) 2[45]\d\d\b",  # Thai years are 543 higher
     re.IGNORECASE,
@@ -71,8 +72,11 @@ def month_of(written: str) -> tuple[int, int]:
             if name in text:
                 return year - 543 if names is not _ENGLISH_MONTHS else year, number
     parts = [int(n) for n in re.findall(r"\d+", text)]
-    first, second = (parts[1], parts[2]) if parts[0] == year else (parts[1], parts[0])
-    return year, first if first <= 12 else second  # 31/08/2026, and 08/31/2026 where it must be
+    if parts[0] == year:
+        return year, parts[1]
+    # 31/08/2026 is August. 12/08/2026 is December in the US and August elsewhere, so the older
+    # reading is taken and an old page never looks new.
+    return year, min(parts[:2])
 
 
 def _host(url: str) -> str:
@@ -114,25 +118,26 @@ class Sources:
         self.official, self.budget = official, budget
         self.web_error: ProviderError | None = None
         self.open_web: set[str] = set()  # questions already searched on the whole web
-        self._titles = store.all_titles()
+        self._titles, self._guides = store.all_titles(), store.all_places()
         self._seen: set[tuple[str, str]] = set()
         # "Kochi" in India and "Kochi (Shikoku)" in Japan share one name.
         self._same_name = defaultdict(set)
         for title, guide in self._titles.items():
-            self._same_name[fold(re.sub(r" \(.*\)$", "", title))].add(guide)
+            self._same_name[fold(short_name(title))].add(guide)
 
     def run(self, step: Step, retry: bool = False) -> tuple[list[Evidence], list[str]]:
         """Evidence, and notes for the trace. A web retry is not limited to official sites."""
-        notes, names = [], []
-        for name in map(str.strip, step.places):
+        notes = []
+        places, unknown = match_places(step.places, self._titles, self._guides)
+        countries = {self._guides[p].country for p in places if self._guides[p].kind == "country"}
+        for name in filter(None, map(str.strip, step.places)):
             guides = sorted(self._same_name.get(fold(name), ()))
-            if len(self._countries(guides)) > 1:
+            shared = len({self._guides[g].country for g in guides}) > 1
+            # A country in the same step settles which place is meant.
+            if shared and (name in unknown or not countries):
                 notes.append(f"{name!r} is in more than one country: {', '.join(guides)}.")
-                if name not in self._titles:
-                    continue  # never guess which one is meant
-            names.append(name)
-        places, unknown = match_places(names, self._titles)
-        notes += [f"No stored guide is named {name!r}." for name in unknown]
+            elif name in unknown:
+                notes.append(f"No stored guide is named {name!r}.")
         if step.source == "guide":
             hits = self.index.search(step.question, limit=GUIDE_LIMIT)
             if weak := sum(hit.score < MIN_SCORE for hit in hits):
@@ -151,7 +156,10 @@ class Sources:
             found = [e for c in self._countries(places) for e in country_facts(c, self.store)]
         elif step.source == "climate":
             found = []
-            for place in places:
+            towns = [p for p in places if self._guides[p].kind != "country"]
+            for place in (
+                towns or places
+            ):  # a country named beside its town is not a place to look up
                 if item := climate(self.store.get_place(place), step.months):
                     found.append(item)
                 else:
@@ -171,13 +179,14 @@ class Sources:
         return new, notes
 
     def _countries(self, places: list[str]) -> list[str]:
-        return list(dict.fromkeys(self.store.get_place(p).country for p in places))
+        return list(dict.fromkeys(self._guides[p].country for p in places))
 
     def _search_web(
         self, step: Step, places: list[str], retry: bool
     ) -> tuple[list[Evidence], list[str]]:
-        countries = self._countries(places) or list(self.official)
-        topics = [self.official.get(c, {}) for c in countries]
+        countries = self._countries(places)
+        # With no place, only the open web is searched, but every official site is recognised.
+        topics = [self.official.get(c, {}) for c in countries or self.official]
         official = {site for country in topics for sites in country.values() for site in sites}
         listed = self._listed_sites(step.question, places)
         # Only government sites are searched for rules and warnings.
@@ -187,6 +196,7 @@ class Sources:
             for country in topics
             for topic, sites in country.items()
             for site in sites
+            if countries
             if rules == (topic == "entry") or topic == "advice"
         } | (set() if rules else listed)
         notes, results = [], []

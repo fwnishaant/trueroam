@@ -5,7 +5,7 @@ from conftest import make_guide
 
 from travel_agent.agent.budget import Budget, LimitReached, Limits
 from travel_agent.agent.plan import Step
-from travel_agent.agent.sources import Sources, dates_in, site_kind
+from travel_agent.agent.sources import Sources, dates_in, month_of, site_kind
 from travel_agent.models import ClimateMonth, ClimateSource, CountryFact, Listing
 from travel_agent.providers.llm import ProviderError
 from travel_agent.providers.search import WebResult
@@ -274,3 +274,45 @@ def test_the_too_far_note_counts_only_the_steps_own_passages(filled):
     )
     _, notes = used.run(step("guide", "Leh height"))
     assert not [note for note in notes if "too far" in note]
+
+
+def test_no_country_named_means_no_official_list(filled):
+    web = FakeWeb(["https://mofa.go.jp/visa"])
+    found, _ = sources(filled, web).run(step("web", places=[], topic="entry"))
+    assert web.asked == [[]]  # one search of the open web, not the sites of every country
+    assert found[0].site == "official"  # but a known official site is still recognised
+
+
+def test_a_short_name_is_used_when_its_country_is_named(filled):
+    filled.replace_guides("New Zealand", [
+        make_guide(title="Queenstown (New Zealand)", page_id=20, country="New Zealand"),
+        make_guide(title="New Zealand", page_id=21, country="New Zealand", kind="country"),
+    ])  # fmt: skip
+    filled.replace_guides("South Africa", [
+        make_guide(title="Queenstown (South Africa)", page_id=22, country="South Africa")
+    ])  # fmt: skip
+    _, notes = sources(filled).run(step("climate", places=["Queenstown", "New Zealand"]))
+    assert notes == ["No climate is stored for Queenstown (New Zealand)."]
+    _, notes = sources(filled).run(step("climate", places=["Queenstown"]))
+    assert len(notes) == 1 and "more than one country" in notes[0]
+
+
+@pytest.mark.parametrize(
+    "written, month",
+    [
+        ("12/08/2026", (2026, 8)),  # August or December: the older one
+        ("08/12/2026", (2026, 8)),
+        ("25/11/2026", (2026, 11)),
+        ("11/25/2026", (2026, 11)),
+        ("2026-12-08", (2026, 12)),  # year first is never unclear
+        ("2026년 12월 1일", (2026, 12)),
+        ("2026年11月25日", (2026, 11)),
+    ],
+)
+def test_an_unclear_date_takes_the_older_reading(written, month):
+    assert month_of(written) == month
+
+
+def test_korean_dates_are_read():
+    text = "최종 수정 2026년 12월 1일, 2025년 3월"
+    assert dates_in(text) == ["2026년 12월 1일", "2025년 3월"]

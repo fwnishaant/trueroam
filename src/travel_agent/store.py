@@ -221,6 +221,10 @@ class Store:
         )
         return [PlaceSummary(**dict(r)) for r in rows]
 
+    def all_places(self) -> dict[str, PlaceSummary]:
+        rows = self._db.execute("SELECT title, country, kind, quality, featured FROM places")
+        return {r["title"]: PlaceSummary(**dict(r)) for r in rows}
+
     def replace_facts(self, country: str, facts: list[CountryFact]) -> None:
         with self._db:
             self._db.execute("DELETE FROM country_facts WHERE country = ?", (country,))

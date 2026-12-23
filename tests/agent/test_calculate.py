@@ -1,6 +1,6 @@
 import pytest
 
-from travel_agent.agent.calculate import Calculation, calculate
+from travel_agent.agent.calculate import MONEY_SIGN, Calculation, calculate
 from travel_agent.retrieval.lookup import Evidence
 
 
@@ -116,3 +116,48 @@ def test_a_unit_that_belongs_to_the_number_before_is_refused(text, number, unit)
     evidence = {1: Evidence(kind="guide", title="t", text=text, source_url="https://g", as_of=None)}
     item = Calculation(kind="sum", values=[value(1, number, unit)] * 2)
     assert isinstance(calculate(item, evidence), str)
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["12 euros", "€12", "£8", "CHF 20", "AED 50", "Rs 300", "₩9,000", "RM 15", "R$ 40", "50 lira",
+     "20 rand", "100 pesos", "₫50,000", "¥500", "300 baht", "₹980", "Rs. 50", "THB 100", "$5",
+     "US$5", "EGP 200", "50 Egyptian pounds", "Rp 20,000", "IDR 5000", "9,000 won", "₺40",
+     "MVR 30", "15 rufiyaa", "NZ$12", "30 dollars", "5 Swiss francs", "200 dirhams"],
+)  # fmt: skip
+def test_every_currency_is_known_as_money(text):
+    assert MONEY_SIGN.search(f"It costs {text}.")
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["We won 3 medals.", "Try 2 dishes.", "10 real people", "It has 3 rooms.", "A 5 km walk"],
+)
+def test_other_words_are_not_money(text):
+    assert not MONEY_SIGN.search(text)
+
+
+def priced(country, text):
+    return Evidence(kind="guide", title="t", text=text, source_url="https://g", as_of=None,
+                    country=country)  # fmt: skip
+
+
+def test_money_of_two_currencies_is_not_compared():
+    evidence = {
+        1: priced("Canada", "Entry is $20."),
+        2: priced("United States", "Entry is $30, or $25 online."),
+        3: priced("United States", "Entry is $10."),
+        4: priced("", "Entry is $10."),
+        5: priced("", "Entry is €10."),
+        6: priced("", "Entry is €4."),
+    }
+
+    def result(*pairs, unit="$"):
+        values = [value(i, n, unit) for i, n in pairs]
+        return calculate(Calculation(kind="difference", values=values), evidence)
+
+    assert "currency" in result((1, "20"), (2, "30"))
+    assert "currency" in result((3, "10"), (4, "10"))  # a page of an unknown country
+    assert result((2, "30"), (3, "10")).text.endswith("= 20 dollars")
+    assert result((2, "30"), (2, "25")).text.endswith("= 5 dollars")
+    assert result((5, "10"), (6, "4"), unit="euros").text.endswith("= 6 euros")

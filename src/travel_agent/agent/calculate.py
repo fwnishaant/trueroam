@@ -22,12 +22,50 @@ UNITS = {
     "hours": ["hours", "hour", "hrs", "hr", "h"],
     "minutes": ["minutes", "minute", "mins", "min"],
     "rainy days": ["rainy days", "rainy day"],
-    "yen": ["yen", "jpy", "¥", "円"],
-    "baht": ["baht", "thb", "฿"],
-    "rupees": ["rupees", "rupee", "inr", "₹", "rs.", "rs"],
 }
+# Each currency's signs and codes, written before or after a number, and its words, written after.
+CURRENCIES: dict[str, tuple[list[str], list[str]]] = {
+    "yen": (["¥", "JPY"], ["yen", "円"]),
+    "baht": (["฿", "THB"], ["baht"]),
+    "rupees": (["₹", "INR", "Rs.", "Rs"], ["rupees", "rupee"]),
+    "Sri Lankan rupees": (["LKR", "SLR"], ["Sri Lankan rupees"]),
+    "Nepalese rupees": (["NPR"], ["Nepalese rupees", "Nepali rupees"]),
+    "euros": (["€", "EUR"], ["euros", "euro"]),
+    "pounds sterling": (["£", "GBP"], ["pounds sterling", "pence"]),
+    "Egyptian pounds": (["E£", "EGP", "LE"], ["Egyptian pounds", "Egyptian pound"]),
+    "Swiss francs": (["CHF", "SFr.", "SFr", "Fr."], ["Swiss francs", "francs", "franc"]),
+    "dirhams": (["AED", "Dhs", "Dh"], ["dirhams", "dirham"]),
+    "lira": (["₺", "TRY", "TL"], ["lira", "liras"]),
+    "won": (["₩", "KRW"], ["won"]),
+    "ringgit": (["RM", "MYR"], ["ringgit"]),
+    "rufiyaa": (["MVR", "Rf"], ["rufiyaa"]),
+    "dong": (["₫", "VND"], ["dong"]),
+    "rupiah": (["Rp", "IDR"], ["rupiah"]),
+    "rand": (["ZAR"], ["rand"]),
+    "reais": (["R$", "BRL"], ["reais"]),
+    "pesos": (["M$", "MXN$", "MXN"], ["pesos", "peso"]),
+    "dollars": (["$"], ["dollars", "dollar"]),
+    "US dollars": (["US$", "USD"], ["US dollars"]),
+    "Canadian dollars": (["C$", "CA$", "CAD"], ["Canadian dollars"]),
+    "Australian dollars": (["A$", "AU$", "AUD"], ["Australian dollars"]),
+    "New Zealand dollars": (["NZ$", "NZD"], ["New Zealand dollars"]),
+    "Singapore dollars": (["S$", "SGD"], ["Singapore dollars"]),
+}
+UNITS |= {
+    name: list(dict.fromkeys(x.casefold() for x in [*signs, *words]))
+    for name, (signs, words) in CURRENCIES.items()
+}
+# "$" in Canada and "$" in the United States are different money.
+SHARED = {"$", "dollar", "dollars", "rs", "rs.", "rupee", "rupees", "peso", "pesos"}
 NAMES = {alias: unit for unit, aliases in UNITS.items() for alias in aliases}
-MONEY = {"yen", "baht", "rupees", "usd", "us dollars", "$", "eur", "euro", "euros", "€", "gbp", "£"}
+MONEY = set(CURRENCIES)
+_WORDS = "|".join(re.escape(w) for _, words in CURRENCIES.values() for w in words)
+_SIGNS = "|".join(
+    re.escape(s)
+    for s in sorted({s for signs, _ in CURRENCIES.values() for s in signs}, key=len, reverse=True)
+)
+# An amount of money. Codes need their capitals: "try 2 dishes" is not Turkish lira.
+MONEY_SIGN = re.compile(rf"(?<!\w)(?:{_SIGNS})\s?\d|\d\s?(?:(?:{_SIGNS})(?!\w)|(?i:{_WORDS})\b)")
 FACTORS = {  # how many of the second make one of the first
     ("km", "mi"): 1 / Decimal("1.609344"),
     ("m", "ft"): 1 / Decimal("0.3048"),
@@ -72,6 +110,11 @@ def calculate(item: Calculation, evidence: dict[int, Evidence]) -> Evidence | st
             if item.kind == "convert"
             else _combine(item.kind, numbers)
         )
+        if item.kind != "convert" and any(_plain_name(v.unit) in SHARED for v in item.values):
+            ids = {n.evidence_id for n in numbers}
+            countries = {evidence[i].country for i in ids}
+            if len(ids) > 1 and (len(countries) > 1 or "" in countries):
+                raise _Refused("the amounts may be in the currency of different countries.")
     except _Refused as reason:
         return f"The {item.kind} was not calculated: {reason}"
     return Evidence(
@@ -84,13 +127,16 @@ def calculate(item: Calculation, evidence: dict[int, Evidence]) -> Evidence | st
     )
 
 
+def _plain_name(unit: str) -> str:
+    return " ".join(unit.casefold().split())
+
+
 def _unit(name: str) -> str:
-    plain = " ".join(name.casefold().split())
-    return NAMES.get(plain, plain)
+    return NAMES.get(_plain_name(name), _plain_name(name))
 
 
 def _read(value: Value, evidence: dict[int, Evidence]) -> _Number:
-    number = re.fullmatch(rf"[¥₹฿$€£]?\s?([-−–]?)({_NUMBER})", value.number.strip())
+    number = re.fullmatch(rf"(?:{_SIGNS})?\s?([-−–]?)({_NUMBER})", value.number.strip())
     if number is None:
         raise _Refused(f"{value.number!r} is not a plain number.")
     if value.evidence_id not in evidence:

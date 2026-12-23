@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
+from travel_agent.agent.calculate import MONEY_SIGN
 from travel_agent.agent.grade import evidence_block
 from travel_agent.agent.sources import MONTH, month_of
 from travel_agent.numbers import AS_WRITTEN, numbers_in
@@ -69,7 +70,8 @@ ENTRY_WORDS = re.compile(
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
     re.IGNORECASE,
 )
-_FEE = re.compile(r"\b(admission|tickets?|fees?|costs?)\b|[¥₹฿$€£]", re.IGNORECASE)
+_FEE = re.compile(r"\b(admission|tickets?|fees?|costs?)\b", re.IGNORECASE)
+_FUNDS = re.compile(r"\b(proof|funds|declar\w+|carry)\b", re.IGNORECASE)  # money for the border
 ENTRY_DAYS = 180  # an entry rule from a page with nothing newer than this is not shown
 # A date the source gives one value: "₹980 (2023)", "¥1300; Feb 2023)", "As of Nov 2022, ...".
 _WRITTEN = rf"((?:{MONTH},? )?20\d\d)"
@@ -138,7 +140,8 @@ def is_entry(claim: Claim) -> bool:
     """The AI chooses the topic, so entry rules, and entry fees of sights, are found by words."""
     if ENTRY_WORDS.search(claim.text):
         return True
-    return claim.topic == "entry" and not _FEE.search(claim.text)
+    fee = _FEE.search(claim.text) or MONEY_SIGN.search(claim.text)
+    return claim.topic == "entry" and (not fee or bool(_FUNDS.search(claim.text)))
 
 
 def _old(ids: list[int], evidence: dict[int, Evidence]) -> str:

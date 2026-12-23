@@ -3,16 +3,19 @@
 import re
 import unicodedata
 from collections import defaultdict
+from collections.abc import Mapping
 from datetime import date
+from functools import lru_cache
 from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, Field, model_validator
 
 from travel_agent.agent.budget import Caller
+from travel_agent.models import PlaceSummary
 
 Topic = Literal["entry", "safety", "price", "hours", "transport", "other"]
 
-SYSTEM = """You plan research for a travel assistant that covers Japan, Thailand and India. \
+SYSTEM = """You plan research for a travel assistant that covers every country. \
 You do not answer the question.
 
 First choose the kind:
@@ -50,7 +53,9 @@ Rules for steps:
 - Put all places with the same climate question in one step. Do the same for facts.
 - question must stand on its own. Name the place and the sight, and never write "it" or "there".
 - places lists the towns, islands, regions or countries of the step, in usual English spelling \
-with capitals. Never list a sight, hotel or station. For facts, list the countries.
+with capitals. Never list a sight, hotel or station. For facts, list the countries. When the \
+question names the country of a town, also list that country, so the right town is found. Never \
+list the passport country as a place.
 - months lists month numbers, only when the question names months or a season.
 - topic is entry for visas and border rules, safety for warnings and health, price for costs, \
 hours for opening times, transport for routes, and other for the rest.
@@ -114,13 +119,44 @@ def make_plan(question: str, caller: Caller, today: date) -> Plan:
     return plan
 
 
-def match_places(names: list[str], titles: dict[str, str]) -> tuple[list[str], list[str]]:
-    """Guides for the names, and the names that have none. Never a similar name."""
-    folded = defaultdict(set)
+def match_places(
+    names: list[str], titles: dict[str, str], guides: Mapping[str, PlaceSummary] | None = None
+) -> tuple[list[str], list[str]]:
+    """Guides for the names, and the names that have none. Never a similar name.
+
+    With `guides`, a short name such as "Queenstown" is found when `names` also has its country.
+    """
+    folded, short = defaultdict(set), defaultdict(set)
     for title, guide in titles.items():
         folded[fold(title)].add(guide)
+        short[fold(short_name(title))].add(guide)
+    guides = guides or {}
+    named = {
+        guide
+        for name in names
+        for guide in (titles.get(name.strip()), *folded[fold(name.strip())])
+        if guide in guides and guides[guide].kind == "country"
+    }
     found, unknown = [], []
     for name in filter(None, (n.strip() for n in names)):
+        if name.isupper() and titles.get(name) in named:  # "UK" and "US"
+            found.append(titles[name])
+            continue
+        if guides and len(name) > 2:
+            fits = short[fold(name)]
+            local = {g for g in fits if guides[g].country in named}
+            exact = titles.get(name)
+            if local and (exact is None or guides[exact].country not in named):
+                cities = {g for g in local if guides[g].kind == "city"}
+                best = local if len(local) == 1 else cities
+                if len(best) == 1:
+                    found += best
+                else:
+                    unknown.append(name)
+                continue
+            if exact is None and len({guides[g].country for g in fits}) > 1:
+                unknown.append(name)  # never guess which country is meant
+                continue
         # Codes such as "In" for India are titles too, but also ordinary words.
         options = folded[fold(name)] if len(name) > 2 else set()
         if options and name in titles:
@@ -132,6 +168,12 @@ def match_places(names: list[str], titles: dict[str, str]) -> tuple[list[str], l
     return list(dict.fromkeys(found)), unknown
 
 
+def short_name(title: str) -> str:
+    """ "Queenstown (New Zealand)" is "Queenstown"."""
+    return re.sub(r" \(.*\)$", "", title)
+
+
+@lru_cache(maxsize=100_000)  # 38,000 titles are folded for every question
 def fold(text: str) -> str:
     letters = unicodedata.normalize("NFKD", text.casefold())
     return "".join(c for c in letters if not unicodedata.combining(c))
