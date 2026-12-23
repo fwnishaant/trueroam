@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from travel_agent.agent.budget import Budget, Caller, Limits
 from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import evidence_block
-from travel_agent.agent.write import Claim, Draft, Removed, apply_rules, is_entry
+from travel_agent.agent.write import ENTRY_WORDS, Claim, Draft, Removed, apply_rules, is_entry
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material, Part, gather
 from travel_agent.guides.plans import DayPlan, day_plans, route_for, sights_of
 from travel_agent.retrieval.lookup import Evidence
@@ -27,6 +27,7 @@ HISTORY_YEARS = 5  # "the capital until 1868" is history, not an old notice
 _MONEY = re.compile(
     r"[₹¥฿$€£]\s?\d|\d\s?(baht|thb|yen|jpy|rupees?|inr|usd|dollars?)\b", re.IGNORECASE
 )
+_BORDER = re.compile(r"\b(passports?|visas?|borders?|customs|immigration)\b", re.IGNORECASE)
 FROM_OTHERS: list[Part] = ["checklist"]  # written from the other manual parts
 
 SYSTEM = f"""You write one part of a travel guide, using only the numbered evidence.
@@ -106,16 +107,24 @@ def write_guide(
         written = [p for p in parts if p in owner.values()]
         if not written:
             continue  # nothing to write from: no AI call
-        prompt = _prompt(material, [*written, *(p for p in parts if p in FROM_OTHERS)], owner)
         shown = {i: e for i, e in evidence.items() if owner.get(i) in written}
-        draft = caller.ask(prompt + evidence_block(shown), system=SYSTEM, schema=GuideDraft, keep=1)
-        for claim in draft.claims:
+        asked = [*written, *(p for p in parts if p in FROM_OTHERS)]
+        drafted = _draft(caller, material, asked, owner, shown)
+        used = {c.part for c in drafted}
+        used |= {owner.get(i) for c in drafted if c.part not in FROM_OTHERS for i in c.evidence_ids}
+        skipped = [p for p in written if p not in used and p not in LIVE_ONLY]
+        if skipped:  # the writer sometimes leaves out a part that has evidence: ask once more
+            only = {i: e for i, e in shown.items() if owner[i] in skipped}
+            drafted = [*drafted, *_draft(caller, material, skipped, owner, only)]
+        for claim in drafted:
             homes = {owner.get(i) for i in claim.evidence_ids}
             if claim.part not in FROM_OTHERS and len(homes) == 1 and homes <= set(written):
                 claim = claim.model_copy(update={"part": homes.pop()})  # filed under the wrong part
             allowed = shown if claim.part in FROM_OTHERS else {
                 i: e for i, e in shown.items() if owner[i] == claim.part
             }  # fmt: skip
+            if claim.topic == "entry" and not _about_border(claim, evidence):
+                claim = claim.model_copy(update={"topic": "other"})  # "Get in" by train or plane
             if is_entry(claim):  # guides put visa rules under "Get in" too
                 entry_left_out += 1  # old rules are never shown, not even as removed
                 continue
@@ -187,6 +196,23 @@ def write_place(
         route,
     )
     return guide, budget
+
+
+def _draft(
+    caller: Caller,
+    material: Material,
+    parts: list[Part],
+    owner: dict[int, Part],
+    shown: dict[int, Evidence],
+) -> list[GuideClaim]:
+    prompt = _prompt(material, parts, owner) + evidence_block(shown)
+    return caller.ask(prompt, system=SYSTEM, schema=GuideDraft, keep=1).claims
+
+
+def _about_border(claim: GuideClaim, evidence: dict[int, Evidence]) -> bool:
+    """The claim or a source it cites speaks of visas, passports or the border."""
+    cited = [evidence[i].text for i in claim.evidence_ids if i in evidence]
+    return any(_BORDER.search(text) or ENTRY_WORDS.search(text) for text in [claim.text, *cited])
 
 
 def _facts(evidence: dict[int, Evidence], owner: dict[int, Part]) -> list[GuideClaim]:
