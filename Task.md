@@ -71,7 +71,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Check the labels of [the 40 claim cases](docs/reports/phase-4-claim-cases.md)
 - [x] Approve Phase 4
 - [x] Review the [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md)
-- [ ] Review the [Phase 6 plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md) and choose: guides in advance (A or B), Personalise, places
+- [x] [Phase 6 plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md): 108 guides (A), two checkers, steps 1 to 3 may start
+- [ ] Approve Phase 6 steps 4 to 6 (load the data, basic coverage, write the guides)
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
@@ -87,4 +88,4 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [ ] 8. Launch
 
 ## Version 2 ideas
-None yet.
+- Personalise: fit a guide to the month, trip length and interests.
