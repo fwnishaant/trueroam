@@ -124,3 +124,13 @@ def test_the_warmest_coolest_driest_and_wettest_months_are_worked_out_in_code(st
     assert "Coolest month (lowest average low): January, -4.0 °C." in item.text
     assert "Driest month (least rain): December, 88.0 mm." in item.text
     assert "Wettest month (most rain): July, 300.0 mm." in item.text
+
+
+def test_visa_rules_do_not_push_the_trains_out_of_getting_around(store):
+    made = [
+        Section(heading="Get around", path="Get around", position=0, text="Get a visa. " * 100),
+        Section(heading="Get around", path="Get around", position=1, text="More visas. " * 100),
+        Section(heading="By train", path="Get around > By train", position=2, text="Go. " * 100),
+    ]
+    m = gather("Kyoto", put(store, make_guide(sections=made, listings=[])))
+    assert "Kyoto > Get around > By train" in titles(m, "getting_around")

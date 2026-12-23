@@ -9,7 +9,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
 from travel_agent.agent.grade import evidence_block
-from travel_agent.agent.sources import month_of
+from travel_agent.agent.sources import MONTH, month_of
 from travel_agent.numbers import AS_WRITTEN, numbers_in
 from travel_agent.retrieval.lookup import Evidence
 
@@ -63,7 +63,7 @@ _RULE_WORDS = re.compile(
     re.IGNORECASE,
 )
 # Visa rules by their words ("Visa or MasterCard" is the card, not a visa).
-_ENTRY_WORDS = re.compile(
+ENTRY_WORDS = re.compile(
     r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
     r"immigration|entry (permission|permit|card)s?|residence cards?|"
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
@@ -71,6 +71,10 @@ _ENTRY_WORDS = re.compile(
 )
 _FEE = re.compile(r"\b(admission|tickets?|fees?|costs?)\b|[¥₹฿$€£]", re.IGNORECASE)
 ENTRY_DAYS = 180  # an entry rule from a page with nothing newer than this is not shown
+# A date the source gives one value: "₹980 (2023)", "¥1300; Feb 2023)", "As of Nov 2022, ...".
+_WRITTEN = rf"((?:{MONTH},? )?20\d\d)"
+_STATED = re.compile(rf"\bas? of {_WRITTEN}\b|(?:[(;,]\s*|\bin ){_WRITTEN}\)", re.IGNORECASE)
+_SENTENCE_END = re.compile(r"\n|(?<=[.!?])\s+(?=\D)")
 _NUMBER_MARK = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
@@ -124,7 +128,7 @@ def apply_rules(
             removed.append(Removed(claim=claim, reason=reason))
         else:
             if claim.topic in DATED:
-                text += f" ({_dates(sources, evidence)})"
+                text += f" ({_dates(text, sources, evidence)})"
             update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
             kept.append(claim.model_copy(update=update))
     return kept, removed
@@ -132,7 +136,7 @@ def apply_rules(
 
 def is_entry(claim: Claim) -> bool:
     """The AI chooses the topic, so entry rules, and entry fees of sights, are found by words."""
-    if _ENTRY_WORDS.search(claim.text):
+    if ENTRY_WORDS.search(claim.text):
         return True
     return claim.topic == "entry" and not _FEE.search(claim.text)
 
@@ -178,25 +182,43 @@ def _unsupported(text: str, ids: list[int], evidence: dict[int, Evidence], asked
     return list(dict.fromkeys(n for n in found if not numbers_in(n) <= known))
 
 
-def _dates(ids: list[int], evidence: dict[int, Evidence]) -> str:
+def _dates(text: str, ids: list[int], evidence: dict[int, Evidence]) -> str:
     notes: dict[str, list[int]] = {}
     for i in ids:
-        notes.setdefault(_date(evidence[i]), []).append(i)
+        notes.setdefault(_date(text, evidence[i]), []).append(i)
     if len(notes) == 1:
         return next(iter(notes))
     # The oldest dates matter most, so they are never the ones left out.
-    order = sorted(notes.items(), key=lambda item: min(_age(evidence[i]) for i in item[1]))
+    order = sorted(notes.items(), key=lambda item: min(_age(text, evidence[i]) for i in item[1]))
     shown = [f"{', '.join(f'[{i}]' for i in ids)} {note}" for note, ids in order[:MAX_DATES]]
     if more := sum(len(ids) for _, ids in order[MAX_DATES:]):
         shown.append(f"and {more} more source{'s' * (more > 1)}")
     return "; ".join(shown)
 
 
-def _age(e: Evidence) -> date:
+def _stated(text: str, e: Evidence) -> tuple[date, str] | None:
+    """The date a guide gives the claim's own value, when it is older than the guide's date."""
+    if e.kind != "guide":
+        return None
+    numbers = numbers_in(text)
+    shared = [(len(numbers & numbers_in(s)), s) for s in _SENTENCE_END.split(e.text)]
+    most, found = max(count for count, _ in shared), []
+    for written in (a or b for n, s in shared if n == most > 0 for a, b in _STATED.findall(s)):
+        year, month = month_of(written) if " " in written else (int(written), 12)
+        if e.as_of is None or (year, month) < (e.as_of.year, e.as_of.month):
+            found.append((date(year, month, 1), written))
+    return min(found, default=None)
+
+
+def _age(text: str, e: Evidence) -> date:
+    if stated := _stated(text, e):
+        return stated[0]
     return e.as_of or e.fetched or date.min  # an unknown date is shown first
 
 
-def _date(e: Evidence) -> str:
+def _date(text: str, e: Evidence) -> str:
+    if stated := _stated(text, e):
+        return f"as of {stated[1]}"
     if not e.fetched:
         return e.date_note
     dates = ", ".join(e.dates_in_text[:MAX_DATES])

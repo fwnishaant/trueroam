@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from travel_agent.agent.write import ENTRY_WORDS
 from travel_agent.models import PlaceProfile, StoredGuide
 from travel_agent.retrieval.lookup import Evidence, climate, country_facts, guide_evidence
 from travel_agent.retrieval.passages import build_passages
@@ -73,7 +74,8 @@ def gather(title: str, store: Store) -> Material | None:
 
 def _sections(place: StoredGuide) -> dict[Part, list[Evidence]]:
     parts: dict[Part, list[Evidence]] = {p: [] for p in [*PARTS_GUIDE, *PARTS_MANUAL]}
-    for passage in build_passages(place):
+    # Visa rules stand under "Get in" and are never shown in a guide, so they fill what is left.
+    for passage in sorted(build_passages(place), key=lambda p: bool(ENTRY_WORDS.search(p.text))):
         part = SECTIONS.get(passage.section.split(" > ")[0].strip().lower())
         size = sum(len(e.text) for e in parts[part]) if part else 0
         if part and size + len(passage.text) <= PART_LETTERS:

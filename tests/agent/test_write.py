@@ -313,3 +313,28 @@ def test_an_entry_fee_is_not_an_entry_rule(text):
     draft = Draft(claims=[Claim(text=text, evidence_ids=[1], topic="entry")], not_found=[],
                   declined=False)  # fmt: skip
     assert apply_rules(draft, {1: source})[0]
+
+
+@pytest.mark.parametrize(
+    "page, text, shown",
+    [
+        ("The bus costs ₹980 (2023). It is slow.", "The bus costs ₹980.", "2023"),
+        ("As of Nov 2022, the bus is THB 100 a trip.", "It costs THB 100.", "Nov 2022"),
+        ("A of Nov 2025, trips are ¥240 (¥120 for children).", "Trips are ¥240.", "Nov 2025"),
+        ("Buses run (40 min, ¥1300; Feb 2023)", "Buses take 40 min for ¥1300.", "Feb 2023"),
+        ("A train is ¥1230 (a free seat in 2025).", "The train costs ¥1230.", "2025"),
+        ("Fare is 30 baht (as of March 2024, on a board).", "It costs 30 baht.", "March 2024"),
+        ("Fare is ฿60 (Feb. 2016).\nFerry ฿80.", "The fare is ฿60.", "Feb. 2016"),
+        # Not the date of this price: another sentence, an opening year, a later or the same year.
+        ("The boat was ฿90 (2023). The bus is ฿60.", "The bus is ฿60.", "2026-11-22"),
+        ("The bus, started in October 2018, is ฿20.", "The bus is ฿20.", "2026-11-22"),
+        ("The bus is ฿20 (2027).", "The bus is ฿20.", "2026-11-22"),
+        ("The bus is ฿20 (2026).", "The bus is ฿20.", "2026-11-22"),
+    ],
+)
+def test_a_price_keeps_the_older_date_its_source_gives_it(page, text, shown):
+    source = Evidence(kind="guide", title="Leh > Get in", text=page, source_url="https://g",
+                      as_of=date(2026, 11, 22))  # fmt: skip
+    draft = Draft(claims=[claim(1, topic="price", text=text)], not_found=[], declined=False)
+    (kept,), _ = apply_rules(draft, {1: source})
+    assert kept.text == f"{text} (as of {shown})"

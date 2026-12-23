@@ -32,7 +32,7 @@ SHARED_HOSTS = {
     "tumblr.com", "weebly.com", "wixsite.com", "web.archive.org",
 }  # fmt: skip
 SHARED_NAMES = {"blogspot", "wordpress"}  # blogspot has an address for each country
-_MONTH = (
+MONTH = (
     r"(?:jan|feb|mar|apr|may|june?|july?|aug|sept?|oct|nov|dec|january|february|march|april|"
     r"august|september|october|november|december)\b\.?"
 )
@@ -44,11 +44,11 @@ _ENGLISH_MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
 _THAI_NAMES = _THAI_MONTH.replace("\\", "").split("|")
 _THAI_SHORT, _THAI_LONG = _THAI_NAMES[:12], _THAI_NAMES[12:]
 _DATE = re.compile(
-    rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {_MONTH},? \d{{4}}\b"
-    rf"|\b{_MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}\b"
+    rf"\b\d{{1,2}}(?:st|nd|rd|th)?(?: of)? {MONTH},? \d{{4}}\b"
+    rf"|\b{MONTH} \d{{1,2}}(?:st|nd|rd|th)?,? \d{{4}}\b"
     r"|\b(?:19|20)\d\d([-/.])\d{1,2}\1\d{1,2}\b"
     r"|\b\d{1,2}([-/.])\d{1,2}\2(?:19|20)\d\d\b"
-    rf"|\b{_MONTH},? (?:19|20)\d\d\b"
+    rf"|\b{MONTH},? (?:19|20)\d\d\b"
     r"|(?:(?:19|20)\d\d|令和\d{1,2}|平成\d{1,2})年\d{1,2}月(?:\d{1,2}日)?"
     rf"|\b\d{{1,2}} (?:{_THAI_MONTH}) 2[45]\d\d\b",  # Thai years are 543 higher
     re.IGNORECASE,
