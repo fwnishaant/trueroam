@@ -1,6 +1,6 @@
 # Phase 5: guides and the website
 
-Created 2026-12-21. **Draft:** 25 of 33 guides are written; the rest wait for Groq's free daily allowance. Parts marked *pending* are filled in when they are done.
+Created 2026-12-21. **Draft:** 30 of 33 guides are written; the rest wait for Groq's free daily allowance. Parts marked *pending* are filled in when they are done.
 
 ## What was built
 
@@ -37,9 +37,14 @@ Created 2026-12-21. **Draft:** 25 of 33 guides are written; the rest wait for Gr
 | Mumbai | 2026-12-23 | 52 | 1 | 0 | - |
 | Jaipur | 2026-12-23 | 52 | 4 | 0 | - |
 | Agra | 2026-12-23 | 40 | 1 | 1 | safety |
+| Varanasi | 2026-12-23 | 59 | 0 | 0 | - |
+| Goa | 2026-12-23 | 54 | 0 | 0 | - |
+| Udaipur | 2026-12-23 | 49 | 0 | 0 | checklist |
+| Bengaluru | 2026-12-23 | 50 | 1 | 0 | - |
+| Kochi | 2026-12-23 | 54 | 0 | 1 | stay |
 | Japan | 2026-12-21 | 35 | 3 | 6 | best months, checklist, arrival |
 
-**Still to write:** Varanasi, Goa, Udaipur, Bengaluru, Kochi, Leh, Thailand, India. The guides of 2026-12-21 are rewritten after those. Entry rules are always left out on purpose (see above). Country facts (currency, plugs, voltage, calling code, emergency numbers) are now written by code, so the guides saved before that were repaired by script, without AI.
+**Still to write:** Leh, Thailand, India. The guides of 2026-12-21 are rewritten after those. Entry rules are always left out on purpose (see above). Country facts (currency, plugs, voltage, calling code, emergency numbers) are now written by code, so the guides saved before that were repaired by script, without AI.
 
 **Cost:** 6 or 7 AI calls a guide (2 Gemini, 4 or 5 Groq), about 20,000 to 29,000 tokens, and 80 seconds when no limit is hit. Groq's free plan also limits tokens over a rolling day: after 11 guides (plus some tests) it refused every check for the rest of the evening, so expect about 11 to 14 guides a day.
 
@@ -53,8 +58,9 @@ Created 2026-12-21. **Draft:** 25 of 33 guides are written; the rest wait for Gr
 | Kanchanaburi | 46 | 1 (expired) | 0 |
 | Agra | 40 | 0 | 0 |
 | Delhi | 53 | 1 (one of three plug types) | 1 |
+| Varanasi | 59 | 0 | 2 |
 
-Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers". In Bangkok, "the airport transfer" is the transfer between the two airports. In Delhi, asking at the station enquiry counter is listed as something to do before going. The three wrong claims are fixed in the guides, and code now stops their causes. The other guides have not been read claim by claim.
+Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers". In Bangkok, "the airport transfer" is the transfer between the two airports. In Delhi, asking at the station enquiry counter is listed as something to do before going. In Varanasi, "book a small guide or map book" should say "buy", and power outages are called "now rare" while another part of the same source says summer has many hours of them a day. The three wrong claims are fixed in the guides, and code now stops their causes. The other guides have not been read claim by claim.
 
 ## Problems found and fixed
 
@@ -66,6 +72,8 @@ Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbo
 
 ## Known gaps
 
+- When a source page disagrees with itself, a guide can show only one side (Varanasi's power outages): each claim is checked against the passage it cites.
+- Kochi has no "stay" part, because its source keeps hotels in the district guides.
 - Day plans choose main sights by whether the place's own See and Do text names them, then by how much the guide says about them. That is a good sign, not a ranking: some days still hold minor sights, and the Taj Mahal appears under its guide entry's name, "Mausoleum".
 - Phuket and Ko Samui have few sights with map positions, so their plans are short.
 - "Check latest" will often say it has no recent rule: many official pages carry no date, and the search finds old ones first.
