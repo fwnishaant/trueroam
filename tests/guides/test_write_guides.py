@@ -254,3 +254,15 @@ def test_a_part_the_writer_skipped_is_asked_for_once_more():
     writer = FakeClient(overview, first, GuideDraft(claims=[]))  # still nothing: left empty
     guide = run(writer, FakeClient(all_supported(3)), m)
     assert section(guide, "getting_around").not_available and len(writer.prompts) == 3
+
+
+def test_arrival_cards_and_entry_restrictions_are_entry_rules_without_the_word_visa():
+    card = "Foreigners need to fill in a Digital Arrival Card online."
+    limit = "Entry for passengers from two countries is only through Suvarnabhumi Airport."
+    m = material(arrival=[page("Get in", f"Entry restriction: {limit}"), page("Get in", card)])
+    for number, text in [(1, limit), (2, card)]:
+        for topic in ("entry", "other"):
+            draft = GuideDraft(claims=[claim("arrival", text, number, topic=topic)])
+            guide = run(FakeClient(draft), None, m)
+            assert section(guide, "arrival").claims == [], (text, topic)
+            assert guide.entry_left_out == 1

@@ -65,7 +65,7 @@ _RULE_WORDS = re.compile(
 # Visa rules by their words ("Visa or MasterCard" is the card, not a visa).
 ENTRY_WORDS = re.compile(
     r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
-    r"immigration|entry (permission|permit|card)s?|residence cards?|"
+    r"immigration|entry (permission|permit|card)s?|arrival cards?|residence cards?|"
     r"shore pass(es)?|admission is refused|overstay\w*)\b",
     re.IGNORECASE,
 )
