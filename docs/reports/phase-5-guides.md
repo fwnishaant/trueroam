@@ -1,6 +1,6 @@
 # Phase 5: guides and the website
 
-Created 2026-12-21. **Draft:** 30 of 33 guides are written; the rest wait for Groq's free daily allowance. Parts marked *pending* are filled in when they are done.
+Created 2026-12-21. **Draft:** all 33 guides exist; the 11 of 2026-12-21 are being rewritten. Parts marked *pending* are filled in when they are done.
 
 ## What was built
 
@@ -61,6 +61,13 @@ Created 2026-12-21. **Draft:** 30 of 33 guides are written; the rest wait for Gr
 | Varanasi | 59 | 0 | 2 |
 
 Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers". In Bangkok, "the airport transfer" is the transfer between the two airports. In Delhi, asking at the station enquiry counter is listed as something to do before going. In Varanasi, "book a small guide or map book" should say "buy", and power outages are called "now rare" while another part of the same source says summer has many hours of them a day. The three wrong claims are fixed in the guides, and code now stops their causes. The other guides have not been read claim by claim.
+
+**Checked by Qwen (2026-12-23).** `qwen/qwen3.8-27b` checked Leh, Thailand and India, to see if it can work beside `gpt-oss-120b`. Of their 125 claims, none contradicts its source. Three are loose: "Couples refrain from public displays of affection" (the source says it of places outside larger cities), "Check travel advisories before heading to Jammu and Kashmir" (the source says to ask your embassy or locally), and "You will need your credit card and passport to withdraw the money over the counter" (it does not say this is a cash advance). It removed 2 claims, both for words the source does not have. These readings show what it lets through on well written claims, not how many wrong ones it would catch; for that, see the [40 known claims](phase-4-checkers.md).
+
+**Found in this reading, and fixed:**
+
+- **12 prices in 10 guides showed too new a date.** The date note was the day the page was last edited, even where the page dates the price itself: Phuket's bus fare is "as of Nov 2022" but was shown as 2026-11-22. Code now shows the older date when it stands in the same sentence as the price. The saved guides were corrected. A date in another sentence is still missed.
+- **India had nothing under "getting around".** Permit rules filled the space, and guides never show those. Passages with visa rules now come last. Thailand and India are rewritten for this.
 
 ## Problems found and fixed
 

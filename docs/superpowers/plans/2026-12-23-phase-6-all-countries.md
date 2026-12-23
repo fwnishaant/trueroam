@@ -14,7 +14,7 @@
 
 ## Decisions for the owner
 
-1. **How many guides to write in advance.** Groq's free limit allows about 11 to 14 guides a day.
+1. **How many guides to write in advance.** Groq's free limit allows about 11 to 14 guides a day with one checker. **Owner, 2026-12-23:** fine with this part (taken as A), and Qwen may check guides beside the first model (`--second-checker`). Groq limits each model separately, so A should take about 4 to 5 days. That is an estimate.
 
    | Choice | Guides | Days of Groq's allowance |
    |---|---|---|
@@ -44,7 +44,7 @@
 ## Global Constraints
 
 - Zero spend, no payment card, everything on drive D. Tests use no network, GPU or AI quota.
-- Gemini 500 requests a day, shared with the owner's Antara app. Groq 100 requests a day and 8,000 tokens a minute. Tavily 1,000 searches a month. Runs pause at a limit and never switch models.
+- Gemini 500 requests a day, shared with the owner's Antara app. Groq 100 requests a day and 8,000 tokens a minute. Tavily 1,000 searches a month. Scored runs pause at a limit and never switch models. A guide is checked by one model from start to end, and names it.
 - Missing data stays missing. An official site goes in the list only after it was opened and who runs it was confirmed.
 - Entry rules stay strict (owner, 2026-12-23): shown only when the page has a date from the last six months.
 - Never tune on `evals/test_questions.yaml` or the 80 held-back questions.
