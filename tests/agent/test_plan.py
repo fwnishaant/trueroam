@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from travel_agent.agent.plan import OFFICIAL_HELP, SYSTEM, Plan, Step, make_plan, match_places
+from travel_agent.models import PlaceSummary
 
 TITLES = {
     "Mumbai": "Mumbai", "Bombay": "Mumbai", "Gujō": "Gujo", "Gujo": "Gujo", "Kyoto": "Kyoto",
@@ -100,3 +101,68 @@ def test_no_passport_country_is_told_when_none_is_named():
     caller = FakeCaller(Plan(kind="simple", steps=[STEP]))
     make_plan("Do I need a visa for Japan?", caller, date(2026, 12, 17))
     assert "passport country" not in caller.asked[0][0]
+
+
+def places(*rows):
+    guides = {t: PlaceSummary(title=t, country=c, kind=k, quality=None, featured=False)
+              for t, c, k in rows}  # fmt: skip
+    return {t: t for t in guides}, guides
+
+
+WORLD = places(
+    ("New Zealand", "New Zealand", "country"),
+    ("Queenstown (New Zealand)", "New Zealand", "city"),
+    ("South Africa", "South Africa", "country"),
+    ("Queenstown (South Africa)", "South Africa", "city"),
+    ("Spain", "Spain", "country"),
+    ("Cartagena (Spain)", "Spain", "city"),
+    ("Córdoba (city, Spain)", "Spain", "city"),
+    ("Córdoba (province, Spain)", "Spain", "region"),
+    ("Italy", "Italy", "country"),
+    ("Naples", "Italy", "city"),
+    ("United Kingdom", "United Kingdom", "country"),
+    ("Cambridge", "United Kingdom", "city"),
+    ("United States", "United States", "country"),
+    ("Naples (Florida)", "United States", "city"),
+    ("Cambridge (Ohio)", "United States", "city"),
+    ("Cambridge (Maryland)", "United States", "city"),
+)
+
+
+@pytest.mark.parametrize(
+    "names, found",
+    [
+        (["Queenstown", "New Zealand"], "Queenstown (New Zealand)"),
+        (["South Africa", "queenstown"], "Queenstown (South Africa)"),
+        (["Cordoba", "Spain"], "Córdoba (city, Spain)"),  # the city, not the province
+        (["Naples", "United States"], "Naples (Florida)"),
+        (["Naples", "Italy"], "Naples"),
+        (["Naples"], "Naples"),  # spelled as the title
+        (["Naples", "Spain"], "Naples"),  # Spain has none, so the title stands
+    ],
+)
+def test_a_short_name_with_its_country_is_found(names, found):
+    matched, unknown = match_places(names, *WORLD)
+    assert found in matched and unknown == []
+
+
+@pytest.mark.parametrize(
+    "names",
+    [["Queenstown"], ["Cartagena"], ["Cambridge", "United States"], ["naples"],
+     ["Queenstown", "New Zealand", "South Africa"]],
+)  # fmt: skip
+def test_a_short_name_alone_is_not_guessed(names):
+    assert match_places(names, *WORLD)[1] == names[:1]
+
+
+def test_the_short_codes_of_two_countries_are_known_in_capitals_only():
+    titles, guides = WORLD
+    titles = titles | {"UK": "United Kingdom", "US": "United States", "Us": "United States"}
+    assert match_places(["UK", "US"], titles, guides)[0] == ["United Kingdom", "United States"]
+    assert match_places(["Us"], titles, guides) == ([], ["Us"])
+
+
+def test_the_planner_covers_the_whole_world():
+    assert "Japan, Thailand and India" not in SYSTEM
+    assert "every country" in SYSTEM.split("\n")[0]
+    assert "also list that country" in SYSTEM

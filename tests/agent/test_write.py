@@ -2,7 +2,15 @@ from datetime import date
 
 import pytest
 
-from travel_agent.agent.write import SYSTEM, Claim, Draft, apply_rules, decline_reason, write
+from travel_agent.agent.write import (
+    SYSTEM,
+    Claim,
+    Draft,
+    apply_rules,
+    decline_reason,
+    is_entry,
+    write,
+)
 from travel_agent.retrieval.lookup import Evidence
 
 READ = date(2026, 12, 17)
@@ -338,3 +346,18 @@ def test_a_price_keeps_the_older_date_its_source_gives_it(page, text, shown):
     draft = Draft(claims=[claim(1, topic="price", text=text)], not_found=[], declined=False)
     (kept,), _ = apply_rules(draft, {1: source})
     assert kept.text == f"{text} (as of {shown})"
+
+
+@pytest.mark.parametrize("text", [
+    "Adults pay CHF 20.", "The museum is 12 euros.", "Admission to the castle is free.",
+])  # fmt: skip
+def test_a_sights_price_in_any_currency_is_not_an_entry_rule(text):
+    assert not is_entry(claim(1, topic="entry", text=text))
+
+
+@pytest.mark.parametrize("text", [
+    "Visitors must show proof of 20,000 baht.", "Declare more than 10,000 euros.",
+    "Carry funds of $500 when you land.",
+])  # fmt: skip
+def test_money_to_show_at_the_border_is_an_entry_rule(text):
+    assert is_entry(claim(1, topic="entry", text=text))

@@ -23,6 +23,7 @@ class Evidence(BaseModel):
     # Set only by the agent: site for web pages, dates_in_text for web pages and guides
     site: Literal["official", "listed", "other"] | None = None
     dates_in_text: list[str] = []  # as written on the page
+    country: str = ""  # of a guide, a fact or a climate; unknown for web pages
     inputs: list[int] = []  # for a calculation, the numbers of the evidence it used
 
     @property
@@ -88,6 +89,7 @@ def guide_evidence(passage: Passage) -> Evidence:
         text=passage.text,
         source_url=passage.source_url,
         as_of=passage.as_of,
+        country=passage.country,
     )
 
 
@@ -114,6 +116,7 @@ def country_facts(country: str, store: Store) -> list[Evidence]:
                 text=f"{country} {name}: {fact.value}{note}",
                 source_url=fact.source_url,
                 as_of=fact.retrieved_at.date(),
+                country=country,
             )
         )
     return evidence
@@ -140,4 +143,5 @@ def climate(place: PlaceProfile, months: list[int]) -> Evidence | None:
         text="\n".join(lines),
         source_url=source.source_url,
         as_of=source.retrieved_at.date(),
+        country=place.country,
     )

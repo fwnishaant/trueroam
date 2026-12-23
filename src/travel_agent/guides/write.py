@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from travel_agent.agent.budget import Budget, Caller, Limits
+from travel_agent.agent.calculate import MONEY_SIGN
 from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import evidence_block
 from travel_agent.agent.write import Claim, Draft, Removed, apply_rules, is_entry
@@ -24,9 +25,6 @@ _UNTIL = re.compile(
     re.IGNORECASE,
 )
 HISTORY_YEARS = 5  # "the capital until 1868" is history, not an old notice
-_MONEY = re.compile(
-    r"[₹¥฿$€£]\s?\d|\d\s?(baht|thb|yen|jpy|rupees?|inr|usd|dollars?)\b", re.IGNORECASE
-)
 FROM_OTHERS: list[Part] = ["checklist"]  # written from the other manual parts
 
 SYSTEM = f"""You write one part of a travel guide, using only the numbered evidence.
@@ -127,7 +125,7 @@ def write_guide(
                 reason = "It cites evidence from another part of the guide."
                 removed.append(Removed(claim=claim, reason=reason))
                 continue
-            if _MONEY.search(claim.text):
+            if MONEY_SIGN.search(claim.text):
                 claim = claim.model_copy(update={"topic": "price"})  # so it gets its date
             if _ended(claim.text, today):
                 reason = "It speaks of something that has already ended."
