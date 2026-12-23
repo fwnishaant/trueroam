@@ -1,4 +1,9 @@
-from travel_agent.config import Settings
+import re
+
+import yaml
+
+from travel_agent.config import PROJECT_ROOT, Settings
+from travel_agent.models import CountryFact
 
 
 def test_paths_come_from_data_dir(tmp_path):
@@ -15,3 +20,23 @@ def test_keys_are_hidden_when_printed(tmp_path):
 
 def test_blank_key_counts_as_missing(tmp_path):
     assert Settings(data_dir=tmp_path, groq_api_key="", _env_file=None).groq_api_key is None
+
+
+def test_every_country_has_checked_sites_and_numbers():
+    config = PROJECT_ROOT / "config"
+    text = (config / "official_sites.yaml").read_text(encoding="utf-8")
+    sites = yaml.safe_load(text)
+    overrides = yaml.safe_load((config / "fact_overrides.yaml").read_text(encoding="utf-8"))
+    countries = yaml.safe_load((config / "countries.yaml").read_text(encoding="utf-8"))
+    assert set(sites) == set(overrides) == set(countries) and len(countries) == 30
+    for country in countries:
+        assert sites[country]["entry"] and sites[country]["advice"], country
+        numbers = [CountryFact(**f) for f in overrides[country] if f["name"] == "emergency_number"]
+        assert numbers and all(n.note and n.source_url for n in numbers), country
+    for line in text.splitlines():
+        host, _, comment = line.strip().removeprefix("- ").partition("  # ")
+        if line.strip().startswith("- "):
+            assert comment, f"{host}: who runs it?"
+            # "gov.uk" alone covers every British government site, so it must be on purpose.
+            bare = re.fullmatch(r"(gov|go|gob|gouv|govt)\.[a-z]{2}", host)
+            assert not bare or "Meant" in comment, host

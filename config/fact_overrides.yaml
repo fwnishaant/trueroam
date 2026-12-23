@@ -9,3 +9,90 @@ Thailand:
   - {name: emergency_number, value: "1155", note: tourist police, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/thailand/getting-help"}
 India:
   - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/india/getting-help"}
+Vietnam:
+  - {name: emergency_number, value: "113", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"}
+  - {name: emergency_number, value: "115", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"}
+  - {name: emergency_number, value: "114", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"}
+Indonesia:
+  - {name: emergency_number, value: "110", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help"}
+  - {name: emergency_number, value: "118", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help"}
+  - {name: emergency_number, value: "112", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help"}
+Singapore:
+  - {name: emergency_number, value: "999", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/singapore/getting-help"}
+  - {name: emergency_number, value: "995", note: "ambulance and fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/singapore/getting-help"}
+# No fire number: on 2026-12-23 GOV.UK gave 111 and Canada's government 110.
+Sri Lanka:
+  - {name: emergency_number, value: "119", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help"}
+  - {name: emergency_number, value: "1990", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/sri-lanka/getting-help"}
+Nepal:
+  - {name: emergency_number, value: "100", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/nepal/getting-help"}
+  - {name: emergency_number, value: "102", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/nepal/getting-help"}
+  - {name: emergency_number, value: "101", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/nepal/getting-help"}
+  - {name: emergency_number, value: "1144", note: "tourist police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/nepal/getting-help"}
+United Arab Emirates:
+  - {name: emergency_number, value: "999", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/united-arab-emirates/getting-help"}
+  - {name: emergency_number, value: "998", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/united-arab-emirates/getting-help"}
+  - {name: emergency_number, value: "997", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/united-arab-emirates/getting-help"}
+Turkey:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/turkey/getting-help"}
+South Korea:
+  - {name: emergency_number, value: "112", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-korea/getting-help"}
+  - {name: emergency_number, value: "119", note: "ambulance and fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-korea/getting-help"}
+Malaysia:
+  - {name: emergency_number, value: "999", note: "police and ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/malaysia/getting-help"}
+  - {name: emergency_number, value: "994", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/malaysia/getting-help"}
+Maldives:
+  - {name: emergency_number, value: "119", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/maldives/getting-help"}
+  - {name: emergency_number, value: "102", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/maldives/getting-help"}
+  - {name: emergency_number, value: "118", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/maldives/getting-help"}
+France:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
+  - {name: emergency_number, value: "17", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
+  - {name: emergency_number, value: "15", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
+  - {name: emergency_number, value: "18", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
+Italy:
+  - {name: emergency_number, value: "112", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/italy/getting-help"}
+  - {name: emergency_number, value: "118", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/italy/getting-help"}
+  - {name: emergency_number, value: "115", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/italy/getting-help"}
+Spain:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/spain/getting-help"}
+United Kingdom:
+  - {name: emergency_number, value: "999", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"}
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"}
+Switzerland:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/switzerland/getting-help"}
+  - {name: emergency_number, value: "117", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/switzerland/getting-help"}
+  - {name: emergency_number, value: "144", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/switzerland/getting-help"}
+  - {name: emergency_number, value: "118", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/switzerland/getting-help"}
+Greece:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/greece/getting-help"}
+Germany:
+  - {name: emergency_number, value: "110", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/germany/getting-help"}
+  - {name: emergency_number, value: "112", note: "ambulance and fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/germany/getting-help"}
+Netherlands:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/netherlands/getting-help"}
+Portugal:
+  - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/portugal/getting-help"}
+United States:
+  - {name: emergency_number, value: "911", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/usa/getting-help"}
+Australia:
+  - {name: emergency_number, value: "000", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/australia/getting-help"}
+Egypt:
+  - {name: emergency_number, value: "122", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
+  - {name: emergency_number, value: "123", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
+  - {name: emergency_number, value: "180", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
+  - {name: emergency_number, value: "126", note: "tourist police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
+South Africa:
+  - {name: emergency_number, value: "112", note: "all emergencies, from a mobile phone", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"}
+  - {name: emergency_number, value: "10111", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"}
+  - {name: emergency_number, value: "10177", note: "ambulance and fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"}
+Canada:
+  - {name: emergency_number, value: "911", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/canada/getting-help"}
+Mexico:
+  - {name: emergency_number, value: "911", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/mexico/getting-help"}
+Brazil:
+  - {name: emergency_number, value: "190", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"}
+  - {name: emergency_number, value: "192", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"}
+  - {name: emergency_number, value: "193", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"}
+New Zealand:
+  - {name: emergency_number, value: "111", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/new-zealand/getting-help"}

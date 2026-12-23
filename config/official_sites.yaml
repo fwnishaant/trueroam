@@ -1,5 +1,6 @@
 # Official sites by country and topic. A site counts with all its subdomains.
-# Each was opened on 2026-12-17, and is run by the government, or by the operator or sight itself.
+# Japan, Thailand and India were opened on 2026-12-17. Each site is run by the government, or by
+# the operator or sight itself.
 # Left out because who runs them could not be confirmed: immigration.go.th, dnp.go.th and
 # railway.co.th (blocked or not answering), transport.co.th, asi.gov.in and aai.aero.
 # Sites needed only by the hard questions are left out too, so the list does not favour the agent.
@@ -52,3 +53,284 @@ India:
   sights:
     - tajmahal.gov.in  # Taj Mahal
     - asi.nic.in  # Archaeological Survey of India
+
+# The 27 countries below were opened on 2026-12-23. A site is listed when its own page says who
+# runs it, or its address is reserved for that country's government. Sites that were blocked or
+# unclear are left out: see docs/reports/phase-6-sites.md.
+Vietnam:
+  entry:
+    - evisa.gov.vn  # Vietnam e-Visa
+    - immigration.gov.vn  # Vietnam Immigration Department
+    - xuatnhapcanh.gov.vn  # Vietnam Immigration Department
+    - mofa.gov.vn  # Ministry of Foreign Affairs
+  advice:
+    - vietnam.travel  # Viet Nam National Authority of Tourism
+    - nchmf.gov.vn  # National Centre for Hydro-Meteorological Forecasting
+  transport:
+    - dsvn.vn  # Vietnam Railways ticket sales
+    - vr.com.vn  # Vietnam Railways
+Indonesia:
+  entry:
+    - evisa.imigrasi.go.id  # Directorate General of Immigration, e-Visa
+    - allindonesia.imigrasi.go.id  # Directorate General of Immigration, arrival card
+    - kemlu.go.id  # Ministry of Foreign Affairs
+  advice:
+    - indonesia.travel  # Ministry of Tourism
+    - bmkg.go.id  # Meteorology, Climatology and Geophysics Agency
+  transport:
+    - kai.id  # Kereta Api Indonesia, the state railway
+Singapore:
+  entry:
+    - ica.gov.sg  # Immigration & Checkpoints Authority
+    - mfa.gov.sg  # Ministry of Foreign Affairs
+    - customs.gov.sg  # Singapore Customs
+  advice:
+    - stb.gov.sg  # Singapore Tourism Board
+    - weather.gov.sg  # Meteorological Service Singapore
+  transport:
+    - lta.gov.sg  # Land Transport Authority
+    - smrt.com.sg  # SMRT, which runs trains and buses
+Sri Lanka:
+  entry:
+    - eta.gov.lk  # Department of Immigration and Emigration, ETA
+    - immigration.gov.lk  # Department of Immigration and Emigration
+    - mfa.gov.lk  # Ministry of Foreign Affairs
+  advice:
+    - sltda.gov.lk  # Sri Lanka Tourism Development Authority
+    - meteo.gov.lk  # Department of Meteorology
+Nepal:
+  entry:
+    - nepaliport.immigration.gov.np  # Department of Immigration, visa applications
+    - mofa.gov.np  # Ministry of Foreign Affairs
+  advice:
+    - ntb.gov.np  # Nepal Tourism Board
+    - dhm.gov.np  # Department of Hydrology and Meteorology
+  transport:
+    - caanepal.gov.np  # Civil Aviation Authority of Nepal
+United Arab Emirates:
+  entry:
+    - icp.gov.ae  # Federal Authority for Identity, Citizenship, Customs and Port Security
+    - gdrfad.gov.ae  # General Directorate of Identity and Foreigners Affairs, Dubai
+    - mofa.gov.ae  # Ministry of Foreign Affairs
+    - u.ae  # The UAE Government's own platform
+  advice:
+    - visitabudhabi.ae  # Department of Culture and Tourism, Abu Dhabi
+    - ncm.gov.ae  # National Center of Meteorology
+  transport:
+    - rta.ae  # Roads and Transport Authority, Dubai
+    - etihadrail.ae  # Etihad Rail
+Turkey:
+  entry:
+    - evisa.gov.tr  # Turkey e-Visa
+    - mfa.gov.tr  # Ministry of Foreign Affairs
+    - goc.gov.tr  # Presidency of Migration Management
+  advice:
+    - ktb.gov.tr  # Ministry of Culture and Tourism
+    - mgm.gov.tr  # State Meteorological Service
+  transport:
+    - tcddtasimacilik.gov.tr  # TCDD, the state railway
+  sights:
+    - muze.gov.tr  # Ministry of Culture and Tourism, museums
+South Korea:
+  entry:
+    - k-eta.go.kr  # Ministry of Justice, K-ETA
+    - visa.go.kr  # Korea Visa Portal
+    - immigration.go.kr  # Korea Immigration Service, under the Ministry of Justice
+    - hikorea.go.kr  # HiKorea, the government's site for foreigners
+    - mofa.go.kr  # Ministry of Foreign Affairs
+  advice:
+    - visitkorea.or.kr  # Korea Tourism Organization
+    - weather.go.kr  # Korea Meteorological Administration
+    - kma.go.kr  # Korea Meteorological Administration
+  transport:
+    - korail.com  # Korail, the national railway
+Malaysia:
+  entry:
+    - imi.gov.my  # Immigration Department of Malaysia, with its visa and arrival card sites
+    - kln.gov.my  # Ministry of Foreign Affairs
+  advice:
+    - malaysia.travel  # Tourism Malaysia
+    - tourism.gov.my  # Tourism Malaysia
+  transport:
+    - ktmb.com.my  # KTMB, the national railway
+Maldives:
+  entry:
+    - immigration.gov.mv  # Maldives Immigration, with the IMUGA traveller declaration
+  advice:
+    - tourism.gov.mv  # Ministry of Tourism
+    - meteorology.gov.mv  # Maldives Meteorological Service
+France:
+  entry:
+    - diplomatie.gouv.fr  # Ministry for Europe and Foreign Affairs
+    - service-public.gouv.fr  # The government's site on rights and procedures
+    - douane.gouv.fr  # French Customs
+  advice:
+    - france.fr  # Atout France, the national tourism agency
+    - meteofrance.com  # Météo-France
+  sights:
+    - louvre.fr  # Louvre
+    - chateauversailles.fr  # Palace of Versailles
+Italy:
+  entry:
+    - esteri.it  # Ministry of Foreign Affairs, with its visa site
+    - poliziadistato.it  # State Police, under the Ministry of the Interior
+  advice:
+    - italia.it  # Ministry of Tourism
+    - meteoam.it  # Air Force Meteorological Service
+  transport:
+    - trenitalia.com  # Trenitalia
+  sights:
+    - museivaticani.va  # Vatican Museums
+    - uffizi.it  # Uffizi Galleries
+Spain:
+  entry:
+    - exteriores.gob.es  # Ministry of Foreign Affairs
+    - policia.es  # National Police
+  advice:
+    - spain.info  # Turespaña, the national tourism institute
+    - aemet.es  # State Meteorological Agency
+  transport:
+    - aena.es  # Aena, which runs the airports
+  sights:
+    - alhambra-patronato.es  # Alhambra
+    - sagradafamilia.org  # Sagrada Família
+United Kingdom:
+  entry:
+    - gov.uk  # The UK government, with UK Visas and Immigration. Meant: all of it is official
+  advice:
+    - metoffice.gov.uk  # Met Office
+  transport:
+    - nationalrail.co.uk  # National Rail, run by the Rail Delivery Group
+    - tfl.gov.uk  # Transport for London
+  sights:
+    - britishmuseum.org  # British Museum
+Switzerland:
+  entry:
+    - sem.admin.ch  # State Secretariat for Migration
+    - bazg.admin.ch  # Federal Office for Customs and Border Security
+  advice:
+    - meteoswiss.admin.ch  # MeteoSwiss
+Greece:
+  entry:
+    - migration.gov.gr  # Ministry of Migration and Asylum
+  advice:
+    - visitgreece.gr  # Greek National Tourism Organisation
+  transport:
+    - hellenictrain.gr  # Hellenic Train
+Germany:
+  entry:
+    - bamf.de  # Federal Office for Migration and Refugees
+    - bundespolizei.de  # Federal Police, which checks the borders
+    - zoll.de  # German Customs
+  advice:
+    - germany.travel  # German National Tourist Board
+    - dwd.de  # German Weather Service
+  transport:
+    - bahn.de  # Deutsche Bahn
+    - bahn.com  # Deutsche Bahn
+  sights:
+    - neuschwanstein.de  # Bavarian Palace Administration
+Netherlands:
+  entry:
+    - ind.nl  # Immigration and Naturalisation Service
+    - netherlandsworldwide.nl  # Ministry of Foreign Affairs
+    - government.nl  # Government of the Netherlands
+  advice:
+    - holland.com  # Netherlands Board of Tourism & Conventions
+    - knmi.nl  # Royal Netherlands Meteorological Institute
+  transport:
+    - ns.nl  # Dutch Railways
+  sights:
+    - rijksmuseum.nl  # Rijksmuseum
+    - vangoghmuseum.nl  # Van Gogh Museum
+    - annefrank.org  # Anne Frank House
+Portugal:
+  entry:
+    - vistos.mne.gov.pt  # Ministry of Foreign Affairs, visas
+    - portaldiplomatico.mne.gov.pt  # Ministry of Foreign Affairs
+  advice:
+    - ipma.pt  # Portuguese Institute for Sea and Atmosphere
+  transport:
+    - cp.pt  # Comboios de Portugal, the state railway
+  sights:
+    - parquesdesintra.pt  # Parques de Sintra, which runs the palaces
+United States:
+  entry:
+    - cbp.gov  # Customs and Border Protection
+    - esta.cbp.dhs.gov  # Customs and Border Protection, ESTA
+    - dhs.gov  # Department of Homeland Security
+    - uscis.gov  # Citizenship and Immigration Services
+  advice:
+    - weather.gov  # National Weather Service
+  transport:
+    - tsa.gov  # Transportation Security Administration
+  sights:
+    - nps.gov  # National Park Service
+Australia:
+  entry:
+    - homeaffairs.gov.au  # Department of Home Affairs, with its visa site
+    - abf.gov.au  # Australian Border Force
+  advice:
+    - australia.com  # Tourism Australia
+    - bom.gov.au  # Bureau of Meteorology
+  transport:
+    - transportnsw.info  # Transport for NSW
+    - journeybeyondrail.com.au  # Journey Beyond, which runs The Ghan and the Indian Pacific
+  sights:
+    - parksaustralia.gov.au  # Parks Australia
+Egypt:
+  entry:
+    - visa2egypt.gov.eg  # Ministry of Interior, e-Visa
+    - mfa.gov.eg  # Ministry of Foreign Affairs
+  advice:
+    - experienceegypt.eg  # Egyptian Tourism Authority
+  sights:
+    - egymonuments.gov.eg  # Ministry of Tourism and Antiquities
+South Africa:
+  entry:
+    - dha.gov.za  # Department of Home Affairs
+    - dirco.gov.za  # Department of International Relations and Cooperation
+  advice:
+    - southafrica.net  # South African Tourism
+    - weathersa.co.za  # South African Weather Service
+  transport:
+    - gautrain.co.za  # Gautrain
+Canada:
+  entry:
+    - ircc.canada.ca  # Immigration, Refugees and Citizenship Canada
+    - cbsa-asfc.gc.ca  # Canada Border Services Agency
+  advice:
+    - travel.gc.ca  # Government of Canada, travel
+    - destinationcanada.com  # Destination Canada, the national tourism board
+    - weather.gc.ca  # Environment Canada
+  transport:
+    - viarail.ca  # VIA Rail
+  sights:
+    - parks.canada.ca  # Parks Canada
+Mexico:
+  entry:
+    - gob.mx  # The Mexican government, with the National Migration Institute. Meant: all is official
+  advice:
+    - gob.mx  # The Mexican government, with the Ministry of Tourism. Meant: all is official
+  transport:
+    - asur.com.mx  # ASUR, which runs Cancún and eight other airports
+    - trenmaya.gob.mx  # Tren Maya
+  sights:
+    - inah.gob.mx  # National Institute of Anthropology and History
+Brazil:
+  entry:
+    - gov.br  # The Brazilian government, with the Foreign Ministry. Meant: all of it is official
+  advice:
+    - visitbrasil.com  # Embratur, the national tourism agency
+    - inmet.gov.br  # National Institute of Meteorology
+New Zealand:
+  entry:
+    - nzeta.immigration.govt.nz  # Immigration New Zealand, NZeTA
+    - travellerdeclaration.govt.nz  # New Zealand Traveller Declaration
+    - customs.govt.nz  # New Zealand Customs Service
+  advice:
+    - metservice.com  # MetService, the state weather service
+  transport:
+    - greatjourneysnz.com  # KiwiRail
+  sights:
+    - doc.govt.nz  # Department of Conservation
