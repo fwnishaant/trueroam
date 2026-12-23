@@ -1,5 +1,6 @@
 """Code gathers each part of a place's guide and manual from the store. No AI."""
 
+import re
 from calendar import month_name
 from typing import Literal
 
@@ -8,7 +9,7 @@ from pydantic import BaseModel
 from travel_agent.agent.write import ENTRY_WORDS
 from travel_agent.models import PlaceProfile, StoredGuide
 from travel_agent.retrieval.lookup import Evidence, climate, country_facts, guide_evidence
-from travel_agent.retrieval.passages import build_passages
+from travel_agent.retrieval.passages import Passage, build_passages
 from travel_agent.store import Store
 
 Part = Literal[
@@ -37,6 +38,10 @@ FACTS: dict[str, Part] = {
 }  # fmt: skip
 
 
+# Headings of border rules, whose text does not always say "visa": airport lists, duty-free goods.
+_BORDER_HEADING = re.compile(
+    r"> .*(visa|entry|customs|immigration|restrictions|requirements)", re.IGNORECASE
+)
 FROM_COUNTRY: list[Part] = ["customs", "safety", "health"]
 
 
@@ -74,13 +79,17 @@ def gather(title: str, store: Store) -> Material | None:
 
 def _sections(place: StoredGuide) -> dict[Part, list[Evidence]]:
     parts: dict[Part, list[Evidence]] = {p: [] for p in [*PARTS_GUIDE, *PARTS_MANUAL]}
-    # Visa rules stand under "Get in" and are never shown in a guide, so they fill what is left.
-    for passage in sorted(build_passages(place), key=lambda p: bool(ENTRY_WORDS.search(p.text))):
+    # Border rules stand under "Get in" and are not travel advice, so they fill what is left.
+    for passage in sorted(build_passages(place), key=_about_rules):
         part = SECTIONS.get(passage.section.split(" > ")[0].strip().lower())
         size = sum(len(e.text) for e in parts[part]) if part else 0
         if part and size + len(passage.text) <= PART_LETTERS:
             parts[part].append(guide_evidence(passage))
     return parts
+
+
+def _about_rules(passage: Passage) -> bool:
+    return bool(_BORDER_HEADING.search(passage.section) or ENTRY_WORDS.search(passage.text))
 
 
 def _extremes(place: PlaceProfile) -> str:

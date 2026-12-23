@@ -134,3 +134,14 @@ def test_visa_rules_do_not_push_the_trains_out_of_getting_around(store):
     ]
     m = gather("Kyoto", put(store, make_guide(sections=made, listings=[])))
     assert "Kyoto > Get around > By train" in titles(m, "getting_around")
+
+
+def test_border_sections_without_visa_words_do_not_push_out_the_flights(store):
+    airports, goods, flights = "Delhi and Mumbai. " * 60, "Gifts. " * 180, "Fly in. " * 100
+    made = [
+        Section(heading="e-Visa", path="Get in > Visa rules > e-Visa", position=0, text=airports),
+        Section(heading="Customs", path="Get in > Customs", position=1, text=goods),
+        Section(heading="By plane", path="Get in > By plane", position=2, text=flights),
+    ]
+    m = gather("Kyoto", put(store, make_guide(sections=made, listings=[])))
+    assert titles(m, "arrival")[0] == "Kyoto > Get in > By plane"
