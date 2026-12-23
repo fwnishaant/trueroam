@@ -2,7 +2,7 @@
 
 **Now:** Phase 5 (guides and interface) is done: all 33 guides are written and checked, seven rewritten ones were read in full, and the [report](docs/reports/phase-5-guides.md) is finished. On 2026-12-23 the owner approved Phase 5 for when it is done, so it counts as approved. The [decisions made while building it](docs/reports/phase-5-decisions.md) are listed. The look is a placeholder until the owner gives a template.
 
-**Next:** Phase 6 ([plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md)). Steps 1 to 3 are built and merged into this branch (740 tests pass); the copy in `D:\Projects\travel-research-agent-phase-6` is no longer needed. The 20-question scored run of step 2 was started on 2026-12-23: `uv run --no-sync tra eval-agent --name phase-6-dev --dev` (the same command continues it after a limit). Read its answers against `agent-checked-dev.jsonl` in the runs folder: nothing that was right may be wrong now. Steps 4 to 6 (load the data, basic coverage, write 108 guides, about 4 to 5 days with two checkers) wait for the owner's approval. Consider scoring entry questions: none were scored so far.
+**Next:** Phase 6 ([plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md)). Steps 1 to 3 are built and merged into this branch (740 tests pass); the copy in `D:\Projects\travel-research-agent-phase-6` is no longer needed. The 20 development questions were answered on the merged code (`agent-phase-6-dev.jsonl`): 19 are right, and m6 (museum hours in January) lost its hours. That is not caused by the new code: asked three times each on the same day, the old and the new code both left out Chichu's hours, because its site now shows a closure from 12 January. Steps 4 to 6 (load the data, basic coverage, write 108 guides, about 4 to 5 days with two checkers) wait for the owner's approval. Consider scoring entry questions: none were scored so far.
 
 **Owner's decisions (2026-12-23):** "Check latest" stays strict, so an entry rule is shown only when its page has a date from the last six months. The guides part of the Phase 6 plan is fine (taken as choice A, 108 guides), Qwen is the second checker, the place list stays as planned, and Personalise moves to Version 2.
 
@@ -33,6 +33,7 @@
 - **2026-12-20:** Phase 4 built, reviewed and fixed (554 tests). Owner approved Phase 4. Open: the t4 key (Todai-ji ¥600 or ¥800); the planner asks for the passport country even when it is given (a1); a fare question is still declined as a live price (t6); the checker kept one wrong claim in 28 answers (c2).
 - **2026-12-21:** Fixed a1 (the planner is told a named passport country; the attack now passes) and c2 (the checker removes a claim whose condition is not in its evidence; checked once live). Still open: the t4 key (owner) and t6 (found on test questions, not tuned on). 558 tests pass.
 - **2026-12-23:** Phase 5 finished. All 33 guides rewritten with two checkers. Reading them found empty parts and entry rules without the word "visa" (an arrival card): both fixed in code, 670 tests pass. The owner approved Phase 6 steps 1 to 3, which are built in a separate copy.
+- **2026-12-23:** Phase 6 steps 1 to 3 merged (740 tests). The 20 development questions: 19 right; m6 lost its hours because a museum page changed, not because of the code.
 
 ## Mistakes found and fixed
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
@@ -53,6 +54,7 @@
 - **2026-12-21, guide checks were refused by Groq (413).** Groq counts a request as its prompt plus the reply it may give. A guide check with 40 claims was 5,830 tokens and its reply was cut off at 3,072, so the retry counted 8,902, over the 8,000 a minute. Checks now measure the whole request, hold at most 10 claims, and cap the reply at 2,000 tokens.
 
 ## Known gaps in the agent
+- When an official page announces a closure, the answer can give only the closure and leave out the normal hours for the open days (m6). It can also cite the wrong page although the right one was found; the checker then removes the claim, so a correct value is lost.
 - It sometimes throws away evidence for one part of a question, and does not search again for it.
 - It gives normal opening hours from guides and misses temporary closures.
 - It can add a condition from the question to a source that does not state it, such as "bought online". Phase 4's claim check should catch this.
