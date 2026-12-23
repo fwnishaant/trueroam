@@ -66,7 +66,7 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 | `uv run tra ask "Is Jaipur hotter than Udaipur in May?"` | An answer from the research agent. Add `--trace` to see how it was made |
 | `uv run tra ask-baseline "Is Jaipur hotter than Udaipur in May?"` | A simple AI answer with sources |
 | `uv run tra serve` | Starts the website at http://127.0.0.1:8765 (Ask, Guides, Results) |
-| `uv run tra write-guides` | Writes and checks the featured guides. Uses free AI quota |
+| `uv run tra write-guides` | Writes and checks the featured guides. Uses free AI quota. Run it again with `--second-checker` in another window to go about twice as fast: a second Groq model with its own limit starts from the other end |
 | `uv run tra guide Kyoto` | Prints a written guide with its sources |
 | `uv run tra index` | Rebuilds the search index after guides are reloaded |
 | `uv run tra eval-search` | Scores search on the development questions |

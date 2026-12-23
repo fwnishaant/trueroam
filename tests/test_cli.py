@@ -324,7 +324,7 @@ def test_write_guides_skips_saved_ones_saves_none_half_written_and_pauses(cli, m
     monkeypatch.setattr(
         cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
     )
-    monkeypatch.setattr(cli_module, "guide_clients", lambda: (object(), object()))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
     monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
     written = []
 
@@ -348,7 +348,7 @@ def test_write_guides_waits_out_a_busy_service_and_tries_the_place_again(cli, mo
     from travel_agent.providers.llm import Unavailable
 
     monkeypatch.setattr(cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto"]})
-    monkeypatch.setattr(cli_module, "guide_clients", lambda: (object(), object()))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
     waits = []
     monkeypatch.setattr(cli_module.time, "sleep", waits.append)
     tries = []
@@ -398,7 +398,7 @@ def test_write_guides_rewrites_old_ones_last_and_keeps_them_until_replaced(cli, 
     monkeypatch.setattr(
         cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
     )
-    monkeypatch.setattr(cli_module, "guide_clients", lambda: (object(), object()))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
     monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
     tried = []
 
@@ -413,3 +413,40 @@ def test_write_guides_rewrites_old_ones_last_and_keeps_them_until_replaced(cli, 
     assert tried == ["Osaka", "Kyoto"]
     with Store(cli_module.get_settings().db_path) as store:
         assert "2026-12-21" in store.get_guide("Kyoto")
+
+
+def test_a_second_checker_starts_at_the_other_end_and_skips_what_the_first_run_wrote(
+    cli, monkeypatch
+):
+    from datetime import date
+
+    from travel_agent.guides import write as guide_write
+
+    def guide(place, day):
+        return guide_write.WrittenGuide(
+            place=place, country="Japan", kind="place", limited=False, sections=[], unverified=[],
+            evidence={}, written_on=date(2026, 12, day), model="m", checker="c")  # fmt: skip
+
+    def save(place, day):
+        with Store(cli_module.get_settings().db_path) as store:
+            store.save_guide(place, guide(place, day).model_dump_json())
+
+    for place in ("Kyoto", "Nara", "Osaka", "Japan"):
+        save(place, 21)
+    monkeypatch.setattr(
+        cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
+    )
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
+    tried = []
+
+    def write(title, store, writer, checker, *args):
+        tried.append((title, checker))
+        save("Nara", 23)  # the other run, at the same time
+        return None
+
+    monkeypatch.setattr(guide_write, "write_place", write)
+    result = cli("write-guides", "--rewrite-before", "2026-12-23", "--second-checker")
+    assert result.exit_code == 0, result.output
+    second = cli_module.CHECKER_BACKUP
+    assert tried == [("Japan", second), ("Osaka", second), ("Kyoto", second)]

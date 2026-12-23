@@ -691,8 +691,8 @@ def compare_checkers_command(
     typer.echo(f"{text}\nWritten: {path}")
 
 
-def guide_clients():
-    """The scored writer and checker: no backup model, so a limit pauses the run."""
+def guide_clients(checker: str):
+    """The writer and one checker: no backup model, so a limit pauses the run."""
     from travel_agent.baseline import WRITER
 
     settings = get_settings()
@@ -701,7 +701,7 @@ def guide_clients():
         typer.echo("A key is missing. Run `tra check-keys`.", err=True)
         raise typer.Exit(1)
     gemini, groq_key = (key.get_secret_value() for key in keys)
-    return GeminiClient(gemini, WRITER), GroqClient(groq_key, CHECKER)
+    return GeminiClient(gemini, WRITER), GroqClient(groq_key, checker)
 
 
 BUSY_TRIES, BUSY_WAIT_S = 3, 60  # a place is written again when the service was busy
@@ -713,6 +713,10 @@ def write_guides_command(
         datetime | None,
         typer.Option(formats=["%Y-%m-%d"], help="Also rewrite guides written before this day."),
     ] = None,
+    second_checker: Annotated[
+        bool,
+        typer.Option(help=f"Check with {CHECKER_BACKUP}, last place first, beside a normal run."),
+    ] = False,
 ) -> None:
     """Write and check the guides of the featured places and their countries. Safe to run again."""
     from travel_agent.agent.budget import LimitReached
@@ -720,16 +724,22 @@ def write_guides_command(
     from travel_agent.providers.llm import Unavailable
 
     countries = chosen_countries(None)
-    writer, checker = guide_clients()
+    writer, checker = guide_clients(CHECKER_BACKUP if second_checker else CHECKER)
     with Store(get_settings().db_path) as store:
+
+        def due(title: str) -> bool:
+            saved = store.get_guide(title)
+            if saved is None or not rewrite_before:
+                return saved is None
+            written_on = date.fromisoformat(json.loads(saved)["written_on"])
+            return written_on < rewrite_before.date()
+
         titles = [*(p for places in countries.values() for p in places), *countries]
-        todo = [t for t in titles if store.get_guide(t) is None]
-        if rewrite_before:  # an old guide stays until its new one is saved
-            for title in (t for t in titles if t not in todo):
-                written_on = json.loads(store.get_guide(title))["written_on"]
-                if date.fromisoformat(written_on) < rewrite_before.date():
-                    todo.append(title)
-        for title in todo:
+        # Missing guides first. An old guide stays until its new one is saved.
+        todo = sorted(filter(due, titles), key=lambda t: store.get_guide(t) is not None)
+        for title in reversed(todo) if second_checker else todo:
+            if not due(title):  # the other run wrote it meanwhile
+                continue
             for attempt in range(1, BUSY_TRIES + 1):
                 try:
                     made = write_place(
@@ -816,7 +826,7 @@ def api_parts():
     settings = get_settings()
     store = Store(settings.db_path)  # kept open while the server runs
     parts = agent_parts(store, scored=True)  # no backup model: a limit stops, never switches
-    writer, checker = guide_clients()
+    writer, checker = guide_clients(CHECKER)
     countries = chosen_countries(None)
 
     def write(title: str):
