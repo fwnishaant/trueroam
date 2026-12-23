@@ -145,3 +145,16 @@ def test_border_sections_without_visa_words_do_not_push_out_the_flights(store):
     ]
     m = gather("Kyoto", put(store, make_guide(sections=made, listings=[])))
     assert titles(m, "arrival")[0] == "Kyoto > Get in > By plane"
+
+
+def test_visa_entry_and_customs_sections_never_reach_the_writer(store):
+    made = [
+        Section(heading="Get in", path="Get in", position=0,
+                text="Entry restriction: Only through one airport."),
+        Section(heading="Entry requirements", path="Get in > Entry requirements", position=1,
+                text="You need to fill out a TDAC card."),
+        Section(heading="Customs", path="Get in > Customs", position=2, text="Gifts up to 4,000."),
+        Section(heading="By plane", path="Get in > By plane", position=3, text="Fly to Osaka."),
+    ]  # fmt: skip
+    m = gather("Kyoto", put(store, make_guide(sections=made, listings=[])))
+    assert titles(m, "arrival") == ["Kyoto > Get in > By plane"]

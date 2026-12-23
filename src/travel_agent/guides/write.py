@@ -28,7 +28,6 @@ _MONEY = re.compile(
     r"[₹¥฿$€£]\s?\d|\d\s?(baht|thb|yen|jpy|rupees?|inr|usd|dollars?)\b", re.IGNORECASE
 )
 _BORDER = re.compile(r"\b(passports?|visas?|borders?|customs|immigration)\b", re.IGNORECASE)
-_ENTRY_BOX = "Entry restriction:"  # Wikivoyage's box; its sentences need not name a visa
 FROM_OTHERS: list[Part] = ["checklist"]  # written from the other manual parts
 
 SYSTEM = f"""You write one part of a travel guide, using only the numbered evidence.
@@ -126,8 +125,7 @@ def write_guide(
             }  # fmt: skip
             if claim.topic == "entry" and not _about_border(claim, evidence):
                 claim = claim.model_copy(update={"topic": "other"})  # "Get in" by train or plane
-            boxed = any(_ENTRY_BOX in evidence[i].text for i in claim.evidence_ids if i in evidence)
-            if boxed or is_entry(claim):  # guides put visa rules under "Get in" too
+            if is_entry(claim):  # guides put visa rules under "Get in" too
                 entry_left_out += 1  # old rules are never shown, not even as removed
                 continue
             if (

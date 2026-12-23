@@ -52,7 +52,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 4. Write and check guides
 - [x] 5. The local API
 - [x] 6. The web site
-- [ ] 7. Style it, write the featured guides, and try it
+- [x] 7. Style it, write the featured guides, and try it
 - [x] Fresh review and fixes
 
 ## Owner
@@ -72,6 +72,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 4
 - [x] Review the [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md)
 - [x] [Phase 6 plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md): 108 guides (A), two checkers, steps 1 to 3 may start
+- [x] Approve Phase 5 (given on 2026-12-23 for when it is done; done the same day)
 - [ ] Approve Phase 6 steps 4 to 6 (load the data, basic coverage, write the guides)
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
@@ -82,8 +83,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 2. Search and baseline: [plan](docs/superpowers/plans/2026-12-16-phase-2-search-and-baseline.md)
 - [ ] 3. Agent: [plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [x] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
-- [ ] 5. Guides and interface
-- [ ] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), not started
+- [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
+- [ ] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), steps 1 to 3 built
 - [ ] 7. Final testing
 - [ ] 8. Launch
 
