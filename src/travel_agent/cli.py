@@ -596,6 +596,9 @@ def eval_agent(
     system: Annotated[str, typer.Option(help="agent or baseline")] = "agent",
     dev: Annotated[bool, typer.Option("--dev", help="Only the development questions.")] = False,
     test: Annotated[bool, typer.Option("--test", help="Only the 8 new test questions.")] = False,
+    countries: Annotated[
+        bool, typer.Option("--countries", help="Only the 27 Phase 6 checks.")
+    ] = False,
 ) -> None:
     """Answer and score the questions. Compares both systems when runs 1 and 2 are finished."""
     from travel_agent import baseline
@@ -611,6 +614,8 @@ def eval_agent(
     with Store(get_settings().db_path) as store:
         if test:  # runs "test-1" and "test-2" of both systems make the Phase 3b comparison
             tuned, hard = [], checked_questions(store, TEST_FILE)
+        elif countries:
+            tuned, hard = checked_questions(store, COUNTRY_FILE), []
         else:
             tuned = checked_questions(store)
             hard = [] if dev else checked_questions(store, HARD_FILE)
