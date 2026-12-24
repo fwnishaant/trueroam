@@ -2,7 +2,7 @@
 
 **Now:** Phase 6 steps 4 to 6 ([plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md)), approved by the owner on 2026-12-24. Loaded: all 30 countries (19,781 guides), their facts, and the guide and facts of 189 other countries and territories ("basic coverage"). Weather is loading: `tra ingest climate` does about 35 places a run, about 4 minutes each; run it once a day until all are done.
 
-**Next:** (1) `tra index` finished and `tra eval-search` still finding 13 of 13; (2) `tra coverage` and a spot check of the 27 new countries; (3) look at two basic countries in the browser; (4) `tra write-guides` every day, with a second run beside it using `--second-checker`, until all 108 guides are written (75 to go, about 4 to 5 days); (5) 27 questions in `evals/country_checks.yaml`, which the owner reads before the run; (6) fresh review and report. Consider scoring entry questions: none were scored so far.
+**Next:** (1) `tra index` finished and `tra eval-search` still finding 13 of 13; (2) done: [coverage](docs/reports/phase-6-coverage.md) and [spot check](docs/reports/phase-6-spot-check.md), 54 of 54 values match; (3) look at two basic countries in the browser; (4) `tra write-guides` every day, with a second run beside it using `--second-checker`, until all 108 guides are written (75 to go, about 4 to 5 days); (5) 27 questions in `evals/country_checks.yaml`, which the owner reads before the run; (6) fresh review and report. Consider scoring entry questions: none were scored so far.
 
 **Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). Two things are left for the owner: the t4 answer key (Todai-ji ¥600 or ¥800) and the template for the look.
 
@@ -41,6 +41,7 @@
 ## Mistakes found and fixed
 - **2026-12-24, prices and distances lost from the new countries.** The reader did not know templates such as EGP, TRY, mile and km/h, and left them out without a warning. Found by listing every dropped template before saving. Japan, Thailand and India had lost only one "ml".
 - **2026-12-24, wrong or missing time zones.** Wikidata's lists left out New York's and Vancouver's time and gave Australia and Mexico one zone, and rules changed in 2026. 21 countries now use the time zone database, in `config/fact_overrides.yaml`. Wikidata also omitted English for the United States and gave France the CFP franc.
+- **2026-12-24, eight weather points stood on hills or mountains** (Jeju 1,655 m, Rio 404 m, Annapurna 5,483 m). Found by comparing the heights of all 300 points with the land around them, before any was saved. Corrected in `config/climate_points.yaml`.
 - **2026-12-24, facts load stopped by Wikidata's limit** (about 11 requests a minute). Ten countries are now asked for together, and the program waits as long as Wikidata says.
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
 - **2026-12-15, misleading emergency number.** Wikidata describes Japan's 119 as fire only, but it is also the ambulance number, and it omits Thailand's tourist police. Emergency numbers now come from official pages in `config/fact_overrides.yaml`.
@@ -72,6 +73,7 @@
 - A badly formed web address, such as one with a backslash, could be labelled official.
 
 ## Known small gaps
+- Annapurna is a whole mountain region, so its weather is that of one trekking village, Chomrong (2,191 m).
 - Some towns are also everyday words (Solo, Temple, Nice, Many). The simple baseline and the emergency-number lookup can take such a word for the town; each emergency number shows its country.
 - Vietnam's guide says 200 V; the stored fact is 220 V.
 - Dates of 12 festival entries, fax numbers and image names are not saved.
