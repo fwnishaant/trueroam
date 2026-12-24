@@ -1,6 +1,7 @@
 """Current country facts from Wikidata, with hand-checked corrections."""
 
-from collections.abc import Mapping
+import time
+from collections.abc import Callable, Mapping
 from datetime import UTC, datetime
 
 import httpx
@@ -21,6 +22,8 @@ PROPERTIES = {
     "calling_code": "P474",
 }
 END_DATE, HAS_USE, VOLT = "P582", "P366", "Q25250"
+COUNTRIES_AT_ONCE = 10  # one country is about half a megabyte
+WAITS, LONGEST_WAIT_S = 3, 120  # Wikidata allows about 11 requests a minute
 
 
 class FactsUnavailable(Exception):
@@ -66,7 +69,8 @@ def _text(snak: dict, labels: Mapping[str, str]) -> str | None:
     if "id" in value:
         return labels.get(value["id"])
     if value.get("unit", "").endswith(f"/{VOLT}"):
-        return f"{value['amount'].lstrip('+')} V"
+        volts = value["amount"].lstrip("+")
+        return f"{volts} V" if 100 <= float(volts) <= 250 else None  # no home has 400 or 550
     return None
 
 
@@ -82,18 +86,20 @@ def _linked_items(entity: dict) -> set[str]:
     return {v["id"] for v in values if isinstance(v, dict) and "id" in v}
 
 
-def _get(client: httpx.Client, ids: list[str], props: str) -> dict:
-    response = client.get(
-        API,
-        params={
-            "action": "wbgetentities",
-            "ids": "|".join(ids),
-            "props": props,
-            "languages": "en",
-            "format": "json",
-        },
-        headers={"User-Agent": USER_AGENT},
-    )
+def _get(client: httpx.Client, ids: list[str], props: str, sleep: Callable[[float], None]) -> dict:
+    params = {
+        "action": "wbgetentities",
+        "ids": "|".join(ids),
+        "props": props,
+        "languages": "en",
+        "format": "json",
+    }
+    for left in range(WAITS, -1, -1):
+        response = client.get(API, params=params, headers={"User-Agent": USER_AGENT})
+        wait = response.headers.get("Retry-After", "")
+        if response.is_success or not left or not wait.isdecimal() or int(wait) > LONGEST_WAIT_S:
+            break
+        sleep(int(wait))
     response.raise_for_status()
     reply = response.json()
     if "entities" not in reply:
@@ -102,15 +108,24 @@ def _get(client: httpx.Client, ids: list[str], props: str) -> dict:
     return reply["entities"]
 
 
-def fetch_facts(wikidata_id: str, client: httpx.Client) -> list[CountryFact]:
-    entity = _get(client, [wikidata_id], "claims")[wikidata_id]
-    items = sorted(_linked_items(entity))
+def fetch_facts(
+    wikidata_ids: list[str],
+    client: httpx.Client,
+    sleep: Callable[[float], None] = time.sleep,
+) -> dict[str, list[CountryFact]]:
+    """The facts of each country, by its Wikidata ID."""
+    entities: dict[str, dict] = {}
+    for start in range(0, len(wikidata_ids), COUNTRIES_AT_ONCE):
+        ids = wikidata_ids[start : start + COUNTRIES_AT_ONCE]
+        reply = _get(client, ids, "claims", sleep)
+        entities |= {i: reply[i] for i in ids}
+    items = sorted(set().union(*(_linked_items(e) for e in entities.values())))
     labels: dict[str, str] = {}
     for start in range(0, len(items), 50):  # Wikidata allows 50 at a time
-        for item, data in _get(client, items[start : start + 50], "labels").items():
+        for item, data in _get(client, items[start : start + 50], "labels", sleep).items():
             if "en" in data.get("labels", {}):
                 labels[item] = data["labels"]["en"]["value"]
-    return extract_facts(entity, labels)
+    return {i: extract_facts(entity, labels) for i, entity in entities.items()}
 
 
 def apply_overrides(facts: list[CountryFact], overrides: list[dict]) -> list[CountryFact]:

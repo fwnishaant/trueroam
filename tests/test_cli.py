@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 
 from travel_agent import cli as cli_module
 from travel_agent.config import Settings
-from travel_agent.models import Listing, Section
+from travel_agent.models import CountryFact, Listing, Section
 from travel_agent.providers.llm import LLMReply
 from travel_agent.store import Store
 
@@ -452,6 +452,40 @@ def test_a_second_checker_starts_at_the_other_end_and_skips_what_the_first_run_w
     assert result.exit_code == 0, result.output
     second = cli_module.CHECKER_BACKUP
     assert tried == [("Japan", second), ("Osaka", second), ("Kyoto", second)]
+
+
+def test_basic_countries_get_the_checked_facts(cli, monkeypatch, tmp_path):
+    def fact(name, value):
+        return CountryFact(name=name, value=value, source_url="https://x",
+                           retrieved_at="2026-12-24T00:00:00Z")  # fmt: skip
+
+    guides = [make_guide("Peru", 1, "Peru"), make_guide("Chile", 2, "Chile")]
+    monkeypatch.setattr(cli_module, "build_basic", lambda *a: guides)
+    monkeypatch.setattr(cli_module, "iter_pages", lambda *a: [])
+    monkeypatch.setattr(cli_module, "read_wikidata_ids", lambda *a: {})
+    found = [fact("time_zone", "wrong"), fact("emergency_number", "1"), fact("capital", "Lima")]
+    asked = []
+
+    def fetch(ids, client):
+        asked.append(ids)
+        return {i: found for i in ids}
+
+    monkeypatch.setattr(cli_module, "fetch_facts", fetch)
+    checked = tmp_path / "overrides.yaml"
+    checked.write_text(
+        "Peru:\n  - {name: time_zone, value: right, source_url: 'https://y',"
+        " retrieved_at: '2026-12-24T00:00:00Z'}\n"
+    )
+    monkeypatch.setattr(cli_module, "OVERRIDES_FILE", checked)
+    with Store(cli_module.get_settings().db_path) as store:
+        store.replace_guides("Peru", guides[:1])
+        store.replace_facts("Peru", found[::2])  # from an earlier run
+    result = cli("ingest", "basic")
+    assert result.exit_code == 0, result.output
+    assert asked == [[guides[1].wikidata_id]]
+    with Store(cli_module.get_settings().db_path) as store:
+        facts = {c: {f.value for f in store.get_facts(c)} for c in ("Peru", "Chile")}
+    assert facts == {"Peru": {"right", "Lima"}, "Chile": {"wrong", "Lima"}}
 
 
 JAPAN = ["Kyoto", "Nara", "Osaka", "Hakone"]

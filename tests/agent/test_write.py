@@ -348,6 +348,20 @@ def test_a_price_keeps_the_older_date_its_source_gives_it(page, text, shown):
     assert kept.text == f"{text} (as of {shown})"
 
 
+def test_a_safety_warning_keeps_the_older_date_its_source_gives_it():
+    page = "As of March 2026, it is wise to avoid travel within 20-50 km of the border."
+    source = Evidence(kind="guide", title="Thailand > Stay safe", text=page,
+                      source_url="https://g", as_of=date(2026, 11, 25))  # fmt: skip
+    old = claim(1, topic="safety", text="Avoid travel within 20-50 km of the border.")
+    lasting = claim(1, topic="safety", text="Beware of thieves.")
+    draft = Draft(claims=[old, lasting], not_found=[], declined=False)
+    kept, _ = apply_rules(draft, {1: source})
+    assert [c.text for c in kept] == [
+        "Avoid travel within 20-50 km of the border. (as of March 2026)",
+        "Beware of thieves.",
+    ]
+
+
 @pytest.mark.parametrize("text", [
     "Adults pay CHF 20.", "The museum is 12 euros.", "Admission to the castle is free.",
 ])  # fmt: skip

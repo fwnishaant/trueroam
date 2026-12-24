@@ -129,7 +129,8 @@ def apply_rules(
             reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
         else:
-            if claim.topic in DATED:
+            warned = claim.topic == "safety" and any(_stated(text, evidence[i]) for i in sources)
+            if claim.topic in DATED or warned:
                 text += f" ({_dates(text, sources, evidence)})"
             update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
             kept.append(claim.model_copy(update=update))

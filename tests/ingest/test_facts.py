@@ -82,6 +82,11 @@ def test_quantities_are_readable_and_not_repeated():
     assert values(JAPAN, "calling_code") == ["+81"]
 
 
+def test_a_voltage_no_home_has_is_excluded():
+    odd = [{**VOLTS, "amount": f"+{n}"} for n in (400, 550, 100, 240)]
+    assert values(entity("P2884", *map(claim, odd)), "voltage") == ["100 V", "240 V"]
+
+
 def test_every_fact_links_to_its_source():
     sources = {f.source_url for f in extract_facts(JAPAN, LABELS)}
     assert sources == {"https://www.wikidata.org/wiki/Q17"}
@@ -126,7 +131,7 @@ def test_fetch_gets_labels_for_linked_items():
         found = {i: {"labels": {"en": {"value": LABELS[i]}}} for i in ids if i in LABELS}
         return httpx.Response(200, json={"entities": found})
 
-    facts = fetch_facts("Q17", httpx.Client(transport=httpx.MockTransport(handle)))
+    facts = fetch_facts(["Q17"], httpx.Client(transport=httpx.MockTransport(handle)))["Q17"]
     assert ("driving_side", "left") in {(f.name, f.value) for f in facts}
 
 
@@ -134,4 +139,42 @@ def test_wikidata_error_reply_is_explained():
     reply = httpx.Response(200, json={"error": {"code": "maxlag"}})
     client = httpx.Client(transport=httpx.MockTransport(lambda r: reply))
     with pytest.raises(FactsUnavailable, match="maxlag"):
-        fetch_facts("Q17", client)
+        fetch_facts(["Q17"], client)
+
+
+def test_many_countries_are_asked_for_together():
+    asked = []
+
+    def handle(request):
+        ids = request.url.params["ids"].split("|")
+        asked.append(ids)
+        if request.url.params["props"] == "claims":
+            return httpx.Response(200, json={"entities": {i: {**JAPAN, "id": i} for i in ids}})
+        return httpx.Response(200, json={"entities": {}})
+
+    countries = [f"Q{n}" for n in range(1, 13)]
+    client = httpx.Client(transport=httpx.MockTransport(handle))
+    facts = fetch_facts(countries, client)
+    assert list(facts) == countries
+    assert facts["Q12"][0].source_url == "https://www.wikidata.org/wiki/Q12"
+    assert [len(ids) for ids in asked[:2]] == [10, 2]  # one country is half a megabyte
+    assert len(asked) == 3  # and one request for the names of all linked items
+
+
+def test_it_waits_as_long_as_wikidata_asks():
+    replies = [
+        httpx.Response(429, headers={"Retry-After": "43"}),
+        httpx.Response(200, json={"entities": {"Q1": entity("P474", claim("+81"))}}),
+    ]
+    waits = []
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: replies.pop(0)))
+    assert fetch_facts(["Q1"], client, waits.append)["Q1"][0].value == "+81"
+    assert waits == [43]
+
+
+def test_it_gives_up_when_wikidata_keeps_refusing():
+    busy = httpx.MockTransport(lambda r: httpx.Response(429, headers={"Retry-After": "1"}))
+    waits = []
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_facts(["Q1"], httpx.Client(transport=busy), waits.append)
+    assert waits == [1, 1, 1]
