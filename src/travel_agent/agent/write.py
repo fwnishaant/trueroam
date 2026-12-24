@@ -64,10 +64,12 @@ _RULE_WORDS = re.compile(
     re.IGNORECASE,
 )
 # Visa rules by their words ("Visa or MasterCard" is the card, not a visa).
+_PROOF = r"(?:certificates?|cards?|evidence|proof|prove|required?|requires|mandatory)"
 ENTRY_WORDS = re.compile(
     r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
     r"immigration|entry (permission|permit|card)s?|arrival cards?|residence cards?|"
-    r"shore pass(es)?|admission is refused|overstay\w*)\b",
+    r"shore pass(es)?|admission is refused|overstay\w*|"
+    rf"yellow fever\b[^.\n]*\b{_PROOF}|{_PROOF}\b[^.\n]*\byellow fever)\b",
     re.IGNORECASE,
 )
 _FEE = re.compile(r"\b(admission|tickets?|fees?|costs?)\b", re.IGNORECASE)

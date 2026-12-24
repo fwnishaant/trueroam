@@ -387,3 +387,21 @@ def test_a_sights_price_in_any_currency_is_not_an_entry_rule(text):
 ])  # fmt: skip
 def test_money_to_show_at_the_border_is_an_entry_rule(text):
     assert is_entry(claim(1, topic="entry", text=text))
+
+
+@pytest.mark.parametrize("text", [
+    "Australia requires evidence of yellow fever vaccination if coming from a risk country.",
+    "A yellow fever vaccination certificate is typically mandatory.",
+    "Proof of yellow fever vaccination is required.",
+    "The vaccine for yellow fever is also required for travellers from Africa.",
+])  # fmt: skip
+def test_vaccination_proof_at_the_border_is_an_entry_rule(text):
+    assert is_entry(claim(1, topic="other", text=text))
+
+
+@pytest.mark.parametrize("text", [
+    "Mosquitoes carry dengue fever, malaria and yellow fever.",
+    "Vaccination against yellow fever may be necessary in the Amazon.",
+])  # fmt: skip
+def test_health_advice_on_yellow_fever_is_not_an_entry_rule(text):
+    assert not is_entry(claim(1, topic="other", text=text))
