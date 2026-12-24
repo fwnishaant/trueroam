@@ -1,4 +1,5 @@
 # Facts checked by hand against an official source. They replace the Wikidata values.
+# Time zones: the 2027 rules of time zone database 2026.6. Indonesia's voltage: its guide.
 Japan:
   - {name: emergency_number, value: "119", note: ambulance and fire, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.foreign.city.shinjuku.lg.jp/en/kurashi/kinkuyuji/"}
   - {name: emergency_number, value: "110", note: police, retrieved_at: "2026-12-15T00:00:00Z", source_url: "https://www.foreign.city.shinjuku.lg.jp/en/kurashi/kinkuyuji/"}
@@ -14,6 +15,7 @@ Vietnam:
   - {name: emergency_number, value: "115", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"}
   - {name: emergency_number, value: "114", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/vietnam/getting-help"}
 Indonesia:
+  - {name: voltage, value: "220 V", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://en.wikivoyage.org/wiki/Indonesia"}
   - {name: emergency_number, value: "110", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help"}
   - {name: emergency_number, value: "118", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help"}
   - {name: emergency_number, value: "112", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/indonesia/getting-help"}
@@ -46,6 +48,7 @@ Maldives:
   - {name: emergency_number, value: "102", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/maldives/getting-help"}
   - {name: emergency_number, value: "118", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/maldives/getting-help"}
 France:
+  - {name: currency, value: "euro", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://european-union.europa.eu/principles-countries-history/eu-countries/france_en"}
   - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
   - {name: emergency_number, value: "17", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
   - {name: emergency_number, value: "15", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/france/getting-help"}
@@ -55,6 +58,8 @@ Italy:
   - {name: emergency_number, value: "118", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/italy/getting-help"}
   - {name: emergency_number, value: "115", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/italy/getting-help"}
 Spain:
+  - {name: time_zone, value: "UTC+00:00", note: "Canary; UTC+01:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+01:00", note: "Madrid; UTC+02:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/spain/getting-help"}
 United Kingdom:
   - {name: emergency_number, value: "999", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers"}
@@ -72,10 +77,28 @@ Germany:
 Netherlands:
   - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/netherlands/getting-help"}
 Portugal:
+  - {name: time_zone, value: "UTC−01:00", note: "Azores; UTC+00:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+00:00", note: "Lisbon; UTC+01:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "112", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/portugal/getting-help"}
 United States:
+  - {name: time_zone, value: "UTC−10:00", note: "Honolulu", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−10:00", note: "Adak; UTC−09:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−09:00", note: "Anchorage; UTC−08:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−08:00", note: "Los Angeles; UTC−07:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−07:00", note: "Phoenix", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−07:00", note: "Denver; UTC−06:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−06:00", note: "Chicago; UTC−05:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−05:00", note: "New York; UTC−04:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: official_language, value: "English", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://www.whitehouse.gov/presidential-actions/2025/03/designating-english-as-the-official-language-of-the-united-states/"}
   - {name: emergency_number, value: "911", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/usa/getting-help"}
 Australia:
+  - {name: time_zone, value: "UTC+08:00", note: "Perth", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+08:45", note: "Eucla", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+09:30", note: "Darwin", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+09:30", note: "Adelaide; UTC+10:30 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+10:00", note: "Brisbane", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+10:00", note: "Sydney; UTC+11:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+10:30", note: "Lord Howe; UTC+11:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "000", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/australia/getting-help"}
 Egypt:
   - {name: emergency_number, value: "122", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
@@ -83,16 +106,80 @@ Egypt:
   - {name: emergency_number, value: "180", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
   - {name: emergency_number, value: "126", note: "tourist police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/egypt/getting-help"}
 South Africa:
+  - {name: time_zone, value: "UTC+02:00", note: "Johannesburg", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "112", note: "all emergencies, from a mobile phone", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"}
   - {name: emergency_number, value: "10111", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"}
   - {name: emergency_number, value: "10177", note: "ambulance and fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/south-africa/getting-help"}
 Canada:
+  - {name: time_zone, value: "UTC−07:00", note: "Vancouver", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−07:00", note: "Cambridge Bay; UTC−06:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−06:00", note: "Edmonton", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−06:00", note: "Resolute; UTC−05:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−05:00", note: "Winnipeg", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−05:00", note: "Toronto; UTC−04:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−04:00", note: "Blanc-Sablon", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−04:00", note: "Halifax; UTC−03:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−03:30", note: "St Johns; UTC−02:30 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "911", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/canada/getting-help"}
 Mexico:
+  - {name: time_zone, value: "UTC−08:00", note: "Tijuana; UTC−07:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−07:00", note: "Mazatlan", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−07:00", note: "Ciudad Juarez; UTC−06:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−06:00", note: "Mexico City", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−06:00", note: "Matamoros; UTC−05:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−05:00", note: "Cancun", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "911", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/mexico/getting-help"}
 Brazil:
+  - {name: time_zone, value: "UTC−05:00", note: "Rio Branco", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−04:00", note: "Manaus", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−03:00", note: "Sao Paulo", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−02:00", note: "Noronha", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "190", note: "police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"}
   - {name: emergency_number, value: "192", note: "ambulance", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"}
   - {name: emergency_number, value: "193", note: "fire", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/brazil/getting-help"}
 New Zealand:
+  - {name: time_zone, value: "UTC+12:00", note: "Auckland; UTC+13:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+12:45", note: "Chatham; UTC+13:45 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
   - {name: emergency_number, value: "111", note: "ambulance, fire and police", retrieved_at: "2026-12-23T00:00:00Z", source_url: "https://www.gov.uk/foreign-travel-advice/new-zealand/getting-help"}
+Russia:
+  - {name: time_zone, value: "UTC+02:00", note: "Kaliningrad", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+03:00", note: "Moscow", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+04:00", note: "Samara", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+05:00", note: "Yekaterinburg", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+06:00", note: "Omsk", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+07:00", note: "Novosibirsk", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+08:00", note: "Irkutsk", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+09:00", note: "Yakutsk", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+10:00", note: "Vladivostok", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+11:00", note: "Magadan", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+12:00", note: "Kamchatka", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Greenland:
+  - {name: time_zone, value: "UTC−04:00", note: "Thule; UTC−03:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−02:00", note: "Nuuk; UTC−01:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+00:00", note: "Danmarkshavn", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Mongolia:
+  - {name: time_zone, value: "UTC+07:00", note: "Hovd", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC+08:00", note: "Ulaanbaatar", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+French Polynesia:
+  - {name: time_zone, value: "UTC−10:00", note: "Tahiti", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−09:30", note: "Marquesas", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−09:00", note: "Gambier", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Morocco:
+  - {name: time_zone, value: "UTC+00:00", note: "Casablanca", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Western Sahara:
+  - {name: time_zone, value: "UTC+00:00", note: "El Aaiun", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Jordan:
+  - {name: time_zone, value: "UTC+03:00", note: "Amman", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Ecuador:
+  - {name: time_zone, value: "UTC−06:00", note: "Galapagos", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−05:00", note: "Guayaquil", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Chile:
+  - {name: time_zone, value: "UTC−06:00", note: "Easter; UTC−05:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−04:00", note: "Santiago; UTC−03:00 in summer", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+  - {name: time_zone, value: "UTC−03:00", note: "Coyhaique", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Peru:
+  - {name: time_zone, value: "UTC−05:00", note: "Lima", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Hong Kong:
+  - {name: time_zone, value: "UTC+08:00", note: "Hong Kong", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
+Macau:
+  - {name: time_zone, value: "UTC+08:00", note: "Macau", retrieved_at: "2026-12-24T00:00:00Z", source_url: "https://data.iana.org/time-zones/tzdb/zone.tab"}
