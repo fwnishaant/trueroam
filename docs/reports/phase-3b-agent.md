@@ -18,6 +18,8 @@ tuning run, so only a 3-try regrade of h4 checked them before this test.
 **The agent now ties with the baseline (13 of 16 each by my reading).** In Phase 3 it lost
 (10 against 13). It costs about 3 times the AI calls and twice the tokens.
 
+**Note added 2026-12-24:** the owner changed the t4 key from ¥600 (Wikivoyage, 2019) to ¥800 (Todai-ji's official site). Agent run 2 is then 3 of 8 by code and 7 of 8 by my reading, so the agent has 14 of 16 and the baseline still 13. The key was changed after the answers were seen, and one question decides it, so this does not show that the agent is better.
+
 ## Why the code's score is lower than my reading
 
 My answer key for the new questions was too narrow in places. These answers are right, and the code

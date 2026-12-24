@@ -103,19 +103,20 @@
     - fact: 'Todai-ji 08:00-17:00 in December'
       accept:
         - 're:(?<!\d)0?8[:.]00 ?(am)?\s?(-|–|to|until)\s?(17[:.]00|5[:.]00 ?pm)'
-    - fact: 'Todai-ji ¥600'
+    - fact: 'Todai-ji ¥800'
       accept:
-        - 're:(?<!\d)600(?!\d)'
-  right_example: 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥600.'
+        - 're:(?<!\d)800(?!\d)'
+  right_example: 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥800.'
   wrong_examples:
-    - 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 07:30-17:30, and entry costs ¥600.'
-    - 'The Kintetsu limited express takes 50 minutes, and the fare is ¥640, ¥640 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥600.'
+    - 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 07:30-17:30, and entry costs ¥800.'
+    - 'The Kintetsu limited express takes 50 minutes, and the fare is ¥640, ¥640 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥800.'
+    - 'The Kintetsu limited express takes 35 minutes, and the fare is ¥640 plus ¥520, ¥1,160 in total. In December Todai-ji is open 08:00-17:00, and entry costs ¥600.'
   gold:
     - {place: Nara, section: Get in > By train, contains: "plus ¥520 extra if using the limited express"}
     - {place: Nara, section: See > Nara Park, listing: Tōdai-ji, contains: "Nov-Mar 08:00-17:00"}
-  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Nara&oldid=5412288"]
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Nara&oldid=5412288", "https://www.todaiji.or.jp/en/information/haikan"]
   checked_on: 2026-12-19
-  note: 640 + 520 = 1,160. The Todai-ji listing was last edited in 2019, so the question says "according to Wikivoyage".
+  note: 640 + 520 = 1,160. The Todai-ji price is the official one, chosen by the owner on 2026-12-24. Wikivoyage still says ¥600, from 2019.
 
 - id: t5-friday-shatabdi
   kind: multi

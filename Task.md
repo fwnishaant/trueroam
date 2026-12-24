@@ -75,7 +75,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 5 (given on 2026-12-23 for when it is done; done the same day)
 - [x] Approve Phase 6 steps 4 to 6 (given on 2026-12-24)
 - [ ] Give the website template when the project is built (look A is a placeholder)
-- [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
+- [x] Decide the t4 key: the owner chose ¥800 (official site) on 2026-12-24
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)
 - [x] Approve the [Phase 3b plan](docs/superpowers/plans/2026-12-19-phase-3b-improve-agent.md) and check the [8 new test questions](evals/test_questions.yaml)
 

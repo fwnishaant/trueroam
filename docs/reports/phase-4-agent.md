@@ -56,4 +56,5 @@ Fixed after the live run, each with a test, so the run above used the earlier co
 
 - **c2:** the checker is told that a condition in a claim (how or where something is bought, for whom, from which date) must be stated by the same evidence. Checked once on c2's saved claims: the wrong 53,000 "online" claim is now removed, and the right 50,000 claim is kept. This was one live check, not a new full run.
 - **a1:** the planner is told when the question names a passport country. See the [attack report](phase-4-attacks.md).
-- **Not changed:** the t4 key, which is the owner's decision, and t6, because it was found on the test questions, which are never tuned on.
+- **t4 (2026-12-24):** the owner chose ¥800, the official price. With that key the test score is 3 of 8 by code and 6 of 8 by my reading.
+- **Not changed:** t6, because it was found on the test questions, which are never tuned on.
