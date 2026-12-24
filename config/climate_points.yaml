@@ -4,3 +4,13 @@
 # The guide's position is the middle of the island, 481 m up in the hills, so it was about 3 °C
 # too cool for the coast. This is Samui International Airport, from the guide's own listing.
 Ko Samui: [9.547778, 100.062222]
+
+# Checked on 2026-12-24 for the 27 new countries. Each guide's position was on a hill or mountain.
+Jeju: [33.5105, 126.4914]  # 1,655 m, on the volcano. Now Jeju International Airport, 23 m
+Rio de Janeiro: [-22.910278, -43.162778]  # 404 m. Now Santos Dumont Airport, 3 m
+Tioman: [2.818889, 104.16]  # 382 m. Now Tioman Airport, 5 m
+Fujairah: [25.112572, 56.333773]  # 220 m. Now Fujairah International Airport, 23 m
+Cinque Terre: [44.145833, 9.654167]  # 267 m. Now Monterosso, one of its villages, 29 m
+Montreal: [45.5, -73.5667]  # 175 m, on Mount Royal. Now the Central Station, 82 m
+Namche Bazaar: [27.804444, 86.71]  # 3,781 m. Now Wikidata's position of the town (3,440 m)
+Annapurna: [28.4188, 83.8182]  # 5,483 m, a mountain. Now Chomrong, a trekking village, 2,191 m
