@@ -15,6 +15,7 @@ def cli(tmp_path, monkeypatch):
     monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
     with Store(settings.db_path) as store:
         store.replace_guides("Japan", [make_guide()])
+        store.record_run("climate_unavailable", "", {"Kyoto": "no coordinates"})
     return lambda *args: CliRunner().invoke(cli_module.app, list(args))
 
 
@@ -321,6 +322,7 @@ def test_write_guides_skips_saved_ones_saves_none_half_written_and_pauses(cli, m
         store.replace_guides("Japan", [make_guide(), make_guide(title="Nara", page_id=2),
                                        make_guide(title="Osaka", page_id=3)])  # fmt: skip
         store.save_guide("Kyoto", "{}")
+        store.record_run("climate_unavailable", "", {"Nara": "none", "Osaka": "none"})
     monkeypatch.setattr(
         cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
     )
@@ -450,3 +452,115 @@ def test_a_second_checker_starts_at_the_other_end_and_skips_what_the_first_run_w
     assert result.exit_code == 0, result.output
     second = cli_module.CHECKER_BACKUP
     assert tried == [("Japan", second), ("Osaka", second), ("Kyoto", second)]
+
+
+JAPAN = ["Kyoto", "Nara", "Osaka", "Hakone"]
+KOREA = ["Seoul", "Busan", "Jeju", "Gyeongju"]
+
+
+@pytest.fixture
+def two_countries(cli, monkeypatch):
+    """Eight places without climate, none of them known to have none."""
+    guides = {"Japan": JAPAN, "South Korea": KOREA}
+    with Store(cli_module.get_settings().db_path) as store:
+        for n, (country, places) in enumerate(guides.items()):
+            made = [make_guide(p, 10 * n + i, country) for i, p in enumerate(places, 1)]
+            store.replace_guides(country, made)
+        store.record_run("climate_unavailable", "", {})
+    monkeypatch.setattr(cli_module, "chosen_countries", lambda names: guides)
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
+    return cli
+
+
+def test_climate_follows_the_order_of_the_list(two_countries, monkeypatch):
+    from travel_agent.ingest.climate import ClimateRun
+
+    asked = []
+
+    def fake(places, *args, **kwargs):
+        asked.extend(places)
+        return ClimateRun()
+
+    monkeypatch.setattr(cli_module, "ingest_climate", fake)
+    assert two_countries("ingest", "climate").exit_code == 0
+    assert asked == [*JAPAN[:3], *KOREA[:3], "Hakone", "Gyeongju"]
+
+
+def test_places_known_to_have_no_climate_are_remembered(two_countries, monkeypatch):
+    from travel_agent.ingest.climate import ClimateRun
+
+    for place in ("Nara", "Seoul"):
+        run = ClimateRun(unavailable={place: "no coordinates"})
+        monkeypatch.setattr(cli_module, "ingest_climate", lambda *a, run=run, **k: run)
+        two_countries("ingest", "climate")
+    with Store(cli_module.get_settings().db_path) as store:
+        assert set(store.last_run("climate_unavailable")[1]) == {"Nara", "Seoul"}
+
+
+def written_by(cli, monkeypatch, *args):
+    from travel_agent.guides import write as guide_write
+
+    tried = []
+    monkeypatch.setattr(guide_write, "write_place", lambda title, *a: tried.append(title))
+    return tried, cli("write-guides", *args)
+
+
+def test_a_guide_waits_for_its_climate(two_countries, monkeypatch):
+    with Store(cli_module.get_settings().db_path) as store:
+        store.record_run("climate_unavailable", "", {"Nara": "no coordinates"})
+    tried, result = written_by(two_countries, monkeypatch)
+    assert tried == ["Nara", "Japan", "South Korea"]  # a country needs no climate
+    assert "Kyoto: waits for its climate" in result.output
+
+
+def test_write_guides_takes_the_first_three(two_countries, monkeypatch):
+    with Store(cli_module.get_settings().db_path) as store:
+        store.record_run("climate_unavailable", "", dict.fromkeys(JAPAN + KOREA, "none"))
+    first = [*JAPAN[:3], *KOREA[:3], "Japan", "South Korea"]
+    assert written_by(two_countries, monkeypatch)[0] == first
+    assert set(written_by(two_countries, monkeypatch, "--all")[0]) == {
+        *JAPAN, *KOREA, "Japan", "South Korea"
+    }  # fmt: skip
+
+
+def test_an_old_guide_after_the_first_three_is_still_rewritten(two_countries, monkeypatch):
+    with Store(cli_module.get_settings().db_path) as store:
+        store.record_run("climate_unavailable", "", dict.fromkeys(JAPAN + KOREA, "none"))
+        store.save_guide("Hakone", '{"written_on": "2026-12-21"}')
+    tried, _ = written_by(two_countries, monkeypatch, "--rewrite-before", "2026-12-23")
+    assert "Hakone" in tried and "Gyeongju" not in tried
+
+
+def test_opening_a_new_place_fetches_its_climate(two_countries, monkeypatch):
+    import httpx
+
+    from travel_agent.ingest.climate import ClimateUnavailable, RateLimited
+
+    asked = []
+    monkeypatch.setattr(cli_module, "ensure_climate", lambda title, *a: asked.append(title))
+    with Store(cli_module.get_settings().db_path) as store:
+        wide = [
+            make_guide("Kyushu", 99, "Atlantis", kind="region", featured=False),
+            make_guide("Atlantis", 98, "Atlantis", kind="country", featured=False),
+        ]
+        store.replace_guides("Atlantis", wide)
+        for title in ("Hakone", "Kyushu", "Atlantis"):  # one point says little about a region
+            cli_module.climate_before_writing(title, store)
+        assert asked == ["Hakone"]
+        for error in (ClimateUnavailable("none"), RateLimited(), httpx.ConnectError("down")):
+
+            def fail(*args, error=error):
+                raise error
+
+            monkeypatch.setattr(cli_module, "ensure_climate", fail)
+            cli_module.climate_before_writing("Hakone", store)  # the guide is written anyway
+
+
+def test_reports_are_named_for_their_phase(cli, tmp_path, monkeypatch):
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path / "reports")
+    monkeypatch.setattr(cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto"]})
+    assert cli("coverage").exit_code == 0 and cli("spot-check").exit_code == 0
+    made = sorted(p.name for p in (tmp_path / "reports").iterdir())
+    assert made == ["phase-6-coverage.md", "phase-6-spot-check.md"]
+    assert "Phase 1" not in (tmp_path / "reports" / made[0]).read_text(encoding="utf-8")

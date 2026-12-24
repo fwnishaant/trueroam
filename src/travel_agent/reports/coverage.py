@@ -107,7 +107,7 @@ def sample_values(places: list[PlaceProfile], count: int, seed: int) -> list[Spo
 
 def coverage_report(store: Store, countries: dict[str, list[str]], today: date) -> str:
     lines = [
-        "# Phase 1 coverage report",
+        "# Coverage report",
         "",
         f"Created {today}. A guide is *limited* under {LIMITED_WORDS} words, *partial* with two or "
         f"more main sections missing, and otherwise *good*. Listings not edited for {OLD_YEARS} "
@@ -177,7 +177,7 @@ def spot_check_sheet(values: list[SpotValue], seed: int) -> str:
     ]
     return "\n".join(
         [
-            "# Phase 1 spot check",
+            "# Spot check",
             "",
             f"{len(values)} stored values chosen at random (seed {seed}), to compare with the "
             "exact guide version they came from.",

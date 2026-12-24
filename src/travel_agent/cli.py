@@ -16,7 +16,12 @@ import yaml
 
 from travel_agent.api import create_app
 from travel_agent.config import PROJECT_ROOT, get_settings
-from travel_agent.ingest.climate import ingest_climate
+from travel_agent.ingest.climate import (
+    ClimateUnavailable,
+    RateLimited,
+    ensure_climate,
+    ingest_climate,
+)
 from travel_agent.ingest.download import DownloadError, download
 from travel_agent.ingest.dump import iter_pages, read_wikidata_ids
 from travel_agent.ingest.facts import PROPERTIES, FactsUnavailable, apply_overrides, fetch_facts
@@ -58,6 +63,8 @@ AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 # Claims are checked by another company's model (decision 001). Task 3 of Phase 4 compares them.
 CHECKER = "openai/gpt-oss-120b"
 CHECKER_BACKUP = "qwen/qwen3.8-27b"
+NO_CLIMATE = "climate_unavailable"
+WRITTEN_AHEAD = 3  # places of each country, in list order; the rest are written when opened
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
 
 
@@ -68,6 +75,12 @@ def chosen_countries(names: list[str] | None) -> dict[str, list[str]]:
         typer.echo(f"Not in config/countries.yaml: {', '.join(sorted(unknown))}", err=True)
         raise typer.Exit(1)
     return {c: p for c, p in configured.items() if not names or c in names}
+
+
+def in_list_order(countries: dict[str, list[str]]) -> tuple[list[str], list[str]]:
+    """The first places of every country, then all the others."""
+    ahead = [p for places in countries.values() for p in places[:WRITTEN_AHEAD]]
+    return ahead, [p for places in countries.values() for p in places[WRITTEN_AHEAD:]]
 
 
 # Windows terminals may default to an encoding that cannot print place names.
@@ -223,17 +236,15 @@ def ingest_facts(country: CountryOption = None) -> None:
 def ingest_climate_command(country: CountryOption = None) -> None:
     """Save monthly climate for featured places: about 4 minutes each, to respect free limits."""
     with Store(get_settings().db_path) as store, httpx.Client(timeout=120) as client:
-        featured = [
-            p.title
-            for name in chosen_countries(country)
-            for p in store.list_places(name)
-            if p.featured
-        ]
+        ahead, others = in_list_order(chosen_countries(country))
+        featured = [p for p in [*ahead, *others] if store.get_place(p)]
         if not featured:
             typer.echo("No places are loaded. Run `tra ingest guides` first.", err=True)
             raise typer.Exit(1)
         points = yaml.safe_load(CLIMATE_POINTS_FILE.read_text(encoding="utf-8")) or {}
         run = ingest_climate(featured, store, client, points=points)
+        known = (store.last_run(NO_CLIMATE) or ("", {}))[1]  # write-guides does not wait for these
+        store.record_run(NO_CLIMATE, "", known | run.unavailable)
     for place, reason in run.unavailable.items():
         typer.echo(f"Not available: {place} ({reason})")
     done = len(featured) - len(run.remaining) - len(run.unavailable)
@@ -642,7 +653,7 @@ def search_command(
 def coverage() -> None:
     """Write the coverage report."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    path = REPORTS_DIR / "phase-1-coverage.md"
+    path = REPORTS_DIR / "phase-6-coverage.md"
     with Store(get_settings().db_path) as store:
         text = coverage_report(store, chosen_countries(None), date.today())
     path.write_text(text, encoding="utf-8", newline="\n")
@@ -650,16 +661,16 @@ def coverage() -> None:
 
 
 @app.command("spot-check")
-def spot_check(seed: int = 1) -> None:
-    """Write 30 random stored values, 10 per country, to compare with their sources."""
+def spot_check(country: CountryOption = None, count: int = 2, seed: int = 1) -> None:
+    """Write random stored values, 2 per country, to compare with their sources."""
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
-    path = REPORTS_DIR / "phase-1-spot-check.md"
+    path = REPORTS_DIR / "phase-6-spot-check.md"
     with Store(get_settings().db_path) as store:
         values = [
             value
-            for country in chosen_countries(None)
+            for name in chosen_countries(country)
             for value in sample_values(
-                [store.get_place(p.title) for p in store.list_places(country)], 10, seed
+                [store.get_place(p.title) for p in store.list_places(name)], count, seed
             )
         ]
     path.write_text(spot_check_sheet(values, seed), encoding="utf-8", newline="\n")
@@ -717,8 +728,9 @@ def write_guides_command(
         bool,
         typer.Option(help=f"Check with {CHECKER_BACKUP}, last place first, beside a normal run."),
     ] = False,
+    every: Annotated[bool, typer.Option("--all", help="Every featured place.")] = False,
 ) -> None:
-    """Write and check the guides of the featured places and their countries. Safe to run again."""
+    """Write and check the guides of each country and its first 3 places. Safe to run again."""
     from travel_agent.agent.budget import LimitReached
     from travel_agent.guides.write import write_place
     from travel_agent.providers.llm import Unavailable
@@ -734,11 +746,17 @@ def write_guides_command(
             written_on = date.fromisoformat(json.loads(saved)["written_on"])
             return written_on < rewrite_before.date()
 
-        titles = [*(p for places in countries.values() for p in places), *countries]
+        ahead, others = in_list_order(countries)
+        no_climate = (store.last_run(NO_CLIMATE) or ("", {}))[1]
+        titles = [*ahead, *(p for p in others if every or store.get_guide(p)), *countries]
         # Missing guides first. An old guide stays until its new one is saved.
         todo = sorted(filter(due, titles), key=lambda t: store.get_guide(t) is not None)
         for title in reversed(todo) if second_checker else todo:
             if not due(title):  # the other run wrote it meanwhile
+                continue
+            place = store.get_place(title)
+            if place and title not in countries and not place.climate and title not in no_climate:
+                typer.echo(f"{title}: waits for its climate (`tra ingest climate`).")
                 continue
             for attempt in range(1, BUSY_TRIES + 1):
                 try:
@@ -817,6 +835,19 @@ def guide_command(place: str) -> None:
     typer.echo(f"\nWritten {guide.written_on} by {guide.model}, checked by {guide.checker}.")
 
 
+def climate_before_writing(title: str, store: Store) -> None:
+    """A guide without climate has no best months, so a new place gets it first, if it can."""
+    place = store.get_place(title)
+    if place is None or (place.kind in ("country", "region") and not place.featured):
+        return  # one point says little about a whole region
+    points = yaml.safe_load(CLIMATE_POINTS_FILE.read_text(encoding="utf-8")) or {}
+    try:
+        with httpx.Client(timeout=30) as client:
+            ensure_climate(title, store, client, points)
+    except (ClimateUnavailable, RateLimited, httpx.HTTPError):
+        pass  # the guide then says that best months are not available
+
+
 def api_parts():
     """The real answers and guide writing, made once for the server."""
     from travel_agent.agent.graph import ask
@@ -830,6 +861,7 @@ def api_parts():
     countries = chosen_countries(None)
 
     def write(title: str):
+        climate_before_writing(title, store)
         made = write_place(title, store, writer, checker, countries, date.today(), time.sleep)
         if made is None:
             raise ValueError(f"No guide is stored for {title}.")
