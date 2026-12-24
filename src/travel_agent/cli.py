@@ -251,20 +251,18 @@ def ingest_basic() -> None:
         for guide in guides:
             store.replace_guides(guide.country, [guide])
         typer.echo(f"{len(guides)} countries and territories saved.")
-        # Facts saved by an earlier run are kept.
-        saved = {g.country: store.get_facts(g.country) for g in guides}
-        ids = {g.country: g.wikidata_id for g in guides if g.wikidata_id and not saved[g.country]}
         try:
-            found = fetch_facts(list(ids.values()), client)
+            found = fetch_facts([g.wikidata_id for g in guides if g.wikidata_id], client)
         except (httpx.HTTPError, FactsUnavailable) as error:
-            typer.echo(f"No facts from Wikidata ({type(error).__name__}). Run this again.")
+            typer.echo(f"No new facts: {error}", err=True)
             raise typer.Exit(1) from None
         overrides = yaml.safe_load(OVERRIDES_FILE.read_text(encoding="utf-8")) or {}
-        for name, facts in saved.items():
-            facts = facts or found.get(ids.get(name), [])
+        for guide in guides:
+            facts = found.get(guide.wikidata_id, [])
             # A wrong emergency number is dangerous, so only numbers checked by hand are saved.
             safe = [f for f in facts if f.name != "emergency_number"]
-            store.replace_facts(name, apply_overrides(safe, overrides.get(name, [])))
+            checked = apply_overrides(safe, overrides.get(guide.country, []))
+            store.replace_facts(guide.country, checked)
         without = [g.title for g in guides if not store.get_facts(g.country)]
     typer.echo(f"Without facts: {', '.join(without) or 'none'}")
 

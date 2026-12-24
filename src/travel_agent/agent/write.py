@@ -129,9 +129,10 @@ def apply_rules(
             reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
         else:
-            warned = claim.topic == "safety" and any(_stated(text, evidence[i]) for i in sources)
-            if claim.topic in DATED or warned:
+            if claim.topic in DATED:
                 text += f" ({_dates(text, sources, evidence)})"
+            elif claim.topic == "safety" and (note := _warning_date(text, sources, evidence)):
+                text += f" ({note})"
             update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
             kept.append(claim.model_copy(update=update))
     return kept, removed
@@ -200,14 +201,31 @@ def _dates(text: str, ids: list[int], evidence: dict[int, Evidence]) -> str:
     return "; ".join(shown)
 
 
+def _warning_date(text: str, ids: list[int], evidence: dict[int, Evidence]) -> str:
+    """An old warning must not look new. One without a number gets its source's oldest date."""
+    guides = [evidence[i] for i in ids if evidence[i].kind == "guide"]
+    if any(_stated(text, e) for e in guides):
+        return _dates(text, ids, evidence)
+    if numbers_in(text):
+        return ""
+    old = [o for e in guides if (o := _oldest([a for a, _ in _STATED.findall(e.text) if a], e))]
+    return f"as of {min(old)[1]}" if old else ""
+
+
 def _stated(text: str, e: Evidence) -> tuple[date, str] | None:
     """The date a guide gives the claim's own value, when it is older than the guide's date."""
     if e.kind != "guide":
         return None
     numbers = numbers_in(text)
     shared = [(len(numbers & numbers_in(s)), s) for s in _SENTENCE_END.split(e.text)]
-    most, found = max(count for count, _ in shared), []
-    for written in (a or b for n, s in shared if n == most > 0 for a, b in _STATED.findall(s)):
+    most = max(count for count, _ in shared)
+    return _oldest([a or b for n, s in shared if n == most > 0 for a, b in _STATED.findall(s)], e)
+
+
+def _oldest(dates: list[str], e: Evidence) -> tuple[date, str] | None:
+    """The oldest of these dates that is before the guide's own date."""
+    found = []
+    for written in dates:
         year, month = month_of(written) if " " in written else (int(written), 12)
         if e.as_of is None or (year, month) < (e.as_of.year, e.as_of.month):
             found.append((date(year, month, 1), written))

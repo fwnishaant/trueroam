@@ -142,6 +142,14 @@ def test_wikidata_error_reply_is_explained():
         fetch_facts(["Q17"], client)
 
 
+def test_a_wrong_wikidata_id_is_named():
+    error = {"code": "no-such-entity", "info": 'Could not find an entity with the ID "Q0".'}
+    reply = httpx.Response(200, json={"error": error})
+    client = httpx.Client(transport=httpx.MockTransport(lambda r: reply))
+    with pytest.raises(FactsUnavailable, match='"Q0"'):
+        fetch_facts(["Q17", "Q0"], client)
+
+
 def test_many_countries_are_asked_for_together():
     asked = []
 

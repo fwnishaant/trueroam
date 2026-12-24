@@ -103,8 +103,9 @@ def _get(client: httpx.Client, ids: list[str], props: str, sleep: Callable[[floa
     response.raise_for_status()
     reply = response.json()
     if "entities" not in reply:
-        code = reply.get("error", {}).get("code", "unknown error")
-        raise FactsUnavailable(f"Wikidata is busy or refused the request ({code}). Try later.")
+        error = reply.get("error", {})
+        reason = f"{error.get('code', 'unknown error')}: {error.get('info', '')}"
+        raise FactsUnavailable(f"Wikidata is busy or refused the request ({reason})")
     return reply["entities"]
 
 

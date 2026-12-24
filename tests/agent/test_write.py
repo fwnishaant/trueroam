@@ -353,13 +353,25 @@ def test_a_safety_warning_keeps_the_older_date_its_source_gives_it():
     source = Evidence(kind="guide", title="Thailand > Stay safe", text=page,
                       source_url="https://g", as_of=date(2026, 11, 25))  # fmt: skip
     old = claim(1, topic="safety", text="Avoid travel within 20-50 km of the border.")
-    lasting = claim(1, topic="safety", text="Beware of thieves.")
+    lasting = claim(2, topic="safety", text="Beware of thieves.")
     draft = Draft(claims=[old, lasting], not_found=[], declined=False)
-    kept, _ = apply_rules(draft, {1: source})
+    thieves = source.model_copy(update={"text": "Beware of thieves."})
+    kept, _ = apply_rules(draft, {1: source, 2: thieves})
     assert [c.text for c in kept] == [
         "Avoid travel within 20-50 km of the border. (as of March 2026)",
         "Beware of thieves.",
     ]
+
+
+def test_a_safety_warning_without_a_number_shows_the_oldest_date_of_its_source():
+    page = "As of March 2026, avoid the border. As of Nov 2025, avoid the pass. Built in 1990."
+    dated = Evidence(kind="guide", title="Thailand > Stay safe", text=page,
+                     source_url="https://g", as_of=date(2026, 11, 25))  # fmt: skip
+    plain = dated.model_copy(update={"text": "Avoid the border (2019 view)."})
+    warning = claim(1, topic="safety", text="Avoid the border.")
+    draft = Draft(claims=[warning], not_found=[], declined=False)
+    assert apply_rules(draft, {1: dated})[0][0].text == "Avoid the border. (as of Nov 2025)"
+    assert apply_rules(draft, {1: plain})[0][0].text == "Avoid the border."
 
 
 @pytest.mark.parametrize("text", [

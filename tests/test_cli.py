@@ -459,7 +459,7 @@ def test_basic_countries_get_the_checked_facts(cli, monkeypatch, tmp_path):
         return CountryFact(name=name, value=value, source_url="https://x",
                            retrieved_at="2026-12-24T00:00:00Z")  # fmt: skip
 
-    guides = [make_guide("Peru", 1, "Peru"), make_guide("Chile", 2, "Chile")]
+    guides = [make_guide("Peru", 1, "Peru"), make_guide("Chile", 2, "Chile", wikidata_id="Q298")]
     monkeypatch.setattr(cli_module, "build_basic", lambda *a: guides)
     monkeypatch.setattr(cli_module, "iter_pages", lambda *a: [])
     monkeypatch.setattr(cli_module, "read_wikidata_ids", lambda *a: {})
@@ -479,10 +479,10 @@ def test_basic_countries_get_the_checked_facts(cli, monkeypatch, tmp_path):
     monkeypatch.setattr(cli_module, "OVERRIDES_FILE", checked)
     with Store(cli_module.get_settings().db_path) as store:
         store.replace_guides("Peru", guides[:1])
-        store.replace_facts("Peru", found[::2])  # from an earlier run
+        store.replace_facts("Peru", [fact("voltage", "550 V")])  # from an earlier run
     result = cli("ingest", "basic")
     assert result.exit_code == 0, result.output
-    assert asked == [[guides[1].wikidata_id]]
+    assert asked == [[g.wikidata_id for g in guides]]
     with Store(cli_module.get_settings().db_path) as store:
         facts = {c: {f.value for f in store.get_facts(c)} for c in ("Peru", "Chile")}
     assert facts == {"Peru": {"right", "Lima"}, "Chile": {"wrong", "Lima"}}
