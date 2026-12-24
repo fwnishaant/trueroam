@@ -36,13 +36,20 @@ UNITS = {
     "feet": "ft", "c": "°C", "f": "°F", "km2": "km²", "m2": "m²", "sqm": "m²", "ft2": "sq ft",
     "sqft": "sq ft", "sqmi": "sq mi", "squaremile": "sq mi", "acre": "acres", "ha": "ha",
     "kg": "kg", "km/h": "km/h", "mph": "mph",
+    "mile": "mi", "kilometer": "km", "foot": "ft", "in": "in", "inch": "in", "yard": "yd",
+    "yards": "yd", "yd": "yd", "mi2": "sq mi", "squarefeet": "sq ft", "squarefoot": "sq ft",
+    "hectare": "ha", "lb": "lb", "oz": "oz", "ounce": "oz", "g": "g", "ml": "ml",
+    "celsius": "°C", "fahrenheit": "°F", "kmh": "km/h", "milesperhour": "mph",
 }  # fmt: skip
 CURRENCIES = {
     "jpy", "inr", "thb", "usd", "eur", "gbp", "aud", "cad", "cny", "hkd", "krw", "sgd",
     "myr", "idr", "vnd", "lkr", "npr", "chf", "nzd", "rub", "twd", "aed", "bdt",
+    "egp", "try", "zar", "mxn", "brl", "mvr", "huf", "php", "dkk", "nok", "sek", "isk", "czk",
+    "pln", "gel", "clp", "ars", "pen", "cop", "sar", "kwd", "qar", "omr", "bhd", "ils", "jod",
+    "mad", "dzd", "tnd", "uah", "all", "kes", "tzs", "khr", "lak", "mmk", "pkr", "ntd",
 }  # fmt: skip
 # Templates whose first value is the visible text.
-FIRST_VALUE = {"station", "phone", "iata", "nowrap", "center", "ili", "ipa", "quote"}
+FIRST_VALUE = {"station", "phone", "iata", "email", "nowrap", "center", "ili", "ipa", "quote"}
 # Boxes whose text matters, with the words put in front of it.
 BOXES = {
     "warningbox": "Warning: ",
@@ -296,6 +303,12 @@ def _template(template: Template, unknown: set[str]) -> str:
         "lang": lambda: value(2),
         "frac": lambda: _fraction(value(1), value(2), value(3)),
         "time": lambda: "–".join(filter(None, (value(1), value(2)))),
+        "€": lambda: f"€{value(1)}",
+        "us$": lambda: f"US${value(1)}",
+        "snd": lambda: " – ",
+        "emdash": lambda: "—",
+        "okina": lambda: "ʻ",
+        "w": lambda: value(2) or value(1),
         "infobox": lambda: ": ".join(filter(None, (value(1), value(2)))),
         "sleeppricerange": lambda: labelled("Budget", "Mid-range", "Splurge"),
         "eatpricerange": lambda: labelled("Budget", "Mid-range", "Splurge"),
