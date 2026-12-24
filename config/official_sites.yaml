@@ -297,6 +297,7 @@ South Africa:
     - gautrain.co.za  # Gautrain
 Canada:
   entry:
+    - www.canada.ca  # Government of Canada, where the eTA pages are
     - ircc.canada.ca  # Immigration, Refugees and Citizenship Canada
     - cbsa-asfc.gc.ca  # Canada Border Services Agency
   advice:

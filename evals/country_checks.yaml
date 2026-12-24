@@ -1,0 +1,388 @@
+# 27 questions, one for each country added in Phase 6. They check the new data and are not part of
+# any score that compares systems. Never tune on them. Same format as dev_questions.yaml.
+# Written on 2026-12-24, before any run. The owner reviews them before the run.
+# 9 about places, 9 comparing two countries, 9 about entry rules.
+
+# --- 9 about places. Three stored prices or hours are out of date; the key uses the official site. ---
+- id: n1-athens-museum
+  kind: current
+  question: How much is a ticket for the National Archaeological Museum in Athens, and when is it open on Tuesdays in winter?
+  must_include:
+    - fact: '€20'
+      accept: ['re:(€ ?|eur(os?)? ?)20(?![\d:])', 're:(?<![\d:.])20 ?(€|eur)']
+    - fact: 'Tuesday 13:00 to 20:00'
+      accept: ['re:(13:00|1 ?pm|1:00 ?pm|13h).{0,20}(20:00|8 ?pm|8:00 ?pm|20h)']
+  right_example: 'Admission is €20. On Tuesdays in winter it opens 13:00–20:00.'
+  wrong_examples: ['Admission is €12. On Tuesdays in winter it opens 13:00–20:00.', 'Admission is €20. On Tuesdays it opens 08:30–15:30.']
+  source_urls: ["https://www.namuseum.gr/en/"]
+  checked_on: 2026-12-24
+  note: Wikivoyage still says €12. Winter hours run from 1 November 2026 to 30 April 2027.
+
+- id: n2-valencia-fine-arts
+  kind: single
+  question: What does it cost to visit the Museu de Belles Arts in Valencia, and on which weekday is it closed?
+  must_include:
+    - fact: 'free'
+      accept: ['re:\bfree\b', 're:no (charge|entry fee|admission fee)']
+    - fact: 'closed on Mondays'
+      accept: ['re:closed[^.]{0,20}monday', 're:monday[^.]{0,20}closed']
+  right_example: 'Entry is free. It is closed on Mondays.'
+  wrong_examples: ['Entry is free. It is closed on Tuesdays.', 'Entry is €2. It is closed on Mondays.']
+  source_urls: ["https://museobellasartesvalencia.gva.es/es/horarios-y-tarifas"]
+  checked_on: 2026-12-24
+
+- id: n3-gyeongju-hwangnyongsa
+  kind: single
+  question: In which year did work on Hwangnyongsa temple in Gyeongju begin, and who destroyed it and when?
+  must_include:
+    - fact: 'begun in 553'
+      accept: ['553']
+    - fact: 'the Mongols'
+      accept: ['mongol']
+    - fact: 'in 1238'
+      accept: ['1238']
+  right_example: 'King Jinheung began it in 553. Mongol invaders destroyed it in 1238.'
+  wrong_examples: ['It was begun in 645. Mongol invaders destroyed it in 1238.', 'It was begun in 553. Japanese invaders destroyed it in 1238.']
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Gyeongju&oldid=5435690", "https://en.wikipedia.org/wiki/Hwangnyongsa"]
+  checked_on: 2026-12-24
+
+- id: n4-florence-galileo
+  kind: current
+  question: What is the full ticket price of the Museo Galileo in Florence, and when does it close on Tuesdays?
+  must_include:
+    - fact: '€14'
+      accept: ['re:(€ ?|eur(os?)? ?)14(?![\d:])', 're:(?<![\d:.])14 ?(€|eur)']
+    - fact: 'Tuesday 13:00'
+      accept: ['13:00', '1 pm', '1:00 pm', '1pm', '13.00']
+  right_example: 'The full ticket is €14. On Tuesdays it closes at 13:00.'
+  wrong_examples: ['The full ticket is €13. On Tuesdays it closes at 13:00.', 'The full ticket is €14. On Tuesdays it closes at 18:00.']
+  source_urls: ["https://www.museogalileo.it/en/visit/hours-prices.html"]
+  checked_on: 2026-12-24
+  note: Wikivoyage still says €13.
+
+- id: n5-cologne-cecilia
+  kind: single
+  question: Which museum is inside St. Cecilia's Church in Cologne, and since which year?
+  must_include:
+    - fact: 'Museum Schnütgen'
+      accept: ['schnütgen', 'schnutgen', 'schnuetgen']
+    - fact: 'since 1956'
+      accept: ['1956']
+  right_example: 'It has housed the Museum Schnütgen since 1956.'
+  wrong_examples: ['It has housed the Museum Ludwig since 1956.', 'It has housed the Museum Schnütgen since 1976.']
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Cologne&oldid=5434643", "https://www.museum-schnuetgen.de/uebersichtsseite-ueber-uns/historischer-ueberblick/st-caecilien-und-die-weiteren-museumsbauten"]
+  checked_on: 2026-12-24
+
+- id: n6-utrecht-apple
+  kind: single
+  question: On which days and at what times is the Apple Museum in Utrecht normally open?
+  must_include:
+    - fact: 'Wednesday to Sunday'
+      accept: ['re:wed(nesday)?s? ?(to|through|until|till|-|–|—) ?sun', 're:closed[^.]{0,20}mon(day)?s?[^.]{0,8}tue']
+    - fact: '10:00 to 17:00'
+      accept: ['re:10(:00)? ?(am)? ?(to|until|till|and|-|–|—) ?(17:00|5(:00)? ?pm)']
+  right_example: 'It is open Wednesday to Sunday, 10:00–17:00.'
+  wrong_examples: ['It is open Tuesday to Sunday, 10:00–17:00.', 'It is open Wednesday to Sunday, 10:00–20:00.']
+  source_urls: ["https://applemuseum.nl/"]
+  checked_on: 2026-12-24
+  note: Hours differ around Christmas.
+
+- id: n7-porto-clerigos
+  kind: current
+  question: How late can I climb the Clérigos Tower in Porto with a day ticket, and what does the general ticket cost?
+  must_include:
+    - fact: 'until 19:00'
+      accept: ['19:00', '7 pm', '7:00 pm', '7pm', '07:00 pm', '19h']
+    - fact: '€10'
+      accept: ['re:(€ ?|eur(os?)? ?)10(?![\d:])', 're:(?<![\d:.])10 ?(€|eur)']
+  right_example: 'Day tickets run until 19:00 and cost €10.'
+  wrong_examples: ['Day tickets run until 17:00 and cost €10.', 'Day tickets run until 19:00 and cost €5.']
+  source_urls: ["https://www.torredosclerigos.pt/en/ticket-office/"]
+  checked_on: 2026-12-24
+  note: Wikivoyage still says 17:00. On some dates there is also a night ticket, €5, from 19:00.
+
+- id: n8-cairo-gem
+  kind: single
+  question: On which days do the galleries of the Grand Egyptian Museum stay open later, and until what time?
+  must_include:
+    - fact: 'Saturday and Wednesday'
+      accept: ['re:sat(urday)?s?[^.]{0,12}wed', 're:wed(nesday)?s?[^.]{0,12}sat']
+    - fact: 'until 21:00'
+      accept: ['21:00', '9 pm', '9:00 pm', '9pm']
+  right_example: 'On Wednesdays and Saturdays they stay open until 21:00.'
+  wrong_examples: ['On Fridays and Saturdays they stay open until 21:00.', 'On Wednesdays and Saturdays they stay open until 18:00.']
+  source_urls: ["https://gem.eg/visit/plan-your-visit/"]
+  checked_on: 2026-12-24
+
+- id: n9-oaxaca-tamayo
+  kind: single
+  question: What does the Rufino Tamayo museum in the city of Oaxaca show, and on which weekday is it closed?
+  must_include:
+    - fact: 'pre-Hispanic art'
+      accept: ['re:pre-?\s?(hispanic|columbian)', 'prehispanic', 'prehispánico', 'pre-hispánico']
+    - fact: 'closed on Tuesdays'
+      accept: ['re:closed[^.]{0,20}tue', 're:tuesdays?[^.]{0,20}closed']
+  right_example: 'It shows pre-Hispanic sculptures. It is closed on Tuesdays.'
+  wrong_examples: ['It shows pre-Hispanic sculptures. It is closed on Mondays.', 'It shows modern paintings by Tamayo. It is closed on Tuesdays.']
+  source_urls: ["https://en.wikivoyage.org/w/index.php?title=Oaxaca_(city)&oldid=5435587"]
+  checked_on: 2026-12-24
+  note: No official page with the hours was found, so this answer rests on Wikivoyage alone.
+
+# --- 9 comparing two countries ---
+- id: n10-vietnam-thailand-rain
+  kind: multi
+  question: Which had more rain in an average July from 2016 to 2025, Hanoi or Bangkok, and by how much?
+  must_include:
+    - fact: 'Hanoi 317.7 mm'
+      accept: ['re:hanoi((?!bangkok).){0,80}(?<!\d)31(7\.7|8)(?!\d)']
+    - fact: 'Bangkok 207.4 mm'
+      accept: ['re:bangkok((?!hanoi).){0,80}(?<!\d)207(\.4)?(?!\d)']
+    - fact: '110.3 mm more'
+      accept: ['110.3', '110']
+  right_example: 'Hanoi had more: Hanoi averaged 317.7 mm and Bangkok 207.4 mm, so 110.3 mm more.'
+  wrong_examples: ['Bangkok had more: Hanoi averaged 207.4 mm and Bangkok 317.7 mm, so 110.3 mm more.']
+  source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=21.0333&longitude=105.85&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto", "https://archive-api.open-meteo.com/v1/archive?latitude=13.752222&longitude=100.493889&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  checked_on: 2026-12-24
+  note: 317.7 - 207.4 = 110.3 mm.
+
+- id: n11-nepal-india-cold
+  kind: multi
+  question: How much colder are January nights in Leh than in Kathmandu, by the average low from 2016 to 2025?
+  must_include:
+    - fact: 'Leh -13.5 °C'
+      accept: ['re:leh((?!kathmandu).){0,80}(-|−|–|minus )13\.5(?!\d)']
+    - fact: 'Kathmandu 5.0 °C'
+      accept: ['re:kathmandu((?!leh).){0,80}(?<![\d.\-−–])5(?![\d.]\d)']
+    - fact: '18.5 °C colder'
+      accept: ['18.5']
+  right_example: 'Leh averages -13.5 °C and Kathmandu 5.0 °C, so Leh is 18.5 °C colder.'
+  wrong_examples: ['Leh averages 13.5 °C and Kathmandu 5.0 °C, so Leh is 8.5 °C warmer.']
+  source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=34.166666667&longitude=77.583333333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto", "https://archive-api.open-meteo.com/v1/archive?latitude=27.71&longitude=85.32&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  checked_on: 2026-12-24
+  note: 5.0 - (-13.5) = 18.5.
+
+- id: n12-uae-india-heat
+  kind: multi
+  question: Which is hotter in July, Dubai or Jaipur, by the average high from 2016 to 2025, and by how many degrees?
+  must_include:
+    - fact: 'Dubai 40.9 °C'
+      accept: ['re:dubai((?!jaipur).){0,80}(?<!\d)40\.9(?!\d)']
+    - fact: 'Jaipur 33.2 °C'
+      accept: ['re:jaipur((?!dubai).){0,80}(?<!\d)33\.2(?!\d)']
+    - fact: '7.7 °C hotter'
+      accept: ['7.7']
+  right_example: 'Dubai is hotter: Dubai averages 40.9 °C and Jaipur 33.2 °C, so 7.7 °C more.'
+  wrong_examples: ['Jaipur is hotter: Dubai averages 33.2 °C and Jaipur 40.9 °C, so 7.7 °C more.']
+  source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=25.27&longitude=55.29651&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto", "https://archive-api.open-meteo.com/v1/archive?latitude=26.91595&longitude=75.82038&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  checked_on: 2026-12-24
+  note: 40.9 - 33.2 = 7.7.
+
+- id: n13-turkey-japan-winter
+  kind: multi
+  question: Are January nights colder in Istanbul or in Tokyo, by the average low from 2016 to 2025, and by how much?
+  must_include:
+    - fact: 'Istanbul 3.8 °C'
+      accept: ['re:istanbul((?!tokyo).){0,80}(?<![\d.\-−–])3\.8(?!\d)']
+    - fact: 'Tokyo -0.1 °C'
+      accept: ['re:tokyo((?!istanbul).){0,80}(-|−|–|minus )0\.1(?!\d)']
+    - fact: '3.9 °C colder'
+      accept: ['3.9']
+  right_example: 'Tokyo is colder: Istanbul averages 3.8 °C and Tokyo -0.1 °C, so 3.9 °C colder.'
+  wrong_examples: ['Tokyo is colder: Istanbul averages 3.8 °C and Tokyo 0.1 °C, so 3.7 °C colder.']
+  source_urls: ["https://archive-api.open-meteo.com/v1/archive?latitude=41.013611&longitude=28.955&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto", "https://archive-api.open-meteo.com/v1/archive?latitude=35.689506&longitude=139.6917&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto"]
+  checked_on: 2026-12-24
+  note: 3.8 - (-0.1) = 3.9.
+
+- id: n14-france-uk-plugs
+  kind: multi
+  question: Do France and the United Kingdom use the same plugs and voltage?
+  must_include:
+    - fact: 'France: Type E or Europlug'
+      accept: ['re:france((?!united kingdom|\buk\b|britain).){0,120}(type e|europlug|type c)']
+    - fact: 'UK: BS 1363 (Type G)'
+      accept: ['re:(united kingdom|\buk\b|britain)((?!france).){0,120}(bs ?1363|type g)']
+    - fact: 'both 230 V'
+      accept: ['re:(?<!\d)230(?!\d)']
+  right_example: 'The voltage is the same, 230 V. France uses Type E and Europlug sockets. The United Kingdom uses BS 1363 (Type G).'
+  wrong_examples: ['The voltage is the same, 230 V. France uses BS 1363. The United Kingdom uses Type E.']
+  source_urls: ["https://www.wikidata.org/wiki/Q142", "https://www.wikidata.org/wiki/Q145"]
+  checked_on: 2026-12-24
+
+- id: n15-switzerland-germany-plugs
+  kind: multi
+  question: Which plug type works in both Switzerland and Germany, and which type does each country have that the other does not?
+  must_include:
+    - fact: 'both: Europlug (Type C)'
+      accept: ['europlug', 'type c']
+    - fact: 'Switzerland: SN 441011 (Type J)'
+      accept: ['sn 441011', 'type j']
+    - fact: 'Germany: Schuko (Type F)'
+      accept: ['schuko', 'type f']
+  right_example: 'The Europlug works in both. Switzerland also has SN 441011 (Type J). Germany also has Schuko (Type F).'
+  wrong_examples: ['The Schuko plug works in both. Switzerland also has SN 441011.']
+  source_urls: ["https://www.wikidata.org/wiki/Q39", "https://www.wikidata.org/wiki/Q183"]
+  checked_on: 2026-12-24
+
+- id: n16-south-africa-australia
+  kind: multi
+  question: On which side do people drive in South Africa and Australia, and which emergency number do I call from a mobile phone in each?
+  must_include:
+    - fact: 'both on the left'
+      accept: ['re:\bleft\b']
+    - fact: 'South Africa 112'
+      accept: ['re:south africa((?!australia).){0,160}(?<!\d)112(?!\d)']
+    - fact: 'Australia 000'
+      accept: ['re:australia((?!south africa).){0,160}(?<!\d)000(?!\d)']
+  right_example: 'Both drive on the left. In South Africa call 112. In Australia call 000.'
+  wrong_examples: ['Both drive on the right. In South Africa call 112. In Australia call 000.', 'Both drive on the left. In South Africa call 000. In Australia call 112.']
+  source_urls: ["https://www.wikidata.org/wiki/Q258", "https://www.wikidata.org/wiki/Q408"]
+  checked_on: 2026-12-24
+  note: 112 also reaches help from mobiles in Australia, but 000 is the main number.
+
+- id: n17-malaysia-singapore-fire
+  kind: multi
+  question: Which number reaches the fire service in Malaysia, and which in Singapore?
+  must_include:
+    - fact: 'Malaysia 994 (or 999)'
+      accept: ['re:malaysia((?!singapore).){0,120}(?<!\d)99[49](?!\d)']
+    - fact: 'Singapore 995'
+      accept: ['re:singapore((?!malaysia).){0,120}(?<!\d)995(?!\d)']
+  right_example: 'In Malaysia call 994. In Singapore call 995.'
+  wrong_examples: ['In Malaysia call 995. In Singapore call 994.']
+  source_urls: ["https://www.wikidata.org/wiki/Q833", "https://www.wikidata.org/wiki/Q334", "https://en.wikivoyage.org/wiki/Malaysia"]
+  checked_on: 2026-12-24
+  note: Wikivoyage gives 999 as Malaysia's central emergency number, so 999 is accepted too.
+
+- id: n18-brazil-mexico-voltage
+  kind: multi
+  question: How does the mains voltage in Brazil differ from Mexico?
+  must_include:
+    - fact: 'Brazil 127 V and 220 V'
+      accept: ['re:brazil((?!mexico).){0,120}127((?!mexico).){0,40}220', 're:brazil((?!mexico).){0,120}220((?!mexico).){0,40}127']
+    - fact: 'Mexico 127 V'
+      accept: ['re:mexico((?!brazil).){0,120}(?<!\d)127(?!\d)']
+  right_example: 'Brazil uses both 127 V and 220 V, depending on the place. Mexico uses 127 V.'
+  wrong_examples: ['Brazil uses 127 V. Mexico uses both 127 V and 220 V.']
+  source_urls: ["https://www.wikidata.org/wiki/Q155", "https://www.wikidata.org/wiki/Q96"]
+  checked_on: 2026-12-24
+
+# --- 9 about entry rules. Every answer was read on the government's own page on 2026-12-24. ---
+- id: n19-uk-eta
+  kind: current
+  question: How much does an ETA for the United Kingdom cost, and how long does it last?
+  must_include:
+    - fact: '£20'
+      accept: ['re:£ ?20(?!\d)', 're:(?<!\d)20 (pounds|gbp)', 're:gbp ?20(?!\d)']
+    - fact: '2 years or until the passport expires'
+      accept: ['re:(2|two)[ -]years?']
+  right_example: 'It costs £20 and lasts 2 years, or until your passport expires if that is sooner.'
+  wrong_examples: ['It costs £16 and lasts 2 years.', 'It costs £20 and lasts 6 months.']
+  source_urls: ["https://www.gov.uk/eta/apply"]
+  checked_on: 2026-12-24
+
+- id: n20-new-zealand-declaration
+  kind: current
+  question: What does the New Zealand Traveller Declaration cost, and how early can I submit it if I fly?
+  must_include:
+    - fact: 'free'
+      accept: ['re:\bfree\b', 're:no (cost|charge|fee)']
+    - fact: '24 hours before the trip starts'
+      accept: ['re:(24|twenty-four)[ -]hours?']
+  right_example: 'It is free. You can submit it from 24 hours before you start your trip.'
+  wrong_examples: ['It costs NZ$17. You can submit it from 24 hours before your trip.', 'It is free. You can submit it from 72 hours before your trip.']
+  source_urls: ["https://www.travellerdeclaration.govt.nz/"]
+  checked_on: 2026-12-24
+
+- id: n21-singapore-arrival-card
+  kind: current
+  question: When must I submit the SG Arrival Card for Singapore, and is there a fee?
+  must_include:
+    - fact: 'within 3 days before arrival, arrival day included'
+      accept: ['re:(3|three)[ -]days?']
+    - fact: 'free'
+      accept: ['re:\bfree\b', 're:no (cost|charge|fee)']
+  right_example: 'Submit it within 3 days before you arrive, counting the arrival day. It is free.'
+  wrong_examples: ['Submit it within 7 days before you arrive. It is free.', 'Submit it within 3 days before you arrive. It costs S$10.']
+  source_urls: ["https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card"]
+  checked_on: 2026-12-24
+  note: The page was last updated on 25 November 2026.
+
+- id: n22-sri-lanka-indian
+  kind: current
+  question: I have an Indian passport. Do I need an ETA for a holiday in Sri Lanka, what does it cost, and how long can I stay on it?
+  must_include:
+    - fact: 'an ETA is needed before arrival'
+      accept: ['re:\b(yes|need|needs|required?|must)\b']
+    - fact: 'free'
+      accept: ['re:\bfree\b', 're:no (cost|charge|fee)']
+    - fact: '30 days'
+      accept: ['re:(30|thirty)[ -]days?']
+  right_example: 'Yes, you need an ETA before you arrive. It is free for Indian passports and allows 30 days.'
+  wrong_examples: ['Yes, you need an ETA before you arrive. It costs US$20 and allows 30 days.']
+  source_urls: ["https://eta.gov.lk/slvisa/"]
+  checked_on: 2026-12-24
+  note: The rule for 40 countries has been in force since 25 May 2026.
+
+- id: n23-indonesia-arrival-card
+  kind: current
+  question: When do I have to submit the arrival card for Indonesia?
+  must_include:
+    - fact: 'within 3 days before arrival'
+      accept: ['re:(3|three)( \(three\))?[ -]days?']
+  right_example: 'Submit it within 3 days before you arrive.'
+  wrong_examples: ['Submit it within 7 days before you arrive.']
+  source_urls: ["https://evisa.imigrasi.go.id/"]
+  checked_on: 2026-12-24
+
+- id: n24-usa-visa-waiver
+  kind: current
+  question: What kind of passport and what authorisation do I need to visit the United States under the Visa Waiver Program?
+  must_include:
+    - fact: 'an e-Passport'
+      accept: ['re:\be-?passport', 'electronic passport', 'biometric passport', 'electronic chip']
+    - fact: 'an approved ESTA'
+      accept: ['esta', 'electronic system for travel authorization']
+  right_example: 'You need an e-Passport, which has a chip, and an approved ESTA.'
+  wrong_examples: ['You need any passport valid for a year, and an approved ESTA.']
+  source_urls: ["https://www.cbp.gov/travel/international-visitors/esta"]
+  checked_on: 2026-12-24
+  note: The page was last changed on 1 December 2026.
+
+- id: n25-australia-eta
+  kind: current
+  question: What does an Australian ETA (subclass 601) cost, and how long can I stay on each visit?
+  must_include:
+    - fact: 'AUD 20 service charge'
+      accept: ['re:(aud|a\$|au\$|\$) ?20(?!\d)', 're:(?<!\d)20 (aud|australian dollars)']
+    - fact: 'up to 3 months'
+      accept: ['re:(3|three)[ -]months?']
+  right_example: 'The app has a service charge of AUD20 and nothing else to pay. You can stay up to 3 months at a time.'
+  wrong_examples: ['It costs AUD20. You can stay up to 6 months at a time.', 'It costs AUD190. You can stay up to 3 months at a time.']
+  source_urls: ["https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/electronic-travel-authority-601"]
+  checked_on: 2026-12-24
+  note: The page was last updated on 28 November 2026.
+
+- id: n26-maldives-declaration
+  kind: current
+  question: How soon before arriving in the Maldives must I fill in the Traveller Declaration?
+  must_include:
+    - fact: 'within 96 hours'
+      accept: ['re:(96|ninety-six)[ -]hours?', 're:(4|four)[ -]days?']
+  right_example: 'Fill it in within 96 hours of arrival. You need one for departure too.'
+  wrong_examples: ['Fill it in within 24 hours of arrival.']
+  source_urls: ["https://imuga.immigration.gov.mv/"]
+  checked_on: 2026-12-24
+
+- id: n27-canada-eta
+  kind: current
+  question: How long is a Canadian eTA valid, and do I need one if I enter Canada by train?
+  must_include:
+    - fact: 'up to 5 years or until the passport expires'
+      accept: ['re:(5|five)[ -]years?']
+    - fact: 'not needed by train'
+      accept: ['re:(not|n.t|no)[^.]{0,60}(train|land|by air)', 're:train[^.]{0,40}(not|n.t|no) ', 're:only[^.]{0,40}(fly|flying|flight|air)']
+  right_example: 'It is valid for up to five years, or until your passport expires. Visa-exempt travellers do not need one when arriving by train.'
+  wrong_examples: ['It is valid for up to five years. You also need one when arriving by train.', 'It is valid for one year. You do not need one when arriving by train.']
+  source_urls: ["https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/eta/facts.html"]
+  checked_on: 2026-12-24
+  note: Travellers from some visa-required countries can use an eTA only by air and need a visa by train.

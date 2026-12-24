@@ -3,14 +3,15 @@
 import pytest
 from evals_helpers import as_answer
 
-from travel_agent.cli import HARD_FILE, QUESTIONS_FILE, TEST_FILE
+from travel_agent.cli import COUNTRY_FILE, HARD_FILE, QUESTIONS_FILE, TEST_FILE
 from travel_agent.evals.baseline_eval import score
 from travel_agent.evals.questions import load_questions
 
 QUESTIONS = load_questions(QUESTIONS_FILE)
 HARD = load_questions(HARD_FILE)
 TEST = load_questions(TEST_FILE)
-ANSWERABLE = [q for q in QUESTIONS + HARD + TEST if q.kind != "decline"]
+COUNTRY = load_questions(COUNTRY_FILE)
+ANSWERABLE = [q for q in QUESTIONS + HARD + TEST + COUNTRY if q.kind != "decline"]
 
 
 def test_the_set_matches_the_plan():
@@ -28,6 +29,11 @@ def test_the_new_test_set_is_separate_and_needs_several_facts():
     assert [q.kind for q in TEST] == ["multi"] * 8
     assert all(len(q.must_include) >= 3 for q in TEST)
     assert not {q.id for q in TEST} & {q.id for q in QUESTIONS + HARD}
+
+
+def test_the_country_checks_are_separate_and_cover_27_countries():
+    assert len(COUNTRY) == 27
+    assert not {q.id for q in COUNTRY} & {q.id for q in QUESTIONS + HARD + TEST}
 
 
 @pytest.mark.parametrize("question", ANSWERABLE, ids=lambda q: q.id)
