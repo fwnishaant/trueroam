@@ -19,7 +19,7 @@ Mode = Literal["keyword", "meaning", "hybrid", "reranked"]
 MODES = get_args(Mode)
 TABLE = "passages"
 BATCH = 4096
-CANDIDATES = 30  # taken from each ranking before they are joined
+CANDIDATES = 100  # taken from each ranking before they are joined; 30 lost a passage among 541,000
 RRF_K = 60  # the usual constant for joining rankings
 
 

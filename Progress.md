@@ -39,7 +39,10 @@
 - **2026-12-24:** Phase 6 loading: 27 new countries, basic coverage of 189 more, and their facts. The Phase 5 guides nobody had read were checked: 9 of 1,387 claims changed.
 
 - **2026-12-24:** A review of the day's code found four problems, all fixed: time zones linked to a page without hours, old warnings without a number had no date, basic countries kept old facts, and a wrong Wikidata ID was not named. Guide runs started before 11:10 that day use the older code, so run `D:/travel-agent-data/tmp/patch_guides.py --save` when they finish.
-- **2026-12-24:** `tra ingest basic` was run while the search index was being built, so search will call that index out of date. Compare its passages with the stored guides before accepting it, or run `tra index` again.
+- **2026-12-24, search index rebuilt:** 540,955 passages (14,321 from basic countries). `tra ingest basic` ran during the build, so every passage was compared with the stored guides afterwards: 0 differ, so the index was accepted.
+- **2026-12-24, search found only 12 of 13** in the bigger index: the Leh airport passage had fallen to keyword rank 93, and only 30 were read. `CANDIDATES` is now 100: 13 of 13, same mean rank as before (0.82), cut-off still 0.41. A question now takes about 1 to 2 seconds longer to search. The margin is small (rank 93 of 100, score 0.415), so measure again if the index grows.
+- **2026-12-24, Peru and Iceland showed an empty page:** the browser got a build older than basic coverage. Run `npm run build` in `web` after any change there. Both pages now open at 1280 and 375 px.
+- **2026-12-24:** The computer slept from 11:27 to 12:49, which stopped one guide run and paused the weather. Turn on "Keep awake for this session" for long loads.
 
 ## Mistakes found and fixed
 - **2026-12-24, prices and distances lost from the new countries.** The reader did not know templates such as EGP, TRY, mile and km/h, and left them out without a warning. Found by listing every dropped template before saving. Japan, Thailand and India had lost only one "ml".
