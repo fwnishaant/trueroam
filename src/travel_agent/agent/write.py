@@ -1,10 +1,11 @@
 """Writes the answer as separate claims, and applies the rules that the AI cannot skip."""
 
+import html
 import re
 from datetime import date, timedelta
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel
 from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
@@ -83,7 +84,8 @@ _NUMBER_MARK = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
 class Claim(BaseModel):
-    text: str
+    # The AI sometimes writes &pound; for £, which the money rules would not see.
+    text: Annotated[str, AfterValidator(html.unescape)]
     evidence_ids: list[int]
     topic: Literal["entry", "safety", "price", "hours", "other"]
     # Set by the checker only, so the writer's reply format leaves them out.

@@ -405,3 +405,8 @@ def test_vaccination_proof_at_the_border_is_an_entry_rule(text):
 ])  # fmt: skip
 def test_health_advice_on_yellow_fever_is_not_an_entry_rule(text):
     assert not is_entry(claim(1, topic="other", text=text))
+
+
+def test_an_html_code_in_a_claim_becomes_its_sign():
+    claim = Claim(text="Entry is &pound;20 at the V&A.", evidence_ids=[1], topic="price")
+    assert claim.text == "Entry is £20 at the V&A."
