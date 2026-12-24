@@ -73,7 +73,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Review the [Phase 5 plan](docs/superpowers/plans/2026-12-21-phase-5-guides-and-interface.md)
 - [x] [Phase 6 plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md): 108 guides (A), two checkers, steps 1 to 3 may start
 - [x] Approve Phase 5 (given on 2026-12-23 for when it is done; done the same day)
-- [ ] Approve Phase 6 steps 4 to 6 (load the data, basic coverage, write the guides)
+- [x] Approve Phase 6 steps 4 to 6 (given on 2026-12-24)
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [ ] Decide the t4 key: Todai-ji ¥600 (Wikivoyage, 2019) or ¥800 (official site)
 - [ ] Try `tra ask` and read [the Phase 3 report](docs/reports/phase-3-agent.md)

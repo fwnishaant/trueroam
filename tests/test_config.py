@@ -28,7 +28,8 @@ def test_every_country_has_checked_sites_and_numbers():
     sites = yaml.safe_load(text)
     overrides = yaml.safe_load((config / "fact_overrides.yaml").read_text(encoding="utf-8"))
     countries = yaml.safe_load((config / "countries.yaml").read_text(encoding="utf-8"))
-    assert set(sites) == set(overrides) == set(countries) and len(countries) == 30
+    # Basic countries may have checked facts too, such as their time zones.
+    assert set(sites) == set(countries) <= set(overrides) and len(countries) == 30
     for country in countries:
         assert sites[country]["entry"] and sites[country]["advice"], country
         numbers = [CountryFact(**f) for f in overrides[country] if f["name"] == "emergency_number"]

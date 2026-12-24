@@ -65,7 +65,7 @@ The first table is of earlier versions of these guides; the second is of the rew
 | Delhi | 53 | 1 (one of three plug types) | 1 |
 | Varanasi | 59 | 0 | 2 |
 
-Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers". In Bangkok, "the airport transfer" is the transfer between the two airports. In Delhi, asking at the station enquiry counter is listed as something to do before going. In Varanasi, "book a small guide or map book" should say "buy", and power outages are called "now rare" while another part of the same source says summer has many hours of them a day. The three wrong claims are fixed in the guides, and code now stops their causes. The guides not in these tables have not been read claim by claim.
+Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbow Bridge; overseas cards are said to work at Japan Post ATMs, where the source says "most major bank ATMs"; "credit cards are widely accepted" drops "by major retailers". In Bangkok, "the airport transfer" is the transfer between the two airports. In Delhi, asking at the station enquiry counter is listed as something to do before going. In Varanasi, "book a small guide or map book" should say "buy", and power outages are called "now rare" while another part of the same source says summer has many hours of them a day. The three wrong claims are fixed in the guides, and code now stops their causes. The other guides were read on 2026-12-24 (below).
 
 **Checked by Qwen (2026-12-23).** `qwen/qwen3.8-27b` checked Leh, Thailand and India, to see if it can work beside `gpt-oss-120b`. Of their 125 claims, none contradicts its source. Three are loose: "Couples refrain from public displays of affection" (the source says it of places outside larger cities), "Check travel advisories before heading to Jammu and Kashmir" (the source says to ask your embassy or locally), and "You will need your credit card and passport to withdraw the money over the counter" (it does not say this is a cash advance). It removed 2 claims, both for words the source does not have. These readings show what it lets through on well written claims, not how many wrong ones it would catch; for that, see the [40 known claims](phase-4-checkers.md).
 
@@ -88,9 +88,21 @@ Loosely worded claims in Tokyo: "the bridge's walkways" does not name the Rainbo
 
 Loose: Osaka's checklist says "register your bicycle with the police", which is only for people who buy one; Kyoto's "limousine buses run from the airport" does not say it is Kansai Airport; Japan's "Christian objects can often be found hidden in temples" should say they were hidden there long ago; Thailand's bay is "best seen" by boat where the source says "usually", and Bangkok's traffic jams are given to tourist areas in general.
 
-Wrong: India's guide said "some international metropolises charge over US$300 per night", where the source speaks of Indian cities. Thailand's told readers to fill out an arrival card, an entry rule that guides must not show. Both were taken out. Both had passed the AI checker, so expect a few such claims in the guides nobody has read.
+Wrong: India's guide said "some international metropolises charge over US$300 per night", where the source speaks of Indian cities. Thailand's told readers to fill out an arrival card, an entry rule that guides must not show. Both were taken out. Both had passed the AI checker, so a few such claims were expected in the other guides (next table).
 
 Hakone and Osaka were written once more after this reading (next section). In the new versions of Osaka, Hakone, Kanazawa, Agra, Leh and Kanchanaburi, only the parts on getting there, getting around and safety were read again (and customs in the last three): nothing wrong.
+
+**All other guides (2026-12-24).** The current version of every guide not read in full above (28 guides, 1,387 claims) was checked against the sources each claim cites. Code matched the claims that copy their source almost word for word; every other claim was read. Nine claims were changed:
+
+| Guide | Problem | Done |
+|---|---|---|
+| Fukuoka | "Kagoshima Shinkansen" trains: they run from Kagoshima, and no train has that name | taken out |
+| Jaipur | "Ask in several bazaars", where the source says several shops | taken out |
+| Phuket | Some shops "require" taking shoes off, where the source says they may ask | taken out |
+| Mumbai, Varanasi, Kochi, Udaipur | Useless or badly worded: "Book bookings", "Book a small guide" (pick up), booking an air ambulance as a tip, "blood bank services are in quick time" | taken out |
+| Krabi Town, Kanchanaburi | The warning about the Cambodian border did not say it is from March 2026 | date added |
+
+The seven claims taken out are listed under "Couldn't verify", with the reason. Code now adds the older date to a safety warning when it stands beside the same number in the source. Loose but left in: Phuket's "healthy reefs", Nikko's yuba "typically served with soba", and Fukuoka's "-san" for names. Chiang Mai's fire number, 053-241777, is the city's own number from its guide; the national number, 199, is in the country facts. The table "Guides written" above is from before these changes: 1,620 claims are shown now.
 
 **Empty parts, found in this reading and fixed.** Osaka had nothing under "getting there", and Hakone nothing under "getting there" and "getting around", though their sources say plenty. There were two causes. The writer sometimes labels train and airport claims "entry" (from "Get in"), and code then dropped them as visa rules; such a claim now stays unless it or its source speaks of visas, passports or the border. The writer also sometimes leaves out a part; code now asks for it once more. Osaka, Hakone, Kanazawa, Agra, Leh, Kanchanaburi and India were rewritten.
 

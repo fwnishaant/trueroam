@@ -1,12 +1,14 @@
 # Progress
 
-**Now:** Phase 5 (guides and interface) is done: all 33 guides are written and checked, seven rewritten ones were read in full, and the [report](docs/reports/phase-5-guides.md) is finished. On 2026-12-23 the owner approved Phase 5 for when it is done, so it counts as approved. The [decisions made while building it](docs/reports/phase-5-decisions.md) are listed. The look is a placeholder until the owner gives a template.
+**Now:** Phase 6 steps 4 to 6 ([plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md)), approved by the owner on 2026-12-24. Loaded: all 30 countries (19,781 guides), their facts, and the guide and facts of 189 other countries and territories ("basic coverage"). Weather is loading: `tra ingest climate` does about 35 places a run, about 4 minutes each; run it once a day until all are done.
 
-**Next:** Phase 6 ([plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md)). Steps 1 to 3 are built and merged into this branch (740 tests pass); the copy in `D:\Projects\travel-research-agent-phase-6` is no longer needed. The 20 development questions were answered on the merged code (`agent-phase-6-dev.jsonl`): 19 are right, and m6 (museum hours in January) lost its hours. That is not caused by the new code: asked three times each on the same day, the old and the new code both left out Chichu's hours, because its site now shows a closure from 12 January. Steps 4 to 6 (load the data, basic coverage, write 108 guides, about 4 to 5 days with two checkers) wait for the owner's approval. Consider scoring entry questions: none were scored so far.
+**Next:** (1) `tra index` finished and `tra eval-search` still finding 13 of 13; (2) `tra coverage` and a spot check of the 27 new countries; (3) look at two basic countries in the browser; (4) `tra write-guides` every day, with a second run beside it using `--second-checker`, until all 108 guides are written (75 to go, about 4 to 5 days); (5) 27 questions in `evals/country_checks.yaml`, which the owner reads before the run; (6) fresh review and report. Consider scoring entry questions: none were scored so far.
+
+**Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). Two things are left for the owner: the t4 answer key (Todai-ji ¥600 or ¥800) and the template for the look.
 
 **Owner's decisions (2026-12-23):** "Check latest" stays strict, so an entry rule is shown only when its page has a date from the last six months. The guides part of the Phase 6 plan is fine (taken as choice A, 108 guides), Qwen is the second checker, the place list stays as planned, and Personalise moves to Version 2.
 
-**Useful:** `uv run --no-sync python D:/travel-agent-data/tmp/rewrite_wait.py PLACE...` rewrites guides and waits out the checkers' daily limits. Database copies in `D:\travel-agent-data`: `travel-before-guide-rewrite.sqlite`, `travel-before-guide-repair.sqlite`, `travel-before-redate.sqlite`, `travel-before-gap-rewrite.sqlite` and `travel-before-country-rewrite.sqlite`.
+**Useful:** `uv run --no-sync python D:/travel-agent-data/tmp/rewrite_wait.py PLACE...` rewrites guides and waits out the checkers' daily limits. Database copies in `D:\travel-agent-data`: `travel-before-guide-rewrite.sqlite`, `travel-before-guide-repair.sqlite`, `travel-before-redate.sqlite`, `travel-before-gap-rewrite.sqlite`, `travel-before-country-rewrite.sqlite` and `travel-before-phase-6.sqlite`; the search index from before Phase 6 is in `index-before-phase-6`. The copy of the project in `D:\Projects\travel-research-agent-phase-6` is no longer needed.
 
 ## Log
 - **2026-12-15:** Design approved. Phase 1 plan approved. Project moved to drive D.
@@ -34,8 +36,12 @@
 - **2026-12-21:** Fixed a1 (the planner is told a named passport country; the attack now passes) and c2 (the checker removes a claim whose condition is not in its evidence; checked once live). Still open: the t4 key (owner) and t6 (found on test questions, not tuned on). 558 tests pass.
 - **2026-12-23:** Phase 5 finished. All 33 guides rewritten with two checkers. Reading them found empty parts and entry rules without the word "visa" (an arrival card): both fixed in code, 670 tests pass. The owner approved Phase 6 steps 1 to 3, which are built in a separate copy.
 - **2026-12-23:** Phase 6 steps 1 to 3 merged (740 tests). The 20 development questions: 19 right; m6 lost its hours because a museum page changed, not because of the code.
+- **2026-12-24:** Phase 6 loading: 27 new countries, basic coverage of 189 more, and their facts. The Phase 5 guides nobody had read were checked: 9 of 1,387 claims changed.
 
 ## Mistakes found and fixed
+- **2026-12-24, prices and distances lost from the new countries.** The reader did not know templates such as EGP, TRY, mile and km/h, and left them out without a warning. Found by listing every dropped template before saving. Japan, Thailand and India had lost only one "ml".
+- **2026-12-24, wrong or missing time zones.** Wikidata's lists left out New York's and Vancouver's time and gave Australia and Mexico one zone, and rules changed in 2026. 21 countries now use the time zone database, in `config/fact_overrides.yaml`. Wikidata also omitted English for the United States and gave France the CFP franc.
+- **2026-12-24, facts load stopped by Wikidata's limit** (about 11 requests a minute). Ten countries are now asked for together, and the program waits as long as Wikidata says.
 - **2026-12-15, Wikidata IDs missing for every place.** The reader expected a different file layout, and the test used the same wrong layout. Found by checking the real database. The test now copies the real layout, and `tra ingest guides` prints the count.
 - **2026-12-15, misleading emergency number.** Wikidata describes Japan's 119 as fire only, but it is also the ambulance number, and it omits Thailand's tourist police. Emergency numbers now come from official pages in `config/fact_overrides.yaml`.
 - **2026-12-16, data lost without a warning.** About 11,600 directions, 11,800 other names, 63 tables and parts of region lists were not saved. The spot check scored 30 of 30 anyway, because it only looked at saved values. Everything is now saved or counted in the coverage report.
@@ -66,6 +72,8 @@
 - A badly formed web address, such as one with a backslash, could be labelled official.
 
 ## Known small gaps
+- Some towns are also everyday words (Solo, Temple, Nice, Many). The simple baseline and the emergency-number lookup can take such a word for the town; each emergency number shows its country.
+- Vietnam's guide says 200 V; the stored fact is 220 V.
 - Dates of 12 festival entries, fax numbers and image names are not saved.
 - Climate charts and exchange-rate boxes inside guides are not saved.
 - A few map positions are wrong in Wikivoyage itself.
