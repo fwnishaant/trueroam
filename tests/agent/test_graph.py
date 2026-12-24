@@ -469,3 +469,12 @@ def test_an_answer_with_an_entry_rule_says_to_confirm_it(make):
     checker = FakeClient(verdicts("supported"))
     result = ask("x", make(plan(step), grade(1), rule, web=web, checker=checker))
     assert result.claims and result.warnings == [CONFIRM_ENTRY]
+
+
+def test_an_answer_about_a_basic_country_says_so(make):
+    parts = make(plan(GUIDE | {"places": ["Peru"]}), grade(1), draft(1))
+    parts.store.replace_guides("Peru", [make_guide("Peru", 9, "Peru", kind="country")])
+    warning = "Basic coverage: only the country guide and key facts are stored for Peru."
+    assert warning in ask("How much?", parts).warnings
+    parts = make(plan(GUIDE), grade(1), draft(1))
+    assert not [w for w in ask("How much?", parts).warnings if "Basic" in w]

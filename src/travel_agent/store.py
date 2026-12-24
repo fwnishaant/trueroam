@@ -213,6 +213,14 @@ class Store:
         )
         return [row[0] for row in rows]
 
+    def countries(self) -> list[str]:
+        rows = self._db.execute("SELECT DISTINCT country FROM places ORDER BY country")
+        return [row[0] for row in rows]
+
+    def is_basic(self, country: str) -> bool:
+        """Only the country's own guide is stored, with none of its places."""
+        return [p.kind for p in self.list_places(country)] == ["country"]
+
     def list_places(self, country: str) -> list[PlaceSummary]:
         rows = self._db.execute(
             "SELECT title, country, kind, quality, featured FROM places WHERE country = ? "

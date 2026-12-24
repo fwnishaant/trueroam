@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import * as api from "./api";
-import { answer, guide } from "./fixtures";
+import { answer, basic, guide } from "./fixtures";
 import { Ask } from "./screens/Ask";
 import { Guides } from "./screens/Guides";
 import { Results } from "./screens/Results";
@@ -131,4 +131,17 @@ test("a removed guide claim shows its part, and Check latest says it is working"
   fireEvent.change(screen.getByLabelText("Passport"), { target: { value: "Indian" } });
   fireEvent.click(screen.getByText("Check latest"));
   expect((await screen.findByText(/Looking up the rules/)).getAttribute("role")).toBe("status");
+});
+
+test("a basic country shows its label, sections and facts, and no day plans", async () => {
+  vi.spyOn(api, "getGuide").mockResolvedValue(basic);
+  guidePage();
+  expect(await screen.findByText("Basic coverage")).toBeTruthy();
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Peru");
+  expect(screen.getByText(/The Nazca Lines are seen by plane/)).toBeTruthy();
+  expect(screen.getByText(/Peru currency: Peruvian sol/)).toBeTruthy();
+  expect(screen.getAllByText("Not available").length).toBe(2); // where to stay, and entry rules
+  expect(screen.getByText("2 entry rules in the source guide were left out, as they may be old.")).toBeTruthy();
+  expect(screen.queryByText(/day plan/i)).toBeNull();
+  expect(screen.queryByText("Write it now")).toBeNull();
 });

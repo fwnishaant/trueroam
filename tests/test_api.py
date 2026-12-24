@@ -264,3 +264,53 @@ def test_the_web_pages_are_served_and_any_page_address_opens_them(tmp_path):
     assert client.get("/guides/Kyoto").text == "<div id=root></div>"  # the page picks the screen
     assert client.get("/assets/app.js").text == "run()"
     assert client.get("/api/nothing").status_code == 404
+
+
+@pytest.fixture
+def peru(api, tmp_path):
+    from datetime import UTC, datetime
+
+    from travel_agent.models import CountryFact, Section
+
+    texts = {
+        "Overview": "Peru is in South America.",
+        "See": "Machu Picchu is closed until June 2025.\nThe Nazca Lines are seen by plane.",
+        "Get in": "Most people need no visa.\nBuses run from Ecuador.",
+        "Get in > Entry requirements": "A yellow card is asked for.",
+    }
+    sections = [
+        Section(heading=path, path=path, position=n, text=text)
+        for n, (path, text) in enumerate(texts.items())
+    ]
+    guide = make_guide("Peru", 50, "Peru", kind="country", featured=False, sections=sections,
+                       listings=[])  # fmt: skip
+    sol = CountryFact(name="currency", value="Peruvian sol", source_url="https://w.example",
+                      retrieved_at=datetime(2026, 12, 24, tzinfo=UTC))  # fmt: skip
+    with Store(tmp_path / "travel.sqlite") as store:
+        store.replace_guides("Peru", [guide])
+        store.replace_facts("Peru", [sol])
+    return api
+
+
+def test_a_basic_country_shows_its_source_sections(peru):
+    client, calls = peru
+    body = client.get("/api/guides/peru").json()
+    assert (body["basic"], body["place"]) == (True, "Peru") and "plans" not in body
+    shown = {part: [body["evidence"][str(i)]["text"] for i in ids]
+             for part, ids in body["parts"].items()}  # fmt: skip
+    assert shown["overview"] == ["Peru is in South America."]
+    assert shown["sights"] == ["The Nazca Lines are seen by plane."]  # the old notice is gone
+    assert shown["money"] == ["Peru currency: Peruvian sol"]
+    assert shown["stay"] == []  # the page says "Not available"
+    response = client.post("/api/write/Peru", json={"confirm": True})
+    assert response.status_code == 409 and "Basic coverage" in response.json()["detail"]
+    assert "written" not in calls
+
+
+def test_old_entry_rules_are_not_shown_for_a_basic_country(peru):
+    response = peru[0].get("/api/guides/Peru")
+    body = response.json()
+    [arrival] = body["parts"]["arrival"]
+    assert body["evidence"][str(arrival)]["text"] == "Buses run from Ecuador."
+    assert "visa" not in response.text and "yellow card" not in response.text
+    assert body["entry_left_out"] == 2

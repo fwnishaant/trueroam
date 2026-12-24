@@ -37,6 +37,7 @@ NOT_GRADED = "The evidence could not be checked, so there is no answer. These so
 NOT_WRITTEN = "The answer could not be written. These sources were found."
 NOT_CHECKED = "The answer could not be checked, so only the sources found are shown."
 NO_CHECKER = "Claims were not checked by a second model."
+BASIC = "Basic coverage: only the country guide and key facts are stored for {}."
 CONFIRM_ENTRY = (
     "Entry rules change often. Confirm this with the embassy or the official visa site before you "
     "book."
@@ -147,6 +148,7 @@ def ask(
     with tracing_context(enabled=False):  # nothing is sent to LangSmith
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
     entry = any(is_entry(c) for c in end.get("claims", []))
+    named = [question, *(name for step in end["plan"].steps for name in step.places)]
     return AgentAnswer(
         question=question,
         claims=end.get("claims", []),
@@ -177,6 +179,7 @@ def ask(
                     *(checker.notes if checker else []),
                     *end.get("warnings", []),
                     *([CONFIRM_ENTRY] if entry else []),
+                    *(BASIC.format(c) for c in _basic(named, parts.store)),
                 ]
             )
         ),
@@ -380,6 +383,13 @@ def emergency_numbers(question: str, store: Store) -> dict[int, Evidence]:
     countries = dict.fromkeys(place.country for place in places)
     found = [e for c in countries for e in country_facts(c, store) if "emergency" in e.title]
     return dict(enumerate(found, 1))
+
+
+def _basic(names: list[str], store: Store) -> list[str]:
+    """The countries named here of which only the country guide is stored."""
+    titles = store.all_titles()
+    places = [store.get_place(t) for name in names for t in places_in(name, titles)]
+    return [c for c in dict.fromkeys(p.country for p in places) if store.is_basic(c)]
 
 
 def _same(item: Calculation) -> str:

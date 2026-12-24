@@ -73,3 +73,11 @@ def test_a_saved_guide_reads_back_the_same(store):
     store.save_guide("Kyoto", '{"place": "Kyoto"}')
     store.save_guide("Kyoto", '{"place": "Kyoto", "v": 2}')  # writing again replaces it
     assert store.get_guide("Kyoto") == '{"place": "Kyoto", "v": 2}'
+
+
+def test_a_country_with_only_its_own_guide_has_basic_coverage(store):
+    store.replace_guides("Peru", [make_guide("Peru", 1, "Peru", kind="country")])
+    japan = [make_guide("Japan", 2, kind="country"), make_guide("Nara", 3)]
+    store.replace_guides("Japan", japan)
+    assert store.is_basic("Peru") and not store.is_basic("Japan") and not store.is_basic("Oz")
+    assert store.countries() == ["Japan", "Peru"]

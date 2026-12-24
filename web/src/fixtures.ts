@@ -1,4 +1,4 @@
-import type { AgentAnswer, WrittenGuide } from "./api";
+import type { AgentAnswer, BasicGuide, WrittenGuide } from "./api";
 
 export const evidence = {
   1: { kind: "guide", title: "Kyoto > See > Kinkaku-ji", text: "Entry ¥500.", source_url: "https://en.wikivoyage.org/wiki/Kyoto", as_of: "2024-05-01", fetched: null, site: null },
@@ -53,4 +53,16 @@ export const guide: WrittenGuide = {
   written_on: "2026-12-21",
   model: "gemini",
   checker: "openai/gpt-oss-120b",
+};
+
+export const basic: BasicGuide = {
+  basic: true,
+  place: "Peru",
+  parts: { overview: [1], sights: [2], stay: [], entry: [], money: [3] },
+  entry_left_out: 2,
+  evidence: {
+    1: { ...evidence[1], title: "Peru > Overview", text: "Peru is in South America." },
+    2: { ...evidence[1], title: "Peru > See", text: "The Nazca Lines are seen by plane.\nCusco is the old capital." },
+    3: { ...evidence[1], kind: "fact", title: "Peru: currency", text: "Peru currency: Peruvian sol" },
+  },
 };

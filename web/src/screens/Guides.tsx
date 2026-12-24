@@ -48,7 +48,7 @@ function Search() {
 }
 
 function Guide({ title }: { title: string }) {
-  const [guide, setGuide] = useState<api.WrittenGuide | null>(null);
+  const [guide, setGuide] = useState<api.WrittenGuide | api.BasicGuide | null>(null);
   const [error, setError] = useState("");
   const [writing, setWriting] = useState(false);
   const failed = (e: unknown) => setError(e instanceof Error ? e.message : String(e));
@@ -69,6 +69,7 @@ function Guide({ title }: { title: string }) {
       </main>
     );
   if (!guide) return <main><p role="status">Loading…</p></main>;
+  if ("basic" in guide) return <Basic guide={guide} />;
   return (
     <main className="guide">
       <h1>{guide.place}{guide.kind === "place" ? `, ${guide.country}` : ""}</h1>
@@ -77,9 +78,7 @@ function Guide({ title }: { title: string }) {
       {guide.sections.map((s) => (
         <section key={s.part}>
           <h2>{PARTS[s.part] ?? s.part}</h2>
-          {s.part === "entry" && guide.entry_left_out > 0 && (
-            <p>{guide.entry_left_out} entry rules in the source guide were left out, as they may be old.</p>
-          )}
+          {s.part === "entry" && <LeftOut count={guide.entry_left_out} />}
           {s.part === "entry" ? <Latest title={guide.place} /> : s.not_available ? <p>Not available</p> : <Claims claims={s.claims} />}
         </section>
       ))}
@@ -100,6 +99,38 @@ function Guide({ title }: { title: string }) {
       <Sources evidence={guide.evidence} />
       <p className="credit">{CREDIT}</p>
       <p className="models">Written {guide.written_on} by {guide.model}, checked by {guide.checker}.</p>
+    </main>
+  );
+}
+
+function LeftOut({ count }: { count: number }) {
+  return count > 0 ? <p>{count} entry rules in the source guide were left out, as they may be old.</p> : null;
+}
+
+/** The source text itself, so each passage shows its date: its prices and hours may be old. */
+function Basic({ guide }: { guide: api.BasicGuide }) {
+  return (
+    <main className="guide">
+      <h1>{guide.place}</h1>
+      <p className="tag">Basic coverage</p>
+      <p>Only this country or territory's own guide and key facts are stored. The text below is copied from Wikivoyage and shortened. The facts were not checked by hand.</p>
+      <button type="button" className="no-print" onClick={() => window.print()}>Print</button>
+      {Object.entries(guide.parts).map(([part, ids]) => (
+        <section key={part}>
+          <h2>{PARTS[part] ?? part}</h2>
+          {part === "entry" && <LeftOut count={guide.entry_left_out} />}
+          {part === "entry" ? <Latest title={guide.place} /> : ids.length === 0 && <p>Not available</p>}
+          {ids.map((i) => (
+            <div key={i}>
+              {guide.evidence[i].text.split("\n").map((line, n) => <p key={n}>{line}</p>)}
+              <p className="when">[{i}] as of {guide.evidence[i].as_of ?? "an unknown date"}</p>
+            </div>
+          ))}
+        </section>
+      ))}
+      <h2>Sources</h2>
+      <Sources evidence={guide.evidence} />
+      <p className="credit">{CREDIT}</p>
     </main>
   );
 }

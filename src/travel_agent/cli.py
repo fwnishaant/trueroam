@@ -27,6 +27,7 @@ from travel_agent.ingest.dump import iter_pages, read_wikidata_ids
 from travel_agent.ingest.facts import PROPERTIES, FactsUnavailable, apply_overrides, fetch_facts
 from travel_agent.ingest.pipeline import (
     ConfigError,
+    build_basic,
     build_guides,
     load_countries,
     load_parent_overrides,
@@ -232,6 +233,36 @@ def ingest_facts(country: CountryOption = None) -> None:
                 typer.echo(f"  Not available: {', '.join(sorted(missing))}")
 
 
+@ingest.command("basic")
+def ingest_basic() -> None:
+    """Save the guide and facts of every country not in config/countries.yaml, without places."""
+    raw = get_settings().raw_dir
+    typer.echo("Reading the dump (about a minute) ...")
+    guides = build_basic(
+        iter_pages(raw / ARTICLES),
+        read_wikidata_ids(raw / PAGE_PROPS),
+        chosen_countries(None),
+        load_parent_overrides(PARENTS_FILE),
+    )
+    with Store(get_settings().db_path) as store, httpx.Client(timeout=60) as client:
+        for guide in guides:
+            store.replace_guides(guide.country, [guide])
+        typer.echo(f"{len(guides)} countries and territories saved.")
+        for guide in guides:
+            if guide.wikidata_id is None or store.get_facts(guide.country):
+                continue  # facts saved by an earlier run are kept
+            try:
+                facts = fetch_facts(guide.wikidata_id, client)
+            except (httpx.HTTPError, FactsUnavailable) as error:
+                typer.echo(f"{guide.title}: no facts ({type(error).__name__}). Run this again.")
+                raise typer.Exit(1) from None
+            # A wrong emergency number is dangerous, and nobody has checked these by hand.
+            checked = [f for f in facts if f.name != "emergency_number"]
+            store.replace_facts(guide.country, checked)
+        without = [g.title for g in guides if not store.get_facts(g.country)]
+    typer.echo(f"Without facts: {', '.join(without) or 'none'}")
+
+
 @ingest.command("climate")
 def ingest_climate_command(country: CountryOption = None) -> None:
     """Save monthly climate for featured places: about 4 minutes each, to respect free limits."""
@@ -322,7 +353,7 @@ def index_command() -> None:
     embedder = LocalEmbedder(settings)
     with Store(settings.db_path) as store:
         try:
-            count = build_index(store, chosen_countries(None), embedder, settings.index_dir)
+            count = build_index(store, store.countries(), embedder, settings.index_dir)
         except IndexNotReady as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from None

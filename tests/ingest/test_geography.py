@@ -5,7 +5,13 @@ import pytest
 from travel_agent.config import PROJECT_ROOT
 from travel_agent.ingest.dump import RawPage
 from travel_agent.ingest.geography import assign_countries, read_parent, resolve_title
-from travel_agent.ingest.pipeline import ConfigError, build_guides, load_parent_overrides
+from travel_agent.ingest.pipeline import (
+    ConfigError,
+    basic_countries,
+    build_basic,
+    build_guides,
+    load_parent_overrides,
+)
 
 
 def page(title, text="", page_id=None, redirect_to=None):
@@ -117,3 +123,17 @@ def test_hawaii_belongs_to_the_united_states():
     pages = [page(t, f"{{{{IsPartOf|{p}}}}}{{{{usablecity}}}}") for t, p in parents.items()]
     built = build_guides({"United States": ["Honolulu"]}, pages, {}, overrides)
     assert "Honolulu" in {g.title for g in built.guides["United States"]}
+
+
+def test_basic_takes_the_country_page_only():
+    world = [
+        page("Peru", "{{IsPartOf|South America}}{{usablecountry}}", 11),
+        page("Cusco", "{{IsPartOf|Peru}}{{guidecity}}", 12),
+        page("Republic of Peru", redirect_to="Peru", page_id=13),
+        page("Japan", "{{IsPartOf|East Asia}}{{guidecountry}}", 14),
+        page("Ryukyu Kingdom", "{{IsPartOf|Japan}}{{outlinecountry}}", 15),  # stored with Japan
+    ]
+    assert basic_countries(world, {"Japan"}) == ["Peru"]
+    [peru] = build_basic(world, {11: "Q419"}, {"Japan"})
+    assert (peru.title, peru.country, peru.wikidata_id) == ("Peru", "Peru", "Q419")
+    assert not peru.featured and peru.other_titles == ["Republic of Peru"]

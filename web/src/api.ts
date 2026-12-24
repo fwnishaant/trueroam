@@ -54,6 +54,14 @@ export type WrittenGuide = {
   model: string;
   checker: string;
 };
+/** A country of which only its own guide text and key facts are stored: no AI wrote any of it. */
+export type BasicGuide = {
+  basic: true;
+  place: string;
+  parts: Record<string, number[]>;
+  entry_left_out: number;
+  evidence: Record<number, Evidence>;
+};
 export type Places = { matches: { title: string; country: string; featured: boolean }[]; suggestions: string[] };
 
 export class ApiError extends Error {}
@@ -68,7 +76,7 @@ async function json<T>(response: Response): Promise<T> {
 }
 
 export const findPlaces = (q: string) => fetch(`/api/places?q=${encodeURIComponent(q)}`).then((r) => json<Places>(r));
-export const getGuide = (title: string) => fetch(`/api/guides/${encodeURIComponent(title)}`).then((r) => json<WrittenGuide>(r));
+export const getGuide = (title: string) => fetch(`/api/guides/${encodeURIComponent(title)}`).then((r) => json<WrittenGuide | BasicGuide>(r));
 export const getResults = () => fetch("/api/results").then((r) => json<{ reports: { name: string; markdown: string }[] }>(r));
 
 export const writeGuide = (title: string) =>

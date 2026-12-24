@@ -6,6 +6,7 @@ import queue
 import threading
 from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass
+from datetime import date
 from difflib import get_close_matches
 from pathlib import Path
 
@@ -18,6 +19,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from travel_agent.agent.budget import LimitReached
 from travel_agent.agent.graph import AgentAnswer
 from travel_agent.agent.plan import fold, match_places
+from travel_agent.guides.basic import basic_guide
 from travel_agent.guides.write import WrittenGuide
 from travel_agent.providers.llm import ProviderError
 from travel_agent.store import Store
@@ -32,6 +34,7 @@ RESULTS_FILES = [
 MATCHES, SUGGESTIONS = 10, 5
 NOT_WRITTEN = "This guide is not written yet."
 WRITE_HINT = f"{NOT_WRITTEN} Press Write it now to write it; this uses AI quota."
+BASIC = "Basic coverage: only the country guide and key facts are stored, so none is written."
 HOSTS = ["127.0.0.1", "localhost"]  # refuses pages that reach the server under another name
 
 
@@ -93,6 +96,9 @@ def create_app(parts: ApiParts) -> FastAPI:
     def guide(title: str) -> Response:
         with Store(parts.db_path) as store:
             place = found(title, store)
+            if store.is_basic(place.country):
+                shown = basic_guide(place.title, store, date.today())
+                return Response(shown.model_dump_json(), media_type="application/json")
             saved = store.get_guide(place.title)
         if saved is None:  # featured guides are written ahead; others only on a button press
             raise HTTPException(404, NOT_WRITTEN if place.featured else WRITE_HINT)
@@ -102,6 +108,8 @@ def create_app(parts: ApiParts) -> FastAPI:
     def write(title: str, body: Confirm) -> Response:
         with Store(parts.db_path) as store:
             place = found(title, store)
+            if store.is_basic(place.country):
+                raise HTTPException(409, BASIC)
         with one_at_a_time, Store(parts.db_path) as store:
             saved = store.get_guide(place.title)  # another request may have written it
             if saved is None:

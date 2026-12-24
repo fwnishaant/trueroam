@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from travel_agent.agent.write import ENTRY_WORDS
 from travel_agent.models import PlaceProfile, StoredGuide
 from travel_agent.retrieval.lookup import Evidence, climate, country_facts, guide_evidence
-from travel_agent.retrieval.passages import build_passages
+from travel_agent.retrieval.passages import Passage, build_passages
 from travel_agent.store import Store
 
 Part = Literal[
@@ -82,13 +82,17 @@ def _sections(place: StoredGuide) -> dict[Part, list[Evidence]]:
     parts: dict[Part, list[Evidence]] = {p: [] for p in [*PARTS_GUIDE, *PARTS_MANUAL]}
     # Guides never show border rules. Other text that speaks of visas only fills what is left.
     for passage in sorted(build_passages(place), key=lambda p: bool(ENTRY_WORDS.search(p.text))):
-        if _BORDER_HEADING.search(passage.section) or _ENTRY_BOX in passage.text:
+        if about_border(passage):
             continue
         part = SECTIONS.get(passage.section.split(" > ")[0].strip().lower())
         size = sum(len(e.text) for e in parts[part]) if part else 0
         if part and size + len(passage.text) <= PART_LETTERS:
             parts[part].append(guide_evidence(passage))
     return parts
+
+
+def about_border(passage: Passage) -> bool:
+    return bool(_BORDER_HEADING.search(passage.section)) or _ENTRY_BOX in passage.text
 
 
 def _extremes(place: PlaceProfile) -> str:

@@ -95,7 +95,7 @@ def write_guide(
     """Two writer calls (guide, then manual) and one check of every claim. Limits are raised."""
     evidence, owner = {}, {}  # one numbering for the whole guide, and the part of each item
     for part in [*PARTS_GUIDE, *PARTS_MANUAL]:
-        for item in _current(material.parts[part], today):
+        for item in current(material.parts[part], today):
             evidence[len(evidence) + 1] = item
             owner[len(evidence)] = part
     facts = _facts(evidence, owner)  # code writes these in full; the AI never sees them
@@ -227,7 +227,7 @@ def _facts(evidence: dict[int, Evidence], owner: dict[int, Part]) -> list[GuideC
     return claims
 
 
-def _current(items: list[Evidence], today: date) -> list[Evidence]:
+def current(items: list[Evidence], today: date) -> list[Evidence]:
     """The evidence without paragraphs about something that has ended."""
     kept = []
     for item in items:

@@ -1,7 +1,7 @@
 """Runs the guide steps in order."""
 
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping
 from pathlib import Path
 from urllib.parse import quote
 
@@ -9,10 +9,17 @@ import yaml
 from pydantic import BaseModel
 
 from travel_agent.ingest.dump import RawPage
-from travel_agent.ingest.geography import Problem, assign_countries, read_parent, resolve_title
+from travel_agent.ingest.geography import (
+    Assignment,
+    Problem,
+    assign_countries,
+    read_parent,
+    resolve_title,
+)
 from travel_agent.ingest.wikitext import parse_guide
 from travel_agent.models import StoredGuide
 
+_COUNTRY = re.compile(r"\{\{\s*(stub|outline|usable|guide|star)\s*country\s*[|}]", re.I)
 _DISAMBIGUATION = re.compile(r"\{\{\s*disamb(iguation)?\s*[|}]", re.I)
 
 
@@ -41,28 +48,83 @@ def source_url(title: str, revision_id: int) -> str:
     return f"https://en.wikivoyage.org/w/index.php?title={name}&oldid={revision_id}"
 
 
+def _split(pages: Iterable[RawPage]) -> tuple[dict[str, RawPage], dict[str, str]]:
+    articles, redirects = {}, {}
+    for page in pages:
+        if page.redirect_to:
+            redirects[page.title] = page.redirect_to
+        else:
+            articles[page.title] = page
+    return articles, redirects
+
+
+def _assign(
+    articles: Mapping[str, RawPage],
+    redirects: Mapping[str, str],
+    countries: Collection[str],
+    overrides: Mapping[str, str],
+) -> Assignment:
+    parents = {title: read_parent(page.wikitext) for title, page in articles.items()}
+    parents |= {title: parent for title, parent in overrides.items() if title in articles}
+    unclear = {t for t, page in articles.items() if _DISAMBIGUATION.search(page.wikitext)}
+    return assign_countries(parents, redirects, set(countries), unclear)
+
+
+def _other_titles(redirects: Mapping[str, str]) -> dict[str, list[str]]:
+    others: dict[str, list[str]] = {}
+    for old in sorted(redirects):
+        others.setdefault(resolve_title(old, redirects), []).append(old)
+    return others
+
+
+def basic_countries(
+    pages: Iterable[RawPage],
+    full: Collection[str],
+    parent_overrides: Mapping[str, str] | None = None,
+) -> list[str]:
+    """Pages with a country template that are neither a full country nor stored with one."""
+    articles, redirects = _split(pages)
+    stored = _assign(articles, redirects, full, parent_overrides or {}).country_of
+    return sorted(
+        title
+        for title, page in articles.items()
+        if title not in stored and _COUNTRY.search(page.wikitext)
+    )
+
+
+def build_basic(
+    pages: Iterable[RawPage],
+    wikidata_ids: Mapping[int, str],
+    full: Collection[str],
+    parent_overrides: Mapping[str, str] | None = None,
+) -> list[StoredGuide]:
+    """Each other country's own guide, without its places."""
+    pages = list(pages)
+    names = set(basic_countries(pages, full, parent_overrides))
+    others = _other_titles({p.title: p.redirect_to for p in pages if p.redirect_to})
+    return [
+        StoredGuide(
+            **parse_guide(page).model_dump(),
+            country=page.title,
+            wikidata_id=wikidata_ids.get(page.page_id),
+            source_url=source_url(page.title, page.revision_id),
+            other_titles=others.get(page.title, []),
+        )
+        for page in pages
+        if page.title in names and not page.redirect_to
+    ]
+
+
 def build_guides(
     countries: Mapping[str, list[str]],
     pages: Iterable[RawPage],
     wikidata_ids: Mapping[int, str],
     parent_overrides: Mapping[str, str] | None = None,
 ) -> BuildResult:
-    articles: dict[str, RawPage] = {}
-    redirects: dict[str, str] = {}
-    for page in pages:
-        if page.redirect_to:
-            redirects[page.title] = page.redirect_to
-        else:
-            articles[page.title] = page
-
-    parents = {title: read_parent(page.wikitext) for title, page in articles.items()}
+    articles, redirects = _split(pages)
     overrides = parent_overrides or {}
-    parents |= {title: parent for title, parent in overrides.items() if title in articles}
-    unclear = {t for t, page in articles.items() if _DISAMBIGUATION.search(page.wikitext)}
-    assignment = assign_countries(parents, redirects, set(countries), unclear)
-    other_titles: dict[str, list[str]] = {}
-    for old in sorted(redirects):
-        other_titles.setdefault(resolve_title(old, redirects), []).append(old)
+    assignment = _assign(articles, redirects, countries, overrides)
+    other_titles = _other_titles(redirects)
     featured = {
         resolve_title(place, redirects): (place, country)
         for country, places in countries.items()
