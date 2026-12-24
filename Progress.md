@@ -38,6 +38,9 @@
 - **2026-12-23:** Phase 6 steps 1 to 3 merged (740 tests). The 20 development questions: 19 right; m6 lost its hours because a museum page changed, not because of the code.
 - **2026-12-24:** Phase 6 loading: 27 new countries, basic coverage of 189 more, and their facts. The Phase 5 guides nobody had read were checked: 9 of 1,387 claims changed.
 
+- **2026-12-24:** A review of the day's code found four problems, all fixed: time zones linked to a page without hours, old warnings without a number had no date, basic countries kept old facts, and a wrong Wikidata ID was not named. Guide runs started before 11:10 that day use the older code, so run `D:/travel-agent-data/tmp/patch_guides.py --save` when they finish.
+- **2026-12-24:** `tra ingest basic` was run while the search index was being built, so search will call that index out of date. Compare its passages with the stored guides before accepting it, or run `tra index` again.
+
 ## Mistakes found and fixed
 - **2026-12-24, prices and distances lost from the new countries.** The reader did not know templates such as EGP, TRY, mile and km/h, and left them out without a warning. Found by listing every dropped template before saving. Japan, Thailand and India had lost only one "ml".
 - **2026-12-24, wrong or missing time zones.** Wikidata's lists left out New York's and Vancouver's time and gave Australia and Mexico one zone, and rules changed in 2026. 21 countries now use the time zone database, in `config/fact_overrides.yaml`. Wikidata also omitted English for the United States and gave France the CFP franc.
