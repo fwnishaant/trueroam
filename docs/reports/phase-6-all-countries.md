@@ -1,6 +1,6 @@
 # Phase 6: all countries
 
-Finished on 2026-12-25. The owner has not approved the phase yet.
+Finished on 2026-12-25. The owner approved the phase on 2026-12-25, on the condition that its open faults were fixed first. What was done is under "After the final version".
 
 ## What was built
 
@@ -38,6 +38,16 @@ Every current fact cited an official site (3 of 3), and every number was in its 
 
 - **m6, a wrong statement that the checker passed.** It says the Chichu Art Museum is "closed in January". Its page says closed from 12 January to 19 March 2027, so the start date was lost, and the opening hours are missing.
 - **h8, a right price removed.** The tram company's ¥1,000 was found only on another site, and the question asks for the company's own.
+
+### After the final version
+
+Both misses were fixed (closing dates are kept; the tram company's own site counts as official), and the 28 questions were run once more, with the checker on Groq and Cloudflare: **21 of 24 facts questions right, 4 of 4 to decline.** That is one fewer than before. h8 is right now. The three misses each lost a right fact, and none states a wrong one:
+
+- **m6:** the closing dates are right now, but the new rule removed the other museum's correct hours, because the sentence said "closed on January 1". Fixed after the run (commit `c36e87e`). Asked again, the hours were still "couldn't verify": the writer cited two pages that do not give them.
+- **h1:** the checker refused the whole order, because the ranking was given only from highest to lowest. Fixed after the run: asked again, the answer has the order and all four amounts.
+- **h4:** the checker refused "Ayutthaya to Lopburi, one hour", because the guide words it loosely. Not changed: a softer checker would let wrong claims through.
+
+The whole set was not run again after these two fixes.
 
 The answers also show times from travel blogs beside those of the guide (Chiang Mai to Pai, Shinjuku to Hakone). They are marked by their source, but are weak sources.
 
