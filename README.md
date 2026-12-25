@@ -10,7 +10,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 - 19,781 Wikivoyage guides for 30 countries, with old names such as Bombay also working. 189 more countries and territories have basic coverage: their facts and their own guide page, always labelled
 - A local website to ask questions, read guides and see the results
-- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 108 are planned; [Progress.md](Progress.md) says how many are ready
+- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 141 are planned; [Progress.md](Progress.md) says how many are ready
 - Current country facts, with emergency numbers checked against official pages
 - A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
 - Medical, legal and emergency questions get a fixed message to seek official help
@@ -56,7 +56,7 @@ uv run tra write-guides
 uv run tra serve
 ```
 
-Open http://127.0.0.1:8765. The server listens on this computer only. `tra write-guides` writes the 108 featured guides; it uses Gemini and Groq quota, and Groq's daily limit allows about 11 to 14 guides a day for each checker, so it takes several days and can be run again: it skips guides already written. Other places are written the first time they are opened.
+Open http://127.0.0.1:8765. The server listens on this computer only. `tra write-guides` writes the 141 featured guides. It uses Gemini and Groq quota, and waits when a limit is reached. `--gemini-checker` is much faster, because Groq's daily limit allows only about 11 to 14 guides a day for each of its checkers. It can be run again: it skips guides already written. Other places are written the first time they are opened.
 
 Search downloads about 2.4 GB of local models the first time, plus about 3 GB of Python packages. It was tested on an NVIDIA GPU with 6 GB of memory, where it used about 2 GB.
 

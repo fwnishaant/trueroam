@@ -5,8 +5,16 @@ import pytest
 from travel_agent.agent.budget import Budget, Caller, LimitReached, Limits
 from travel_agent.agent.check import Verdicts
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material
-from travel_agent.guides.write import GuideDraft, WrittenGuide, write_guide
-from travel_agent.providers.llm import LLMReply
+from travel_agent.guides.write import (
+    MAX_WAIT_S,
+    MAX_WAITS,
+    GuideDraft,
+    Waiting,
+    WrittenGuide,
+    working_time,
+    write_guide,
+)
+from travel_agent.providers.llm import LLMReply, QuotaExceeded
 from travel_agent.retrieval.lookup import Evidence
 
 TODAY = date(2026, 12, 21)
@@ -261,3 +269,45 @@ def test_an_arrival_card_is_an_entry_rule_whatever_its_topic():
     draft = GuideDraft(claims=[claim("arrival", card, 1)])
     guide = run(FakeClient(draft), None, material(arrival=[page("Get in", card)]))
     assert section(guide, "arrival").claims == [] and guide.entry_left_out == 1
+
+
+class LimitedClient:
+    """Refuses with these waits before it answers."""
+
+    model = "m"
+
+    def __init__(self, *waits):
+        self.waits, self.asked = list(waits), 0
+
+    def generate(self, prompt, *, system="", schema=None):
+        self.asked += 1
+        if self.waits:
+            raise QuotaExceeded("groq", self.waits.pop(0))
+        return "reply"
+
+
+def test_a_guide_run_waits_out_a_limit_and_asks_only_that_call_again():
+    slept, client = [], LimitedClient(96, 400)
+    waiting = Waiting(client, slept.append)
+    assert waiting.generate("x") == "reply" and waiting.model == "m"
+    assert slept == [101, 405] and waiting.waited_s == 506 and client.asked == 3
+
+
+@pytest.mark.parametrize("waits", [[None], [MAX_WAIT_S + 1], [60] * 50])
+def test_a_limit_without_a_short_wait_still_stops_the_run(waits):
+    client = LimitedClient(*waits)
+    with pytest.raises(QuotaExceeded):
+        Waiting(client, lambda seconds: None).generate("x")
+    assert client.asked <= MAX_WAITS + 1
+
+
+def test_time_spent_waiting_is_not_counted_against_a_guide():
+    now = [0.0]
+
+    def sleep(seconds):
+        now[0] += seconds
+
+    waiting = Waiting(LimitedClient(1000), sleep)
+    clock = working_time(waiting, object(), clock=lambda: now[0])
+    waiting.generate("x")
+    assert now[0] == 1005 and clock() == 0

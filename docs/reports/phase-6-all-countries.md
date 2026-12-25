@@ -1,6 +1,6 @@
 # Phase 6: all countries
 
-Draft of 2026-12-25. Still open: the scores of the final version, 44 of 108 guides, and the weather of 215 of 298 places.
+Draft of 2026-12-25. Still open: the scores of the final version, 77 of the 108 new guides, and the weather of 215 of 298 places.
 
 ## What was built
 
@@ -8,7 +8,7 @@ Draft of 2026-12-25. Still open: the scores of the final version, 44 of 108 guid
 - **Basic coverage of 189 other countries and territories:** their facts and their own Wikivoyage page. They are always labelled, and get no day plans and no AI text. Their Wikidata emergency numbers are not stored, because Wikidata's were found to be misleading before.
 - **Official sites:** 161 sites and 59 emergency numbers, each with its source ([list](phase-6-sites.md)).
 - **Search:** 540,955 passages. It still finds 13 of 13 expected passages. The margin is small for one of them (rank 93 of the 100 passages that are read again).
-- **Guides:** 64 of 108 written, each claim with its sources. Every one of the 64 was then read against its sources.
+- **Guides:** 31 of the 108 new ones are written (23 of 27 countries and 8 of 81 places), beside the 33 from Phase 5. Each claim has its sources, and all 64 were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
 - **Checks:** [coverage](phase-6-coverage.md), and a [spot check](phase-6-spot-check.md) in which 54 of 54 saved values match their source.
 
 ## The 27 country questions
@@ -31,6 +31,21 @@ A fresh reviewer read the whole phase. All ten findings are fixed, each with a t
 - **Critical: another country's emergency number.** Towns of basic countries are not stored, so "I was robbed in Granada, Nicaragua" gave Spain's 112, and Hyderabad in Pakistan gave India's. Beside a basic country, a town elsewhere is now never used. No number is shown when the right one is not stored.
 - **Important:** Canada's main government site was never seen as official ("www." was in the list). The strict entry rule missed "Electronic Travel Authority", ETIAS and landing cards, and let "20,000 baht in cash on arrival" pass as a price. Basic pages showed undated border rules without the word "visa". Two faults in choosing which pages a claim cites could lose a right claim or make an old rule look new.
 - **Minor:** the Basque group ETA counted as an entry rule, "What is the currency of Georgia?" was declined without its reason, and web addresses in AI replies could be changed.
+
+## A faster checker for guides
+
+Groq's daily limit was the slow part: about 11 to 14 guides a day for each checker. Two faults made it worse. A guide stopped by a limit threw away its finished checks, and started again an hour later. It now waits and repeats only the refused call.
+
+`gemini-3.1-flash-lite` was tested as a third checker, for guides only (`tra write-guides --gemini-checker`):
+
+| Test | gemini-3.1-flash-lite | gpt-oss-120b | qwen3.8-27b |
+|---|---|---|---|
+| 40 known claims: wrong ones kept | 0 of 16 (two runs) | 1 or 2 of 16 | 3 of 16 |
+| 40 known claims: right ones removed | 0 of 24 (two runs) | 1 or 2 of 24 | 0 of 24 |
+| 16 wrong guide claims found by hand: caught | 4 | 0 (each had passed its checker) | 0 (the same) |
+| 112 claims kept in those guides: removed | 0 | - | - |
+
+The third row is unfair to the older two: these claims were chosen because one of them had passed each. It does show that the new checker still misses most subtle errors, so every guide is still read by hand. It also comes from the same maker as the writer, so the two may share blind spots. `gemma-4-31b-it` was tried too, but its service was busy (error 503).
 
 ## Problems found on the way
 

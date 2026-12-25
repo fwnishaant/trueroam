@@ -65,6 +65,7 @@ AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 # Claims are checked by another company's model (decision 001). Task 3 of Phase 4 compares them.
 CHECKER = "openai/gpt-oss-120b"
 CHECKER_BACKUP = "qwen/qwen3.8-27b"
+GUIDE_CHECKER = "gemini-3.1-flash-lite"  # has its own daily limit, larger than Groq's
 NO_CLIMATE = "climate_unavailable"
 WRITTEN_AHEAD = 3  # places of each country, in list order; the rest are written when opened
 CountryOption = Annotated[list[str] | None, typer.Option("--country", help="Default: all")]
@@ -753,6 +754,8 @@ def guide_clients(checker: str):
         typer.echo("A key is missing. Run `tra check-keys`.", err=True)
         raise typer.Exit(1)
     gemini, groq_key = (key.get_secret_value() for key in keys)
+    if checker == GUIDE_CHECKER:
+        return GeminiClient(gemini, WRITER), GeminiClient(gemini, checker)
     return GeminiClient(gemini, WRITER), GroqClient(groq_key, checker)
 
 
@@ -769,15 +772,23 @@ def write_guides_command(
         bool,
         typer.Option(help=f"Check with {CHECKER_BACKUP}, last place first, beside a normal run."),
     ] = False,
+    gemini_checker: Annotated[
+        bool, typer.Option(help=f"Check with {GUIDE_CHECKER}, which is faster.")
+    ] = False,
     every: Annotated[bool, typer.Option("--all", help="Every featured place.")] = False,
 ) -> None:
     """Write and check the guides of each country and its first 3 places. Safe to run again."""
     from travel_agent.agent.budget import LimitReached
-    from travel_agent.guides.write import write_place
+    from travel_agent.guides.write import Waiting, write_place
     from travel_agent.providers.llm import Unavailable
 
+    if second_checker and gemini_checker:
+        typer.echo("Choose one checker for each run.", err=True)
+        raise typer.Exit(1)
     countries = chosen_countries(None)
-    writer, checker = guide_clients(CHECKER_BACKUP if second_checker else CHECKER)
+    model = GUIDE_CHECKER if gemini_checker else CHECKER_BACKUP if second_checker else CHECKER
+    clients = guide_clients(model)
+    writer, checker = map(Waiting, clients)
     with Store(get_settings().db_path) as store:
 
         def due(title: str) -> bool:

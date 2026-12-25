@@ -1,7 +1,9 @@
 """The writer turns a place's material into short claims, checked like answers."""
 
 import re
+import time
 from calendar import month_name
+from collections.abc import Callable
 from datetime import date
 from typing import Literal
 
@@ -14,11 +16,13 @@ from travel_agent.agent.grade import evidence_block
 from travel_agent.agent.write import ENTRY_WORDS, Claim, Draft, Removed, apply_rules, is_entry
 from travel_agent.guides.material import PARTS_GUIDE, PARTS_MANUAL, Material, Part, gather
 from travel_agent.guides.plans import DayPlan, day_plans, route_for, sights_of
+from travel_agent.providers.llm import LLMClient, LLMReply, QuotaExceeded
 from travel_agent.retrieval.lookup import Evidence
 from travel_agent.store import Store
 
 GUIDE_LIMITS = Limits(ai_calls=12, tokens=80_000, web_searches=0, seconds=900)
 PER_PART = 6
+MAX_WAIT_S, MAX_WAITS = 3600, 20  # for each call
 LIVE_ONLY: list[Part] = ["entry"]  # changes too often to write in advance: "Check latest"
 _UNTIL = re.compile(
     rf"\b(?:until|till|through)\s+(?:(\d{{1,2}})\s+)?(?:({'|'.join(month_name[1:])})\s+)?(\d{{4}})\b",
@@ -82,6 +86,34 @@ class WrittenGuide(BaseModel):
     written_on: date
     model: str
     checker: str
+
+
+class Waiting:
+    """A client that waits as long as a limit asks, and then sends the same call again.
+
+    Stopping would throw away the checks a guide already has, and use the limit for them again.
+    """
+
+    def __init__(self, client: LLMClient, sleep: Callable[[float], None] = time.sleep):
+        self.model, self.waited_s = client.model, 0.0
+        self._client, self._sleep = client, sleep
+
+    def generate(self, prompt: str, *, system: str = "", schema=None) -> LLMReply:
+        for _ in range(MAX_WAITS):
+            try:
+                return self._client.generate(prompt, system=system, schema=schema)
+            except QuotaExceeded as limit:
+                if not limit.retry_after_s or limit.retry_after_s > MAX_WAIT_S:
+                    raise
+                wait = limit.retry_after_s + 5
+                self._sleep(wait)
+                self.waited_s += wait
+        return self._client.generate(prompt, system=system, schema=schema)
+
+
+def working_time(*clients, clock: Callable[[], float] = time.monotonic) -> Callable[[], float]:
+    """A clock that stands still while a client waits for its limit."""
+    return lambda: clock() - sum(getattr(c, "waited_s", 0) for c in clients)
 
 
 def write_guide(
@@ -184,7 +216,7 @@ def write_place(
         plans, route = None, route_for(capital, featured.get(title, []), store)
     else:
         plans, route = day_plans(sights_of(title, store)), None
-    budget = Budget(GUIDE_LIMITS)
+    budget = Budget(GUIDE_LIMITS, working_time(writer, checker))
     guide = write_guide(
         material,
         Caller(writer, None, budget, sleep),

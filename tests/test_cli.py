@@ -9,6 +9,13 @@ from travel_agent.providers.llm import LLMReply
 from travel_agent.store import Store
 
 
+class Named:
+    """A client that only knows its model's name."""
+
+    def __init__(self, model):
+        self.model = model
+
+
 @pytest.fixture
 def cli(tmp_path, monkeypatch):
     settings = Settings(data_dir=tmp_path, _env_file=None)
@@ -329,7 +336,7 @@ def test_write_guides_skips_saved_ones_saves_none_half_written_and_pauses(cli, m
     monkeypatch.setattr(
         cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
     )
-    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (Named("writer"), Named(model)))
     monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
     written = []
 
@@ -353,7 +360,7 @@ def test_write_guides_waits_out_a_busy_service_and_tries_the_place_again(cli, mo
     from travel_agent.providers.llm import Unavailable
 
     monkeypatch.setattr(cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto"]})
-    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (Named("writer"), Named(model)))
     waits = []
     monkeypatch.setattr(cli_module.time, "sleep", waits.append)
     tries = []
@@ -403,7 +410,7 @@ def test_write_guides_rewrites_old_ones_last_and_keeps_them_until_replaced(cli, 
     monkeypatch.setattr(
         cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
     )
-    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (Named("writer"), Named(model)))
     monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
     tried = []
 
@@ -441,12 +448,12 @@ def test_a_second_checker_starts_at_the_other_end_and_skips_what_the_first_run_w
     monkeypatch.setattr(
         cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto", "Nara", "Osaka"]}
     )
-    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (Named("writer"), Named(model)))
     monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
     tried = []
 
     def write(title, store, writer, checker, *args):
-        tried.append((title, checker))
+        tried.append((title, checker.model))
         save("Nara", 23)  # the other run, at the same time
         return None
 
@@ -505,7 +512,7 @@ def two_countries(cli, monkeypatch):
             store.replace_guides(country, made)
         store.record_run("climate_unavailable", "", {})
     monkeypatch.setattr(cli_module, "chosen_countries", lambda names: guides)
-    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (object(), model))
+    monkeypatch.setattr(cli_module, "guide_clients", lambda model: (Named("writer"), Named(model)))
     monkeypatch.setattr(cli_module.time, "sleep", lambda s: None)
     return cli
 
@@ -601,3 +608,19 @@ def test_reports_are_named_for_their_phase(cli, tmp_path, monkeypatch):
     made = sorted(p.name for p in (tmp_path / "reports").iterdir())
     assert made == ["phase-6-coverage.md", "phase-6-spot-check.md"]
     assert "Phase 1" not in (tmp_path / "reports" / made[0]).read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(("checker", "service"), [
+    (cli_module.CHECKER, "groq"), (cli_module.CHECKER_BACKUP, "groq"),
+    (cli_module.GUIDE_CHECKER, "gemini"),
+])  # fmt: skip
+def test_each_guide_checker_is_asked_at_its_own_service(monkeypatch, checker, service):
+    settings = Settings(gemini_api_key="g", groq_api_key="q", _env_file=None)
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    writer, made = cli_module.guide_clients(checker)
+    assert (made.provider, made.model) == (service, checker) and writer.model != checker
+
+
+def test_write_guides_takes_one_checker_at_a_time(cli):
+    result = cli("write-guides", "--second-checker", "--gemini-checker")
+    assert result.exit_code == 1 and "one checker" in result.output
