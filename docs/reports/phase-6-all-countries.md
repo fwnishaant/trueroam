@@ -61,7 +61,7 @@ The third row is unfair to the older two: these claims were chosen because one o
 
 ## Known limits
 
-- **Most entry questions end with "check the official pages".** The owner chose the strict rule, and official pages rarely carry a recent date.
+- **Most entry questions end with "check the official pages".** The owner chose the strict rule, and official pages rarely carry a recent date. After seeing 0 of 9 in the final run, the owner kept it (2026-12-25).
 - "I come from Pakistan and was robbed in Goa" shows no number, because Pakistan has basic coverage. A missing number is safer than a wrong one.
 - A sight's own website is searched only when the question uses the guide's name for it ("Torre dos Clérigos", not "Clérigos Tower").
 - A country's guide has no "best months": climate is stored for places.
