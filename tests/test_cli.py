@@ -541,7 +541,7 @@ def two_countries(cli, monkeypatch):
     return cli
 
 
-def test_climate_follows_the_order_of_the_list(two_countries, monkeypatch):
+def test_climate_is_loaded_for_the_first_three_of_each_country(two_countries, monkeypatch):
     from travel_agent.ingest.climate import ClimateRun
 
     asked = []
@@ -552,7 +552,7 @@ def test_climate_follows_the_order_of_the_list(two_countries, monkeypatch):
 
     monkeypatch.setattr(cli_module, "ingest_climate", fake)
     assert two_countries("ingest", "climate").exit_code == 0
-    assert asked == [*JAPAN[:3], *KOREA[:3], "Hakone", "Gyeongju"]
+    assert asked == [*JAPAN[:3], *KOREA[:3]]
 
 
 def test_places_known_to_have_no_climate_are_remembered(two_countries, monkeypatch):

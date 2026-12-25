@@ -14,7 +14,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 - Current country facts, with emergency numbers checked against official pages
 - A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
 - Medical, legal and emergency questions get a fixed message to seek official help
-- Monthly climate from ten years of daily weather (2016 to 2025) for the featured places. It is still loading for the 27 newest countries
+- Monthly climate from ten years of daily weather (2016 to 2025) for the first three places of each country (it is still loading for 28 of them). Other places get theirs when their guide is first opened
 - Entry rules are shown only when their page has a date from the last six months. Many official pages have none, so most entry questions end with "check the official pages"
 - A source link, version and date for stored guides, and a report of known gaps
 - Local search over 540,955 passages. It found 13 of 13 expected passages in a small test
@@ -44,7 +44,7 @@ uv run tra index
 
 Run the first two lines in every new terminal, from the project folder. The first lets local scripts run in that window only.
 
-The climate step stops at a free service's daily limit, after about 35 places (about 4 minutes each). Run it once a day until it says that all featured places are done.
+The climate step stops at a free service's daily limit, after about 35 places (about 4 minutes each). Run it once a day until it says that all places are done.
 
 ### The website
 

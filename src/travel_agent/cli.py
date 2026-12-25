@@ -271,10 +271,10 @@ def ingest_basic() -> None:
 
 @ingest.command("climate")
 def ingest_climate_command(country: CountryOption = None) -> None:
-    """Save monthly climate for featured places: about 4 minutes each, to respect free limits."""
+    """Save monthly climate for the first 3 places of each country, about 4 minutes each."""
     with Store(get_settings().db_path) as store, httpx.Client(timeout=120) as client:
-        ahead, others = in_list_order(chosen_countries(country))
-        featured = [p for p in [*ahead, *others] if store.get_place(p)]
+        ahead, _ = in_list_order(chosen_countries(country))  # the rest get it when opened
+        featured = [p for p in ahead if store.get_place(p)]
         if not featured:
             typer.echo("No places are loaded. Run `tra ingest guides` first.", err=True)
             raise typer.Exit(1)
@@ -285,7 +285,7 @@ def ingest_climate_command(country: CountryOption = None) -> None:
     for place, reason in run.unavailable.items():
         typer.echo(f"Not available: {place} ({reason})")
     done = len(featured) - len(run.remaining) - len(run.unavailable)
-    typer.echo(f"{done} of {len(featured)} featured places have climate data.")
+    typer.echo(f"{done} of {len(featured)} places have climate data.")
     if run.remaining:
         typer.echo(f"{run.stopped} Run the same command later to continue.")
         raise typer.Exit(1)
