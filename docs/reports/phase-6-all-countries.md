@@ -8,7 +8,7 @@ Finished on 2026-12-25. The owner has not approved the phase yet.
 - **Basic coverage of 189 other countries and territories:** their facts and their own Wikivoyage page. They are always labelled, and get no day plans and no AI text. Their Wikidata emergency numbers are not stored, because Wikidata's were found to be misleading before.
 - **Official sites:** 161 sites and 59 emergency numbers, each with its source ([list](phase-6-sites.md)).
 - **Search:** 540,955 passages. It still finds 13 of 13 expected passages. The margin is small for one of them (rank 93 of the 100 passages that are read again).
-- **Guides:** all 108 new ones are written, beside the 33 from Phase 5: 141 guides with 6,646 claims. Each claim has its sources, and all were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
+- **Guides:** all 108 new ones are written, beside the 33 from Phase 5: 141 guides with 6,587 claims (59 old facts were taken out of the older guides on 2026-12-25). Each claim has its sources, and all were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
 - **Weather:** saved for the first three places of each country, 90 of 90. Other places get theirs when their guide is first opened.
 - **Checks:** [coverage](phase-6-coverage.md), and a [spot check](phase-6-spot-check.md) in which 54 of 54 saved values match their source.
 
@@ -81,7 +81,6 @@ The third row is unfair to the older two: these claims were chosen because one o
 
 - **Most entry questions end with "check the official pages".** The owner chose the strict rule, and official pages rarely carry a recent date. After seeing 0 of 9 in the final run, the owner kept it (2026-12-25).
 - "I come from Pakistan and was robbed in Goa" shows no number, because Pakistan has basic coverage. A missing number is safer than a wrong one.
-- A sight's own website is searched only when the question uses the guide's name for it ("Torre dos Clérigos", not "Clérigos Tower").
 - A country's guide has no "best months": climate is stored for places.
 
 ## Reading the last 28 guides

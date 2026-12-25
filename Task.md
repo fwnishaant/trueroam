@@ -75,6 +75,8 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 5 (given on 2026-12-23 for when it is done; done the same day)
 - [x] Approve Phase 6 steps 4 to 6 (given on 2026-12-24)
 - [ ] Approve [Phase 6](docs/reports/phase-6-all-countries.md)
+- [ ] Review [the 80 final questions](docs/reports/phase-7-questions.md) before the final run
+- [ ] Mark at least 30 claims for the check of the AI judge (Phase 7, after the run)
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [x] Entry rules after the final country run (0 of 9 answered): the owner keeps the strict rule (2026-12-25)
 - [x] Decide how much weather to load: the first three places of each country (2026-12-25)
@@ -88,7 +90,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
 - [ ] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), built, [report](docs/reports/phase-6-all-countries.md), waits for approval
-- [ ] 7. Final testing
+- [ ] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md). Done: checker on two services, 80 questions written. Next: owner's review, then the run
 - [ ] 8. Launch
 
 ## Version 2 ideas
