@@ -10,11 +10,11 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 - 19,781 Wikivoyage guides for 30 countries, with old names such as Bombay also working. 189 more countries and territories have basic coverage: their facts and their own guide page, always labelled
 - A local website to ask questions, read guides and see the results
-- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 141 are planned; [Progress.md](Progress.md) says how many are ready
+- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 141 are ready
 - Current country facts, with emergency numbers checked against official pages
 - A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
 - Medical, legal and emergency questions get a fixed message to seek official help
-- Monthly climate from ten years of daily weather (2016 to 2025) for the first three places of each country (it is still loading for 28 of them). Other places get theirs when their guide is first opened
+- Monthly climate from ten years of daily weather (2016 to 2025) for the first three places of each country. Other places get theirs when their guide is first opened
 - Entry rules are shown only when their page has a date from the last six months. Many official pages have none, so most entry questions end with "check the official pages"
 - A source link, version and date for stored guides, and a report of known gaps
 - Local search over 540,955 passages. It found 13 of 13 expected passages in a small test

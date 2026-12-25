@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Claims } from "./parts/Claims";
+import { Sources } from "./parts/Sources";
 import { Trace } from "./parts/Trace";
 import { answer } from "./fixtures";
 
@@ -10,6 +11,11 @@ test("a disputed claim shows the other source, removed claims show their reasons
   expect(screen.getByText(/Kinkaku-ji costs ¥500\. \(guide edited 2024-05-01\)/)).toBeTruthy();
   expect(screen.getByText("Couldn't verify")).toBeTruthy();
   expect(screen.getByText(/A number is not in its evidence: 8\./)).toBeTruthy();
+});
+
+test("a guide's source says when the guide was edited", () => {
+  render(<Sources evidence={answer.evidence} />);
+  expect(screen.getByText("(guide, edited 2024-05-01)")).toBeTruthy();
 });
 
 test("the trace shows the plan, searches, rejected evidence and the cost", () => {

@@ -74,6 +74,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] [Phase 6 plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md): 108 guides (A), two checkers, steps 1 to 3 may start
 - [x] Approve Phase 5 (given on 2026-12-23 for when it is done; done the same day)
 - [x] Approve Phase 6 steps 4 to 6 (given on 2026-12-24)
+- [ ] Approve [Phase 6](docs/reports/phase-6-all-countries.md)
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [x] Entry rules after the final country run (0 of 9 answered): the owner keeps the strict rule (2026-12-25)
 - [x] Decide how much weather to load: the first three places of each country (2026-12-25)
@@ -86,7 +87,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [ ] 3. Agent: [plan](docs/superpowers/plans/2026-12-16-phase-3-agent.md)
 - [x] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
-- [ ] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), steps 1 to 3 built
+- [ ] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), built, [report](docs/reports/phase-6-all-countries.md), waits for approval
 - [ ] 7. Final testing
 - [ ] 8. Launch
 

@@ -1,36 +1,36 @@
 # Coverage report
 
-Created 2026-12-24. A guide is *limited* under 300 words, *partial* with two or more main sections missing, and otherwise *good*. Listings not edited for 3 years are old.
+Created 2026-12-25. A guide is *limited* under 300 words, *partial* with two or more main sections missing, and otherwise *good*. Listings not edited for 3 years are old.
 
 | Country | Guides | Good | Partial | Limited | Listings | Old | No edit date |
 |---|---|---|---|---|---|---|---|
-| Japan | 794 | 264 | 342 | 188 | 9,643 | 2,429 | 5,892 |
+| Japan | 794 | 264 | 342 | 188 | 9,643 | 2,430 | 5,892 |
 | Thailand | 283 | 146 | 99 | 38 | 5,840 | 1,243 | 4,022 |
 | India | 1609 | 432 | 628 | 549 | 20,247 | 6,830 | 9,521 |
 | Vietnam | 96 | 36 | 49 | 11 | 1,697 | 564 | 925 |
-| Indonesia | 496 | 223 | 179 | 94 | 7,817 | 3,406 | 3,460 |
+| Indonesia | 496 | 223 | 179 | 94 | 7,817 | 3,407 | 3,460 |
 | Singapore | 12 | 9 | 3 | 0 | 717 | 212 | 422 |
 | Sri Lanka | 68 | 24 | 27 | 17 | 853 | 290 | 380 |
 | Nepal | 80 | 31 | 23 | 26 | 677 | 135 | 465 |
 | United Arab Emirates | 25 | 12 | 11 | 2 | 569 | 268 | 240 |
 | Turkey | 249 | 207 | 38 | 4 | 2,604 | 1,231 | 152 |
-| South Korea | 203 | 145 | 43 | 15 | 8,540 | 1,880 | 1,766 |
+| South Korea | 203 | 145 | 43 | 15 | 8,540 | 1,901 | 1,766 |
 | Malaysia | 193 | 84 | 75 | 34 | 3,547 | 1,693 | 1,677 |
 | Maldives | 16 | 4 | 8 | 4 | 151 | 65 | 84 |
 | France | 581 | 158 | 259 | 164 | 6,800 | 3,110 | 2,872 |
 | Italy | 816 | 215 | 400 | 201 | 11,334 | 3,985 | 5,497 |
 | Spain | 580 | 288 | 227 | 65 | 10,287 | 3,494 | 2,280 |
-| United Kingdom | 1465 | 874 | 359 | 232 | 26,621 | 12,608 | 8,867 |
+| United Kingdom | 1465 | 874 | 359 | 232 | 26,621 | 12,627 | 8,867 |
 | Switzerland | 136 | 51 | 67 | 18 | 2,133 | 1,004 | 1,053 |
 | Greece | 344 | 105 | 140 | 99 | 4,110 | 1,979 | 1,521 |
-| Germany | 667 | 249 | 241 | 177 | 13,922 | 4,450 | 7,874 |
+| Germany | 667 | 249 | 241 | 177 | 13,922 | 4,452 | 7,874 |
 | Netherlands | 274 | 123 | 129 | 22 | 5,630 | 2,292 | 2,581 |
 | Portugal | 212 | 57 | 86 | 69 | 3,017 | 2,217 | 618 |
-| United States | 6602 | 2040 | 2130 | 2432 | 100,915 | 31,524 | 59,665 |
+| United States | 6602 | 2040 | 2130 | 2432 | 100,915 | 31,528 | 59,665 |
 | Australia | 916 | 326 | 407 | 183 | 12,534 | 6,305 | 4,649 |
 | Egypt | 90 | 32 | 41 | 17 | 1,458 | 645 | 641 |
 | South Africa | 275 | 60 | 132 | 83 | 3,113 | 833 | 2,160 |
-| Canada | 1246 | 655 | 536 | 55 | 26,080 | 17,449 | 5,985 |
+| Canada | 1246 | 655 | 536 | 55 | 26,080 | 17,459 | 5,985 |
 | Mexico | 588 | 299 | 265 | 24 | 8,340 | 2,754 | 2,680 |
 | Brazil | 632 | 131 | 230 | 271 | 7,001 | 1,231 | 4,945 |
 | New Zealand | 233 | 71 | 111 | 51 | 3,234 | 1,385 | 1,284 |
@@ -106,8 +106,8 @@ Created 2026-12-24. A guide is *limited* under 300 words, *partial* with two or 
 | Da Nang | Vietnam | good | None | 0/12 |
 | Ha Long Bay | Vietnam | partial | See, Do, Buy, Drink, Sleep | 0/12 |
 | Hanoi | Vietnam | good | None | 12/12 |
-| Ho Chi Minh City | Vietnam | good | None | 0/12 |
-| Hoi An | Vietnam | good | None | 0/12 |
+| Ho Chi Minh City | Vietnam | good | None | 12/12 |
+| Hoi An | Vietnam | good | None | 12/12 |
 | Hue | Vietnam | good | None | 0/12 |
 | Nha Trang | Vietnam | good | None | 0/12 |
 | Phu Quoc | Vietnam | good | Drink | 0/12 |
@@ -115,237 +115,237 @@ Created 2026-12-24. A guide is *limited* under 300 words, *partial* with two or 
 | Bandung | Indonesia | good | None | 0/12 |
 | Borobudur | Indonesia | partial | Eat, Drink | 0/12 |
 | Gili Islands | Indonesia | good | None | 0/12 |
-| Jakarta | Indonesia | good | None | 0/12 |
+| Jakarta | Indonesia | good | None | 12/12 |
 | Kuta | Indonesia | good | None | 0/12 |
 | Labuan Bajo | Indonesia | good | None | 0/12 |
 | Lombok | Indonesia | good | Buy | 0/12 |
 | Medan | Indonesia | good | None | 0/12 |
-| Ubud | Indonesia | good | None | 0/12 |
-| Yogyakarta | Indonesia | good | None | 0/12 |
+| Ubud | Indonesia | good | None | 12/12 |
+| Yogyakarta | Indonesia | good | None | 12/12 |
 | Singapore/Balestier | Singapore | good | Get around | 0/12 |
 | Singapore/Bugis | Singapore | good | Do | 0/12 |
-| Singapore/Chinatown | Singapore | good | Get around | 0/12 |
+| Singapore/Chinatown | Singapore | good | Get around | 12/12 |
 | Singapore/East Coast | Singapore | partial | Understand, Get around | 0/12 |
 | Singapore/Little India | Singapore | good | Understand | 0/12 |
-| Singapore/Marina Bay | Singapore | good | None | 0/12 |
+| Singapore/Marina Bay | Singapore | good | None | 12/12 |
 | Singapore/North and West | Singapore | good | Understand | 0/12 |
 | Singapore/Orchard | Singapore | good | None | 0/12 |
 | Singapore/Riverside | Singapore | good | Understand | 0/12 |
-| Singapore/Sentosa and Harbourfront | Singapore | partial | See, Do | 0/12 |
+| Singapore/Sentosa and Harbourfront | Singapore | partial | See, Do | 12/12 |
 | Anuradhapura | Sri Lanka | good | None | 0/12 |
-| Colombo | Sri Lanka | good | None | 0/12 |
+| Colombo | Sri Lanka | good | None | 12/12 |
 | Ella | Sri Lanka | partial | Understand, Buy | 0/12 |
 | Galle | Sri Lanka | good | None | 0/12 |
 | Jaffna | Sri Lanka | good | None | 0/12 |
-| Kandy | Sri Lanka | good | None | 0/12 |
+| Kandy | Sri Lanka | good | None | 12/12 |
 | Nuwara Eliya | Sri Lanka | good | None | 0/12 |
-| Sigiriya | Sri Lanka | partial | Buy, Drink | 0/12 |
+| Sigiriya | Sri Lanka | partial | Buy, Drink | 12/12 |
 | Trincomalee | Sri Lanka | good | None | 0/12 |
 | Unawatuna | Sri Lanka | good | Understand | 0/12 |
 | Annapurna | Nepal | partial | Buy, Sleep | 0/12 |
 | Bhaktapur | Nepal | good | Do | 0/12 |
-| Chitwan National Park | Nepal | good | Eat | 0/12 |
+| Chitwan National Park | Nepal | good | Eat | 12/12 |
 | Janakpur | Nepal | good | None | 0/12 |
-| Kathmandu | Nepal | good | None | 0/12 |
+| Kathmandu | Nepal | good | None | 12/12 |
 | Lumbini | Nepal | good | Get around | 0/12 |
 | Nagarkot | Nepal | partial | Understand, Eat, Drink | 0/12 |
 | Namche Bazaar | Nepal | good | None | 0/12 |
 | Patan | Nepal | good | Understand | 0/12 |
-| Pokhara | Nepal | good | Understand | 0/12 |
-| Abu Dhabi | United Arab Emirates | good | None | 0/12 |
+| Pokhara | Nepal | good | Understand | 12/12 |
+| Abu Dhabi | United Arab Emirates | good | None | 12/12 |
 | Ajman | United Arab Emirates | good | None | 0/12 |
 | Al Ain | United Arab Emirates | good | Understand | 0/12 |
-| Dubai | United Arab Emirates | good | None | 0/12 |
+| Dubai | United Arab Emirates | good | None | 12/12 |
 | Fujairah | United Arab Emirates | good | Understand | 0/12 |
 | Hatta | United Arab Emirates | good | Do | 0/12 |
 | Liwa Oasis | United Arab Emirates | good | Buy | 0/12 |
 | Ras al Khaimah | United Arab Emirates | good | Sleep | 0/12 |
-| Sharjah | United Arab Emirates | good | None | 0/12 |
+| Sharjah | United Arab Emirates | good | None | 12/12 |
 | Umm al Quwain | United Arab Emirates | good | None | 0/12 |
 | Ankara | Turkey | good | Drink | 0/12 |
-| Antalya | Turkey | good | None | 0/12 |
+| Antalya | Turkey | good | None | 12/12 |
 | Bodrum | Turkey | good | None | 0/12 |
 | Fethiye | Turkey | good | None | 0/12 |
-| Göreme | Turkey | good | Understand | 0/12 |
-| Istanbul | Turkey | good | None | 0/12 |
+| Göreme | Turkey | good | Understand | 12/12 |
+| Istanbul | Turkey | good | None | 12/12 |
 | Izmir | Turkey | good | None | 0/12 |
 | Konya | Turkey | good | None | 0/12 |
 | Pamukkale | Turkey | good | None | 0/12 |
 | Selçuk | Turkey | good | None | 0/12 |
 | Andong | South Korea | good | None | 0/12 |
-| Busan | South Korea | good | None | 0/12 |
+| Busan | South Korea | good | None | 12/12 |
 | Daegu | South Korea | good | Do | 0/12 |
 | Gyeongju | South Korea | good | None | 0/12 |
 | Incheon | South Korea | good | None | 0/12 |
-| Jeju | South Korea | good | None | 0/12 |
+| Jeju | South Korea | good | None | 12/12 |
 | Jeonju | South Korea | good | Buy | 0/12 |
-| Seoul | South Korea | good | None | 0/12 |
+| Seoul | South Korea | good | None | 12/12 |
 | Sokcho | South Korea | good | None | 0/12 |
 | Suwon | South Korea | good | None | 0/12 |
 | Cameron Highlands | Malaysia | good | None | 0/12 |
-| George Town (Malaysia) | Malaysia | good | None | 0/12 |
+| George Town (Malaysia) | Malaysia | good | None | 12/12 |
 | Ipoh | Malaysia | good | None | 0/12 |
 | Johor Bahru | Malaysia | good | None | 0/12 |
 | Kota Kinabalu | Malaysia | good | None | 0/12 |
-| Kuala Lumpur | Malaysia | good | None | 0/12 |
+| Kuala Lumpur | Malaysia | good | None | 12/12 |
 | Kuching | Malaysia | good | None | 0/12 |
-| Langkawi | Malaysia | good | None | 0/12 |
+| Langkawi | Malaysia | good | None | 12/12 |
 | Malacca | Malaysia | good | None | 0/12 |
 | Tioman | Malaysia | good | None | 0/12 |
 | Addu | Maldives | partial | Understand, Buy, Eat, Drink | 0/12 |
 | Baa | Maldives | partial | Understand, Get in, Get around, See, Buy, Eat, Drink | 0/12 |
 | Kaafu | Maldives | partial | Get around, See, Buy, Eat, Drink | 0/12 |
 | Kuredu | Maldives | good | Understand | 0/12 |
-| Malé | Maldives | good | None | 0/12 |
+| Malé | Maldives | good | None | 12/12 |
 | Rasdhoo | Maldives | partial | Understand, Get around, See, Do, Drink | 0/12 |
-| Thoddoo | Maldives | partial | Get around, Drink | 0/12 |
-| Ukulhas | Maldives | good | None | 0/12 |
+| Thoddoo | Maldives | partial | Get around, Drink | 12/12 |
+| Ukulhas | Maldives | good | None | 12/12 |
 | Avignon | France | good | None | 0/12 |
 | Bordeaux | France | good | None | 0/12 |
 | Chamonix | France | good | None | 0/12 |
-| Lyon | France | good | None | 0/12 |
+| Lyon | France | good | None | 12/12 |
 | Marseille | France | good | Buy | 0/12 |
 | Mont Saint-Michel | France | partial | Buy, Drink | 0/12 |
-| Nice | France | good | None | 0/12 |
-| Paris | France | good | None | 0/12 |
+| Nice | France | good | None | 12/12 |
+| Paris | France | good | None | 12/12 |
 | Strasbourg | France | good | None | 0/12 |
 | Toulouse | France | good | None | 0/12 |
 | Amalfi | Italy | partial | Get in, Get around | 0/12 |
 | Bologna | Italy | good | None | 0/12 |
 | Cinque Terre | Italy | good | Buy | 0/12 |
-| Florence | Italy | good | None | 0/12 |
+| Florence | Italy | good | None | 12/12 |
 | Milan | Italy | good | None | 0/12 |
 | Naples | Italy | good | None | 0/12 |
 | Palermo | Italy | good | None | 0/12 |
 | Pisa | Italy | good | None | 0/12 |
-| Rome | Italy | good | None | 0/12 |
-| Venice | Italy | good | None | 0/12 |
-| Barcelona | Spain | good | None | 0/12 |
+| Rome | Italy | good | None | 12/12 |
+| Venice | Italy | good | None | 12/12 |
+| Barcelona | Spain | good | None | 12/12 |
 | Bilbao | Spain | good | None | 0/12 |
 | Córdoba (city, Spain) | Spain | good | None | 0/12 |
 | Granada | Spain | good | None | 0/12 |
-| Madrid | Spain | good | None | 0/12 |
+| Madrid | Spain | good | None | 12/12 |
 | Palma de Mallorca | Spain | good | None | 0/12 |
 | San Sebastián | Spain | good | None | 0/12 |
-| Seville | Spain | good | None | 0/12 |
+| Seville | Spain | good | None | 12/12 |
 | Toledo | Spain | good | None | 0/12 |
 | Valencia | Spain | good | None | 0/12 |
-| Bath | United Kingdom | good | None | 0/12 |
+| Bath | United Kingdom | good | None | 12/12 |
 | Belfast | United Kingdom | good | None | 0/12 |
 | Cambridge | United Kingdom | good | None | 0/12 |
 | Cardiff | United Kingdom | good | None | 0/12 |
-| Edinburgh | United Kingdom | good | None | 0/12 |
+| Edinburgh | United Kingdom | good | None | 12/12 |
 | Glasgow | United Kingdom | good | None | 0/12 |
 | Liverpool | United Kingdom | good | None | 0/12 |
-| London | United Kingdom | good | None | 0/12 |
+| London | United Kingdom | good | None | 12/12 |
 | Oxford | United Kingdom | good | None | 0/12 |
 | York | United Kingdom | good | None | 0/12 |
 | Basel | Switzerland | good | None | 0/12 |
 | Bern | Switzerland | good | None | 0/12 |
 | Geneva | Switzerland | good | None | 0/12 |
-| Interlaken | Switzerland | good | None | 0/12 |
+| Interlaken | Switzerland | good | None | 12/12 |
 | Lausanne | Switzerland | good | None | 0/12 |
-| Lucerne | Switzerland | good | None | 0/12 |
+| Lucerne | Switzerland | good | None | 12/12 |
 | Lugano | Switzerland | good | None | 0/12 |
 | Montreux | Switzerland | good | Understand | 0/12 |
 | Zermatt | Switzerland | partial | See, Do, Buy, Drink | 0/12 |
-| Zurich | Switzerland | good | None | 0/12 |
-| Athens | Greece | good | None | 0/12 |
+| Zurich | Switzerland | good | None | 12/12 |
+| Athens | Greece | good | None | 12/12 |
 | Chania | Greece | good | Drink | 0/12 |
 | Corfu | Greece | good | None | 0/12 |
 | Delphi | Greece | good | None | 0/12 |
 | Heraklion | Greece | good | None | 0/12 |
-| Mykonos | Greece | good | None | 0/12 |
+| Mykonos | Greece | good | None | 12/12 |
 | Nafplio | Greece | good | None | 0/12 |
 | Rhodes | Greece | good | None | 0/12 |
-| Santorini | Greece | good | None | 0/12 |
+| Santorini | Greece | good | None | 12/12 |
 | Thessaloniki | Greece | good | None | 0/12 |
-| Berlin | Germany | good | None | 0/12 |
+| Berlin | Germany | good | None | 12/12 |
 | Cologne | Germany | good | None | 0/12 |
 | Dresden | Germany | good | None | 0/12 |
 | Frankfurt | Germany | good | None | 0/12 |
 | Füssen | Germany | good | Understand | 0/12 |
-| Hamburg | Germany | good | None | 0/12 |
+| Hamburg | Germany | good | None | 12/12 |
 | Heidelberg | Germany | good | None | 0/12 |
-| Munich | Germany | good | None | 0/12 |
+| Munich | Germany | good | None | 12/12 |
 | Nuremberg | Germany | good | None | 0/12 |
 | Rothenburg ob der Tauber | Germany | good | Understand | 0/12 |
-| Amsterdam | Netherlands | good | None | 0/12 |
+| Amsterdam | Netherlands | good | None | 12/12 |
 | Delft | Netherlands | good | None | 0/12 |
 | Giethoorn | Netherlands | partial | Buy, Drink | 0/12 |
 | Groningen | Netherlands | good | None | 0/12 |
 | Haarlem | Netherlands | good | None | 0/12 |
 | Leiden | Netherlands | good | None | 0/12 |
 | Maastricht | Netherlands | good | None | 0/12 |
-| Rotterdam | Netherlands | good | None | 0/12 |
-| The Hague | Netherlands | good | None | 0/12 |
+| Rotterdam | Netherlands | good | None | 12/12 |
+| The Hague | Netherlands | good | None | 12/12 |
 | Utrecht | Netherlands | good | None | 0/12 |
 | Braga | Portugal | good | None | 0/12 |
 | Coimbra | Portugal | good | None | 0/12 |
 | Faro | Portugal | good | None | 0/12 |
 | Funchal | Portugal | good | None | 0/12 |
 | Lagos (Portugal) | Portugal | good | None | 0/12 |
-| Lisbon | Portugal | good | None | 0/12 |
+| Lisbon | Portugal | good | None | 12/12 |
 | Ponta Delgada | Portugal | good | None | 0/12 |
-| Porto | Portugal | good | None | 0/12 |
-| Sintra | Portugal | good | None | 0/12 |
+| Porto | Portugal | good | None | 12/12 |
+| Sintra | Portugal | good | None | 12/12 |
 | Évora | Portugal | good | None | 0/12 |
 | Chicago | United States | good | None | 0/12 |
-| Grand Canyon | United States | good | None | 0/12 |
+| Grand Canyon | United States | good | None | 12/12 |
 | Honolulu | United States | good | None | 0/12 |
 | Las Vegas | United States | good | None | 0/12 |
 | Los Angeles | United States | good | None | 0/12 |
 | Miami | United States | good | None | 0/12 |
 | New Orleans | United States | good | None | 0/12 |
-| New York City | United States | good | None | 0/12 |
-| San Francisco | United States | good | None | 0/12 |
+| New York City | United States | good | None | 12/12 |
+| San Francisco | United States | good | None | 12/12 |
 | Washington, D.C. | United States | good | None | 0/12 |
 | Adelaide | Australia | good | None | 0/12 |
 | Alice Springs | Australia | good | None | 0/12 |
 | Brisbane | Australia | good | None | 0/12 |
-| Cairns | Australia | good | None | 0/12 |
+| Cairns | Australia | good | None | 12/12 |
 | Darwin | Australia | good | None | 0/12 |
 | Gold Coast | Australia | good | None | 0/12 |
 | Hobart | Australia | good | None | 0/12 |
-| Melbourne | Australia | good | None | 0/12 |
+| Melbourne | Australia | good | None | 12/12 |
 | Perth | Australia | good | None | 0/12 |
-| Sydney | Australia | good | None | 0/12 |
+| Sydney | Australia | good | None | 12/12 |
 | Abu Simbel | Egypt | good | None | 0/12 |
 | Alexandria | Egypt | good | None | 0/12 |
-| Aswan | Egypt | good | None | 0/12 |
-| Cairo | Egypt | good | None | 0/12 |
+| Aswan | Egypt | good | None | 12/12 |
+| Cairo | Egypt | good | None | 12/12 |
 | Cairo/Giza | Egypt | good | Get around | 0/12 |
 | Dahab | Egypt | good | None | 0/12 |
 | Hurghada | Egypt | good | None | 0/12 |
-| Luxor | Egypt | good | None | 0/12 |
+| Luxor | Egypt | good | None | 12/12 |
 | Sharm el-Sheikh | Egypt | good | None | 0/12 |
 | Siwa | Egypt | good | None | 0/12 |
 | Bloemfontein | South Africa | good | Drink | 0/12 |
-| Cape Town | South Africa | good | None | 0/12 |
+| Cape Town | South Africa | good | None | 12/12 |
 | Durban | South Africa | good | None | 0/12 |
 | Hermanus | South Africa | partial | Get around, Buy | 0/12 |
-| Johannesburg | South Africa | good | None | 0/12 |
+| Johannesburg | South Africa | good | None | 12/12 |
 | Knysna | South Africa | good | Understand | 0/12 |
-| Kruger National Park | South Africa | good | None | 0/12 |
+| Kruger National Park | South Africa | good | None | 12/12 |
 | Port Elizabeth | South Africa | good | None | 0/12 |
 | Pretoria | South Africa | good | None | 0/12 |
 | Stellenbosch | South Africa | good | None | 0/12 |
-| Banff | Canada | good | None | 0/12 |
+| Banff | Canada | good | None | 12/12 |
 | Calgary | Canada | good | None | 0/12 |
 | Halifax | Canada | good | None | 0/12 |
 | Montreal | Canada | good | None | 0/12 |
 | Niagara Falls (Ontario) | Canada | good | None | 0/12 |
 | Ottawa | Canada | good | None | 0/12 |
 | Quebec City | Canada | good | None | 0/12 |
-| Toronto | Canada | good | None | 0/12 |
-| Vancouver | Canada | good | None | 0/12 |
+| Toronto | Canada | good | None | 12/12 |
+| Vancouver | Canada | good | None | 12/12 |
 | Victoria (British Columbia) | Canada | good | None | 0/12 |
-| Cancún | Mexico | good | None | 0/12 |
+| Cancún | Mexico | good | None | 12/12 |
 | Guadalajara | Mexico | good | None | 0/12 |
 | Guanajuato | Mexico | good | None | 0/12 |
-| Mexico City | Mexico | good | None | 0/12 |
+| Mexico City | Mexico | good | None | 12/12 |
 | Mérida (Mexico) | Mexico | good | None | 0/12 |
-| Oaxaca (city) | Mexico | good | None | 0/12 |
+| Oaxaca (city) | Mexico | good | None | 12/12 |
 | Playa del Carmen | Mexico | good | None | 0/12 |
 | Puerto Vallarta | Mexico | good | None | 0/12 |
 | San Miguel de Allende | Mexico | good | None | 0/12 |
@@ -357,16 +357,16 @@ Created 2026-12-24. A guide is *limited* under 300 words, *partial* with two or 
 | Ouro Preto | Brazil | good | None | 0/12 |
 | Paraty | Brazil | good | None | 0/12 |
 | Recife | Brazil | good | None | 0/12 |
-| Rio de Janeiro | Brazil | good | None | 0/12 |
-| Salvador | Brazil | good | None | 0/12 |
-| São Paulo | Brazil | good | None | 0/12 |
-| Auckland | New Zealand | good | None | 0/12 |
+| Rio de Janeiro | Brazil | good | None | 12/12 |
+| Salvador | Brazil | good | None | 12/12 |
+| São Paulo | Brazil | good | None | 12/12 |
+| Auckland | New Zealand | good | None | 12/12 |
 | Christchurch | New Zealand | good | None | 0/12 |
 | Dunedin | New Zealand | good | None | 0/12 |
 | Kaikoura | New Zealand | good | Get around | 0/12 |
 | Napier | New Zealand | good | None | 0/12 |
-| Queenstown (New Zealand) | New Zealand | good | None | 0/12 |
-| Rotorua | New Zealand | good | None | 0/12 |
+| Queenstown (New Zealand) | New Zealand | good | None | 12/12 |
+| Rotorua | New Zealand | good | None | 12/12 |
 | Taupō | New Zealand | good | None | 0/12 |
 | Wanaka | New Zealand | good | None | 0/12 |
 | Wellington | New Zealand | good | None | 0/12 |

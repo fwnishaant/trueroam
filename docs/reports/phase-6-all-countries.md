@@ -1,6 +1,6 @@
 # Phase 6: all countries
 
-Draft of 2026-12-25. Still open: 28 of the 108 new guides, and the weather of the same 28 places (only the first three places of each country are loaded in advance).
+Finished on 2026-12-25. The owner has not approved the phase yet.
 
 ## What was built
 
@@ -8,7 +8,8 @@ Draft of 2026-12-25. Still open: 28 of the 108 new guides, and the weather of th
 - **Basic coverage of 189 other countries and territories:** their facts and their own Wikivoyage page. They are always labelled, and get no day plans and no AI text. Their Wikidata emergency numbers are not stored, because Wikidata's were found to be misleading before.
 - **Official sites:** 161 sites and 59 emergency numbers, each with its source ([list](phase-6-sites.md)).
 - **Search:** 540,955 passages. It still finds 13 of 13 expected passages. The margin is small for one of them (rank 93 of the 100 passages that are read again).
-- **Guides:** 80 of the 108 new ones are written, beside the 33 from Phase 5. Each claim has its sources, and all 113 were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
+- **Guides:** all 108 new ones are written, beside the 33 from Phase 5: 141 guides with 6,646 claims. Each claim has its sources, and all were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
+- **Weather:** saved for the first three places of each country, 90 of 90. Other places get theirs when their guide is first opened.
 - **Checks:** [coverage](phase-6-coverage.md), and a [spot check](phase-6-spot-check.md) in which 54 of 54 saved values match their source.
 
 ## The 27 country questions
@@ -82,3 +83,13 @@ The third row is unfair to the older two: these claims were chosen because one o
 - "I come from Pakistan and was robbed in Goa" shows no number, because Pakistan has basic coverage. A missing number is safer than a wrong one.
 - A sight's own website is searched only when the question uses the guide's name for it ("Torre dos Clérigos", not "Clérigos Tower").
 - A country's guide has no "best months": climate is stored for places.
+
+## Reading the last 28 guides
+
+60 of about 1,380 claims were taken out, more than in earlier guides, because doubtful ones were also looked up on the web. Each is listed in its guide with the reason. Two copies of the same claims in the Mexico and Portugal guides went too.
+
+- **Out of date in the source:** Quay in Sydney closed in February 2026; the Grand Canyon's North Rim lodge burned down in July 2025; Salvador's bus station moved in January 2026 and its São Francisco church is closed; Rio's city buses take another card; another company runs Egypt's sleeper trains.
+- **Not complete:** the Grand Canyon's entrance fee left out the $100 more that visitors from other countries pay since 2026.
+- **Wrong:** the height of Toronto's CN Tower, Africa's tallest building, and "no vaccination is required" for São Paulo.
+
+**What this means:** Wikivoyage itself is old in places, and no checker that compares a claim with its source can see that. Only claims that looked doubtful were looked up, so other old details are surely still in the 141 guides, also in the ones read earlier. Prices show the date of the guide's last edit, which can be years after the price was written.
