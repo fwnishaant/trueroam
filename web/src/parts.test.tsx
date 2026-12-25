@@ -7,7 +7,7 @@ test("a disputed claim shows the other source, removed claims show their reasons
   render(<Claims claims={answer.claims} unverified={answer.unverified} />);
   expect(screen.getByText("Disputed")).toBeTruthy();
   expect(screen.getByText(/other source: \[2\]/)).toBeTruthy();
-  expect(screen.getByText(/Kinkaku-ji costs ¥500\. \(as of 2024-05-01\)/)).toBeTruthy();
+  expect(screen.getByText(/Kinkaku-ji costs ¥500\. \(guide edited 2024-05-01\)/)).toBeTruthy();
   expect(screen.getByText("Couldn't verify")).toBeTruthy();
   expect(screen.getByText(/A number is not in its evidence: 8\./)).toBeTruthy();
 });

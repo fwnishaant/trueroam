@@ -35,7 +35,8 @@ class Evidence(BaseModel):
                 f"guide edited {self.as_of}, dates in the text: {', '.join(self.dates_in_text[:3])}"
             )
         if self.as_of:
-            return f"as of {self.as_of}"
+            # A guide's date is its last edit, not the day its prices were checked.
+            return f"{'guide edited' if self.kind == 'guide' else 'as of'} {self.as_of}"
         return f"fetched {self.fetched}, page date unknown" if self.fetched else "date unknown"
 
 

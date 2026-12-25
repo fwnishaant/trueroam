@@ -72,17 +72,17 @@ def test_a_visa_claim_is_found_even_with_the_wrong_topic():
 @pytest.mark.parametrize(
     "ids, shown",
     [
-        ([1], "(as of 2024-05-01)"),
+        ([1], "(guide edited 2024-05-01)"),
         ([2], "(page read on 2026-12-17, no date found)"),
         ([4], "(page read on 2026-12-17, dates on the page: 8 Nov 2026)"),
         ([6], "(date unknown)"),
-        ([1, 2], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
+        ([1, 2], "([1] guide edited 2024-05-01; [2] page read on 2026-12-17, no date found)"),
         (
             [2, 4, 5],
             "([2], [5] page read on 2026-12-17, no date found; "
             "[4] page read on 2026-12-17, dates on the page: 8 Nov 2026)",
         ),
-        ([7], "([1] as of 2024-05-01; [2] page read on 2026-12-17, no date found)"),
+        ([7], "([1] guide edited 2024-05-01; [2] page read on 2026-12-17, no date found)"),
     ],
 )
 @pytest.mark.parametrize("topic", ["price", "hours"])
@@ -159,7 +159,7 @@ def test_the_oldest_dates_are_shown_first():
     evidence = new | {5: old}
     kept, _ = apply_rules(Draft(claims=[claim(1, 2, 3, 4, 5, topic="price")], not_found=[],
                                 declined=False), evidence)  # fmt: skip
-    assert "([5] as of 2019-03-01; " in kept[0].text
+    assert "([5] guide edited 2019-03-01; " in kept[0].text
 
 
 def test_a_guide_passage_shows_the_dates_in_its_text():
@@ -326,18 +326,22 @@ def test_an_entry_fee_is_not_an_entry_rule(text):
 @pytest.mark.parametrize(
     "page, text, shown",
     [
-        ("The bus costs ₹980 (2023). It is slow.", "The bus costs ₹980.", "2023"),
-        ("As of Nov 2022, the bus is THB 100 a trip.", "It costs THB 100.", "Nov 2022"),
-        ("A of Nov 2025, trips are ¥240 (¥120 for children).", "Trips are ¥240.", "Nov 2025"),
-        ("Buses run (40 min, ¥1300; Feb 2023)", "Buses take 40 min for ¥1300.", "Feb 2023"),
-        ("A train is ¥1230 (a free seat in 2025).", "The train costs ¥1230.", "2025"),
-        ("Fare is 30 baht (as of March 2024, on a board).", "It costs 30 baht.", "March 2024"),
-        ("Fare is ฿60 (Feb. 2016).\nFerry ฿80.", "The fare is ฿60.", "Feb. 2016"),
+        ("The bus costs ₹980 (2023). It is slow.", "The bus costs ₹980.", "as of 2023"),
+        ("As of Nov 2022, the bus is THB 100 a trip.", "It costs THB 100.", "as of Nov 2022"),
+        ("A of Nov 2025, trips are ¥240 (¥120 for children).", "Trips are ¥240.", "as of Nov 2025"),
+        ("Buses run (40 min, ¥1300; Feb 2023)", "Buses take 40 min for ¥1300.", "as of Feb 2023"),
+        ("A train is ¥1230 (a free seat in 2025).", "The train costs ¥1230.", "as of 2025"),
+        (
+            "Fare is 30 baht (as of March 2024, on a board).",
+            "It costs 30 baht.",
+            "as of March 2024",
+        ),
+        ("Fare is ฿60 (Feb. 2016).\nFerry ฿80.", "The fare is ฿60.", "as of Feb. 2016"),
         # Not the date of this price: another sentence, an opening year, a later or the same year.
-        ("The boat was ฿90 (2023). The bus is ฿60.", "The bus is ฿60.", "2026-11-22"),
-        ("The bus, started in October 2018, is ฿20.", "The bus is ฿20.", "2026-11-22"),
-        ("The bus is ฿20 (2027).", "The bus is ฿20.", "2026-11-22"),
-        ("The bus is ฿20 (2026).", "The bus is ฿20.", "2026-11-22"),
+        ("The boat was ฿90 (2023). The bus is ฿60.", "The bus is ฿60.", "guide edited 2026-11-22"),
+        ("The bus, started in October 2018, is ฿20.", "The bus is ฿20.", "guide edited 2026-11-22"),
+        ("The bus is ฿20 (2027).", "The bus is ฿20.", "guide edited 2026-11-22"),
+        ("The bus is ฿20 (2026).", "The bus is ฿20.", "guide edited 2026-11-22"),
     ],
 )
 def test_a_price_keeps_the_older_date_its_source_gives_it(page, text, shown):
@@ -345,7 +349,7 @@ def test_a_price_keeps_the_older_date_its_source_gives_it(page, text, shown):
                       as_of=date(2026, 11, 22))  # fmt: skip
     draft = Draft(claims=[claim(1, topic="price", text=text)], not_found=[], declined=False)
     (kept,), _ = apply_rules(draft, {1: source})
-    assert kept.text == f"{text} (as of {shown})"
+    assert kept.text == f"{text} ({shown})"
 
 
 def test_a_safety_warning_keeps_the_older_date_its_source_gives_it():
@@ -431,7 +435,7 @@ def test_health_advice_on_yellow_fever_is_not_an_entry_rule(text):
 def test_a_page_that_does_not_give_the_value_is_not_cited_for_it(topic):
     (kept,), _ = rules(claim(1, 2, 4, topic=topic, text="It costs ¥500."))
     assert kept.evidence_ids == [1]
-    assert kept.text == "It costs ¥500. (as of 2024-05-01)"
+    assert kept.text == "It costs ¥500. (guide edited 2024-05-01)"
 
 
 def test_pages_that_each_give_one_of_the_values_stay_cited():

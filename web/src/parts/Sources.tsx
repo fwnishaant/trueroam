@@ -1,6 +1,6 @@
 import type { Evidence } from "../api";
 
-const when = (e: Evidence) => (e.as_of ? `as of ${e.as_of}` : e.fetched ? `fetched ${e.fetched}` : "date not known");
+const when = (e: Evidence) => (e.as_of ? `${e.kind === "guide" ? "guide edited" : "as of"} ${e.as_of}` : e.fetched ? `fetched ${e.fetched}` : "date not known");
 // Only web addresses become links, so a planted "javascript:" address stays text.
 const safe = (url: string) => /^https?:\/\//i.test(url);
 

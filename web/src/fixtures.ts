@@ -8,7 +8,7 @@ export const evidence = {
 export const answer: AgentAnswer = {
   question: "How much is Kinkaku-ji?",
   claims: [
-    { text: "Kinkaku-ji costs ¥500. (as of 2024-05-01)", evidence_ids: [1], topic: "price", label: "disputed", other_ids: [2] },
+    { text: "Kinkaku-ji costs ¥500. (guide edited 2024-05-01)", evidence_ids: [1], topic: "price", label: "disputed", other_ids: [2] },
   ],
   not_found: [],
   declined: false,

@@ -123,7 +123,7 @@ function Basic({ guide }: { guide: api.BasicGuide }) {
           {ids.map((i) => (
             <div key={i}>
               {guide.evidence[i].text.split("\n").map((line, n) => <p key={n}>{line}</p>)}
-              <p className="when">[{i}] as of {guide.evidence[i].as_of ?? "an unknown date"}</p>
+              <p className="when">[{i}] guide edited {guide.evidence[i].as_of ?? "on an unknown date"}</p>
             </div>
           ))}
         </section>

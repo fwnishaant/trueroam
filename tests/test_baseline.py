@@ -51,7 +51,7 @@ def ask(parts, **changes):
 def test_evidence_is_numbered_and_dated_in_the_prompt(parts):
     ask(parts)
     prompt, system = parts["client"].calls[0]
-    assert "[1] Kyoto > See > Kinkaku-ji (as of 2024-05-01)" in prompt
+    assert "[1] Kyoto > See > Kinkaku-ji (guide edited 2024-05-01)" in prompt
     assert "Price: ¥500" in prompt
     assert "[2] Kyoto > See > Undated (date unknown)" in prompt
     assert "[3] Fees (fetched 2026-12-16, page date unknown)" in prompt

@@ -231,7 +231,7 @@ def test_an_old_notice_never_reaches_the_writer():
 def test_a_claim_with_an_amount_of_money_gets_its_date_whatever_its_topic(text):
     draft = GuideDraft(claims=[claim("overview", text, 1)])
     guide = run(FakeClient(draft), None, material(overview=[page("Understand", text)]))
-    assert section(guide, "overview").claims[0].text == f"{text} (as of 2026-11-01)"
+    assert section(guide, "overview").claims[0].text == f"{text} (guide edited 2026-11-01)"
 
 
 def test_a_train_claim_labelled_entry_is_kept_unless_its_source_speaks_of_the_border():

@@ -45,7 +45,7 @@ def test_evidence_text_is_marked_as_information():
 
 def test_evidence_keeps_its_number_date_and_label():
     block = evidence_block({4: GUIDE, 7: PAGE})
-    assert "[4] Kyoto > See (guide, as of 2024-05-01)" in block
+    assert "[4] Kyoto > See (guide, guide edited 2024-05-01)" in block
     assert "[7] Fees (web, other site, fetched 2026-12-17, page date unknown" in block
     assert "dates on the page: 8 Nov 2023" in block
 

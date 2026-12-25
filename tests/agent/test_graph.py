@@ -97,7 +97,7 @@ def test_an_answer_has_claims_with_evidence_and_a_trace(make):
     parts = make(plan(GUIDE), grade(1), draft(1))
     result = ask("How much?", parts)
     assert parts.index.users == ["How much?"]  # the guides are also searched with the question
-    assert result.claims[0].text == "It costs ¥500. (as of 2024-05-01)"
+    assert result.claims[0].text == "It costs ¥500. (guide edited 2024-05-01)"
     assert result.evidence[1].title == "Kyoto > See > Kinkaku-ji"
     assert not result.declined and result.message == ""
     assert (result.trace.ai_calls, result.trace.tokens, result.trace.web_searches) == (3, 330, 0)
@@ -153,7 +153,7 @@ def test_a_calculation_becomes_evidence_for_the_writer(make):
     assert result.evidence[2].text.endswith("= 1000 yen")
     assert "[1]" in parts.client.prompts[-1]  # the numbers behind it are shown too
     assert any("not calculated" in n for n in result.trace.notes)
-    assert result.claims[0].text.endswith("(as of 2024-05-01)")
+    assert result.claims[0].text.endswith("(guide edited 2024-05-01)")
 
 
 def test_a_limit_still_gives_an_answer_and_is_named(make):
@@ -237,7 +237,10 @@ def test_online_tracing_is_off_even_when_the_computer_turns_it_on(make, monkeypa
 def test_the_result_fits_the_baseline_format(make):
     claim = draft(2, text="It is open daily.", not_found=["the hours"])
     result = ask("How much?", make(plan(GUIDE, GUIDE), grade(2), claim)).as_baseline()
-    assert result.reply.answer == "It is open daily. (as of 2026-11-20) [2] Not found: the hours."
+    assert (
+        result.reply.answer
+        == "It is open daily. (guide edited 2026-11-20) [2] Not found: the hours."
+    )
     assert result.reply.citations == [2] and len(result.evidence) == 2
     assert (result.tokens, result.web_failed, result.model) == (330, False, "m")
     assert result.trace["plan"]["kind"] == "complex" and result.trace["ai_calls"] == 3
