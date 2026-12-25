@@ -1,6 +1,6 @@
 # Phase 6: all countries
 
-Draft of 2026-12-25. Still open: the scores of the final version, 77 of the 108 new guides, and the weather of 215 of 298 places.
+Draft of 2026-12-25. Still open: the scores of the final version, 61 of the 108 new guides, and the weather of 215 of 298 places.
 
 ## What was built
 
@@ -8,7 +8,7 @@ Draft of 2026-12-25. Still open: the scores of the final version, 77 of the 108 
 - **Basic coverage of 189 other countries and territories:** their facts and their own Wikivoyage page. They are always labelled, and get no day plans and no AI text. Their Wikidata emergency numbers are not stored, because Wikidata's were found to be misleading before.
 - **Official sites:** 161 sites and 59 emergency numbers, each with its source ([list](phase-6-sites.md)).
 - **Search:** 540,955 passages. It still finds 13 of 13 expected passages. The margin is small for one of them (rank 93 of the 100 passages that are read again).
-- **Guides:** 31 of the 108 new ones are written (23 of 27 countries and 8 of 81 places), beside the 33 from Phase 5. Each claim has its sources, and all 64 were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
+- **Guides:** 47 of the 108 new ones are written, beside the 33 from Phase 5. Each claim has its sources, and all 80 were read against them. **Correction:** earlier notes said "64 of 108", which wrongly counted the 33 older guides.
 - **Checks:** [coverage](phase-6-coverage.md), and a [spot check](phase-6-spot-check.md) in which 54 of 54 saved values match their source.
 
 ## The 27 country questions
