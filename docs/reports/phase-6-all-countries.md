@@ -1,6 +1,6 @@
 # Phase 6: all countries
 
-Draft of 2026-12-25. Still open: the scores of the final version, 28 of the 108 new guides, and the weather of the same 28 places (only the first three places of each country are loaded in advance).
+Draft of 2026-12-25. Still open: 28 of the 108 new guides, and the weather of the same 28 places (only the first three places of each country are loaded in advance).
 
 ## What was built
 
@@ -23,6 +23,22 @@ One question for each new country, in `evals/country_checks.yaml`. The owner app
 The 11 misses of the first run: right facts removed by the checker (n4, n7, n15); entry rules declined because their page has no recent date (n21, n22, n23, n26); a passport country asked for without need (n24, n27); no price found (n25); a loosely worded question (n3).
 
 **It also showed three undated entry rules** (United Kingdom, New Zealand, Australia), because the strict rule did not know ETAs and traveller declarations. That is closed.
+
+## The 28 older questions
+
+The same 28 questions as in earlier phases. The agent was tuned on all of them, so this shows that nothing broke, not how good it is on new questions.
+
+| Run | Facts questions right | Right to decline |
+|---|---|---|
+| Before the last fixes | 21 of 24 | 4 of 4 |
+| Final version | 22 of 24 | 4 of 4 |
+
+Every current fact cited an official site (3 of 3), and every number was in its evidence (116 of 116). The two misses:
+
+- **m6, a wrong statement that the checker passed.** It says the Chichu Art Museum is "closed in January". Its page says closed from 12 January to 19 March 2027, so the start date was lost, and the opening hours are missing.
+- **h8, a right price removed.** The tram company's ¥1,000 was found only on another site, and the question asks for the company's own.
+
+The answers also show times from travel blogs beside those of the guide (Chiang Mai to Pai, Shinjuku to Hakone). They are marked by their source, but are weak sources.
 
 ## The final review
 
@@ -58,6 +74,7 @@ The third row is unfair to the older two: these claims were chosen because one o
 - Google's library changed its network package, so a timeout ended a run instead of being tried again.
 - **The AI checkers pass wrong claims.** Reading the 64 guides found wrong, old or loosely copied claims in many of them, and they were taken out. Most errors were in Wikivoyage or lost a condition from it. Every new guide must be read.
 - Three stored details were out of date on the sights' own sites: Athens' archaeological museum (€12, now €20), Museo Galileo (€13, now €14), Clérigos Tower (17:00, now 19:00).
+- A price showed "as of" with the day Wikivoyage's page was last edited, though the price can be years older. It now says "guide edited". The scored runs still had the old label.
 
 ## Known limits
 
