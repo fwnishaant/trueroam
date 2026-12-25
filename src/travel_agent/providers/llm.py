@@ -9,6 +9,7 @@ from typing import Any, Protocol
 
 import groq
 import httpx
+import httpx2  # what Google's library uses now
 from google import genai
 from google.genai import errors as gemini_errors
 from google.genai import types as gemini_types
@@ -151,9 +152,9 @@ class GeminiClient(StructuredClient):
                 raise QuotaExceeded(self.provider, _gemini_wait(error.details)) from None
             kind = Unavailable if error.code in TEMPORARY else ProviderError
             raise kind(f"gemini request failed (status {error.code}).") from None
-        except httpx.TimeoutException:
+        except (httpx.TimeoutException, httpx2.TimeoutException):
             raise Unavailable("gemini did not answer in time.") from None
-        except httpx.TransportError as error:
+        except (httpx.TransportError, httpx2.TransportError) as error:
             raise Unavailable(f"gemini request failed ({type(error).__name__}).") from None
         except Exception as error:
             raise ProviderError(f"gemini request failed ({type(error).__name__}).") from None

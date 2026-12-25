@@ -2,6 +2,7 @@ from types import SimpleNamespace as Fake
 
 import groq
 import httpx
+import httpx2
 import pytest
 from google.genai import errors as gemini_errors
 from groq import BadRequestError, InternalServerError, RateLimitError
@@ -202,3 +203,15 @@ def test_groq_replies_are_capped_so_a_request_fits_its_minute_limit():
     )
     client.generate("x")
     assert sent["max_completion_tokens"] == GROQ_REPLY_TOKENS
+
+
+@pytest.mark.parametrize("error", [httpx2.ReadTimeout("slow"), httpx2.ConnectError("no line")])
+def test_a_network_failure_in_googles_own_library_can_be_tried_again(error):
+    client = GeminiClient("key", "m")
+
+    def create(**kwargs):
+        raise error
+
+    client._create = create
+    with pytest.raises(Unavailable):
+        client.generate("x")
