@@ -215,3 +215,11 @@ def test_a_network_failure_in_googles_own_library_can_be_tried_again(error):
     client._create = create
     with pytest.raises(Unavailable):
         client.generate("x")
+
+
+def test_a_reply_with_broken_characters_is_asked_again():
+    broken = '{"city": "39.8 \\u0084\\u0192C"}'
+    client = Scripted(broken, '{"city": "39.8 °C"}')
+    reply = client.generate("x", schema=City)
+    assert reply.parsed.city == "39.8 °C" and reply.requests == 2
+    assert Scripted('{"city": "a\\nb\\tc"}').generate("x", schema=City).requests == 1

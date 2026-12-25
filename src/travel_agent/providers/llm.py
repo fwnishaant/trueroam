@@ -90,7 +90,7 @@ class StructuredClient:
             tokens_out += raw.output_tokens
             try:
                 parsed = schema.model_validate(_signs(json.loads(raw.text))) if schema else None
-            except ValueError:  # not JSON, or not in the schema
+            except ValueError:  # not JSON, not in the schema, or with broken characters
                 continue
             if not raw.complete or not raw.text.strip():
                 continue
@@ -110,9 +110,15 @@ class StructuredClient:
         )
 
 
+# Gemini can also lose a sign: a control character instead of a dash made "3,0006,000".
+_BROKEN = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+
+
 def _signs(value: Any) -> Any:
     """Gemini sometimes writes &pound; for £ and &eacute; for é, which no rule or search knows."""
     if isinstance(value, str):
+        if _BROKEN.search(value):
+            raise ValueError("It has broken characters.")
         return re.sub(r"&#?\w+;", lambda code: html.unescape(code[0]), value)
     if isinstance(value, list):
         return [_signs(v) for v in value]

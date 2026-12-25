@@ -5,7 +5,7 @@ from typer.testing import CliRunner
 from travel_agent import cli as cli_module
 from travel_agent.config import Settings
 from travel_agent.models import CountryFact, Listing, Section
-from travel_agent.providers.llm import LLMReply
+from travel_agent.providers.llm import BadReply, LLMReply, Unavailable
 from travel_agent.store import Store
 
 
@@ -376,13 +376,13 @@ def test_write_guides_waits_out_a_busy_service_and_tries_the_place_again(cli, mo
     assert tries == ["Kyoto", "Kyoto", "Japan"] and 60 in waits and result.exit_code == 0
 
 
-@pytest.mark.parametrize(("stuck", "code", "asked"), [
-    (["Kyoto"], 0, ["Kyoto", "Japan"]),  # one stuck place does not block the others
-    (["Kyoto", "Japan"], 1, ["Kyoto", "Japan"]),
+@pytest.mark.parametrize("error", [Unavailable("no answer in time."), BadReply("unusable.")])
+@pytest.mark.parametrize(("stuck", "code"), [
+    (["Kyoto"], 0),  # one stuck place does not block the others
+    (["Kyoto", "Japan"], 1),
 ])  # fmt: skip
-def test_write_guides_skips_one_stuck_place_and_stops_at_two(cli, monkeypatch, stuck, code, asked):
+def test_write_guides_skips_one_stuck_place_and_stops_at_two(cli, monkeypatch, stuck, code, error):
     from travel_agent.guides import write as guide_write
-    from travel_agent.providers.llm import Unavailable
 
     monkeypatch.setattr(cli_module, "chosen_countries", lambda names: {"Japan": ["Kyoto"]})
     monkeypatch.setattr(cli_module, "guide_clients", lambda model: (Named("writer"), Named(model)))
@@ -392,11 +392,11 @@ def test_write_guides_skips_one_stuck_place_and_stops_at_two(cli, monkeypatch, s
     def write(title, *args):
         tries.append(title)
         if title in stuck:
-            raise Unavailable("gemini did not answer in time.")
+            raise error
 
     monkeypatch.setattr(guide_write, "write_place", write)
     result = cli("write-guides")
-    assert list(dict.fromkeys(tries)) == asked and result.exit_code == code
+    assert list(dict.fromkeys(tries)) == ["Kyoto", "Japan"] and result.exit_code == code
     assert "Kyoto: skipped" in result.output
 
 

@@ -780,7 +780,7 @@ def write_guides_command(
     """Write and check the guides of each country and its first 3 places. Safe to run again."""
     from travel_agent.agent.budget import LimitReached
     from travel_agent.guides.write import Waiting, write_place
-    from travel_agent.providers.llm import Unavailable
+    from travel_agent.providers.llm import BadReply, Unavailable
 
     if second_checker and gemini_checker:
         typer.echo("Choose one checker for each run.", err=True)
@@ -821,7 +821,7 @@ def write_guides_command(
                     typer.echo(f"{title}: stopped by a limit ({limit}), not saved.")
                     made = False
                     break
-                except Unavailable as error:  # busy for now: wait, then write the place again
+                except (BadReply, Unavailable) as error:  # wait, then write the place again
                     if attempt < BUSY_TRIES:
                         time.sleep(BUSY_WAIT_S)
                         continue
