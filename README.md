@@ -4,21 +4,24 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 > "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
 
-**Status:** Phase 4 of 8 is being finished: every claim is now checked by a second model. The agent does not beat the baseline on unseen questions yet. See [Progress.md](Progress.md).
+**Status:** Phase 6 of 8 (all countries) is being finished: the last guides and weather are loading. The agent does not beat the baseline on unseen questions yet. See [Progress.md](Progress.md).
 
 ## What works now
 
-- 2,686 guides and 35,730 listings for Japan, Thailand and India, with old names such as Bombay also working
+- 19,781 Wikivoyage guides for 30 countries, with old names such as Bombay also working. 189 more countries and territories have basic coverage: their facts and their own guide page, always labelled
+- A local website to ask questions, read guides and see the results
+- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 108 are planned; [Progress.md](Progress.md) says how many are ready
 - Current country facts, with emergency numbers checked against official pages
 - A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
 - Medical, legal and emergency questions get a fixed message to seek official help
-- Monthly climate from ten years of daily weather (2016 to 2025) for all 30 featured places
+- Monthly climate from ten years of daily weather (2016 to 2025) for the featured places. It is still loading for the 27 newest countries
+- Entry rules are shown only when their page has a date from the last six months. Many official pages have none, so most entry questions end with "check the official pages"
 - A source link, version and date for stored guides, and a report of known gaps
-- Local search over 65,402 passages. It found 13 of 13 expected passages in a small test
+- Local search over 540,955 passages. It found 13 of 13 expected passages in a small test
 - A simple AI answer with sources, which the agent must beat
 - A research agent that plans, searches official sites first, grades its evidence, calculates in code and cites every claim. On 3 tuning questions about current prices it always cited the official site, and the baseline never did. On 8 unseen hard questions, asked twice, it had every expected fact in 9 of 16 answers, against 11 of 16: [what worked and what did not](docs/reports/phase-3-agent.md)
 
-[Checked agent](docs/reports/phase-4-agent.md) | [Agent and baseline scores](docs/reports/phase-3-scores.md) | [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Coverage report](docs/reports/phase-1-coverage.md) | [Spot check: 30 of 30 saved listing details match their source](docs/reports/phase-1-spot-check.md)
+[Checked agent](docs/reports/phase-4-agent.md) | [Agent and baseline scores](docs/reports/phase-3-scores.md) | [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Guides and website](docs/reports/phase-5-guides.md) | [Coverage report](docs/reports/phase-6-coverage.md) | [Spot check: 54 of 54 saved values match their source](docs/reports/phase-6-spot-check.md) | [Official sites](docs/reports/phase-6-sites.md)
 
 **Privacy:** your question and the sources found are sent to Google Gemini, Groq and Tavily.
 
@@ -34,13 +37,14 @@ Copy-Item .env.example .env
 uv run tra download
 uv run tra ingest guides
 uv run tra ingest facts
+uv run tra ingest basic
 uv run tra ingest climate
 uv run tra index
 ```
 
 Run the first two lines in every new terminal, from the project folder. The first lets local scripts run in that window only.
 
-The climate step takes about two hours because it respects a free service's limits. It can be stopped and run again.
+The climate step stops at a free service's daily limit, after about 35 places (about 4 minutes each). Run it once a day until it says that all featured places are done.
 
 ### The website
 
@@ -52,7 +56,7 @@ uv run tra write-guides
 uv run tra serve
 ```
 
-Open http://127.0.0.1:8765. The server listens on this computer only. `tra write-guides` writes the 33 featured guides; it uses Gemini and Groq quota (Groq allows 100 requests a day, so it can take two or three days) and can be run again: it skips guides already written. Other places are written the first time they are opened.
+Open http://127.0.0.1:8765. The server listens on this computer only. `tra write-guides` writes the 108 featured guides; it uses Gemini and Groq quota, and Groq's daily limit allows about 11 to 14 guides a day for each checker, so it takes several days and can be run again: it skips guides already written. Other places are written the first time they are opened.
 
 Search downloads about 2.4 GB of local models the first time, plus about 3 GB of Python packages. It was tested on an NVIDIA GPU with 6 GB of memory, where it used about 2 GB.
 
@@ -71,9 +75,9 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 | `uv run tra index` | Rebuilds the search index after guides are reloaded |
 | `uv run tra eval-search` | Scores search on the development questions |
 | `uv run tra eval-baseline` | Scores the simple AI answers. Uses free AI and web quota |
-| `uv run tra eval-agent --name 1` | Scores the agent on 28 questions, or the baseline with `--system baseline`. Uses free AI and web quota |
+| `uv run tra eval-agent --name 1` | Scores the agent on 28 questions, or the baseline with `--system baseline`. `--countries` runs the 27 country checks instead. Uses free AI and web quota |
 | `uv run tra coverage` | Writes the coverage report |
-| `uv run tra spot-check` | Writes 30 random values to check |
+| `uv run tra spot-check` | Writes 2 random values for each country to check |
 | `uv run tra check-keys` | Tests the API keys in `.env` |
 | `uv run tra compare-models` | Scores AI models on ten fixed cases |
 | `uv run pytest` | Runs the tests, with no network or AI use |
