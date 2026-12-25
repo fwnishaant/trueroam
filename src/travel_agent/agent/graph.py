@@ -30,7 +30,7 @@ from travel_agent.baseline import BaselineAnswer, BaselineReply
 from travel_agent.providers.llm import BadReply, LLMClient, ProviderError
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import GuideIndex
-from travel_agent.retrieval.lookup import Evidence, country_facts, places_in
+from travel_agent.retrieval.lookup import Evidence, country_facts, guides_in, places_in
 from travel_agent.store import Store
 
 NOT_GRADED = "The evidence could not be checked, so there is no answer. These sources were found."
@@ -300,8 +300,9 @@ def _graph(
         if state.get("message"):
             return {"declined": True}
         if not state["useful"]:
-            # The first note can say that a place has no guide, which explains the gap.
-            unknown = [n for n in state["notes"] if n.startswith("No stored guide is named")]
+            # A place with no guide, or in two countries, explains the gap.
+            reasons = ("No stored guide is named", "is in more than one country")
+            unknown = [n for n in state["notes"] if any(r in n for r in reasons)]
             asked = "; ".join(dict.fromkeys(s.question for s in state["plan"].steps))
             reason = f"No source with an answer was found. Searched for: {asked}"
             return {"declined": True, "message": " ".join([reason, *dict.fromkeys(unknown)])}
@@ -379,8 +380,7 @@ def _graph(
 
 def emergency_numbers(question: str, store: Store) -> dict[int, Evidence]:
     """The stored emergency numbers of the countries named in the question. No AI is used."""
-    places = [store.get_place(title) for title in places_in(question, store.all_titles())]
-    countries = dict.fromkeys(place.country for place in places)
+    countries = dict.fromkeys(place.country for place in guides_in(question, store))
     found = [e for c in countries for e in country_facts(c, store) if "emergency" in e.title]
     return dict(enumerate(found, 1))
 

@@ -166,3 +166,19 @@ def test_the_planner_covers_the_whole_world():
     assert "Japan, Thailand and India" not in SYSTEM
     assert "every country" in SYSTEM.split("\n")[0]
     assert "also list that country" in SYSTEM
+
+
+BASIC = places(
+    ("Nicaragua", "Nicaragua", "country"), ("Spain", "Spain", "country"),
+    ("Granada", "Spain", "city"), ("Thailand", "Thailand", "country"),
+    ("Bangkok", "Thailand", "city"),
+)  # fmt: skip
+
+
+def test_a_town_named_with_a_basic_country_is_never_a_town_in_another_country():
+    assert match_places(["Granada", "Nicaragua"], *BASIC) == (["Nicaragua"], ["Granada"])
+
+
+def test_a_town_beside_another_fully_covered_country_is_still_found():
+    assert match_places(["Granada", "Thailand"], *BASIC) == (["Granada", "Thailand"], [])
+    assert match_places(["Granada"], *BASIC) == (["Granada"], [])

@@ -55,6 +55,11 @@ def test_html_codes_in_a_reply_become_their_signs():
     assert client.generate("x", schema=City).parsed.city == 'São Paulo, £20, V&A "x"'
 
 
+def test_a_web_address_in_a_reply_is_not_changed():
+    client = Scripted('{"city": "https://x.org/?a=1&copy=2"}')
+    assert client.generate("x", schema=City).parsed.city == "https://x.org/?a=1&copy=2"
+
+
 def test_second_invalid_reply_raises():
     with pytest.raises(BadReply):
         Scripted("bad", "bad").generate("x", schema=City)

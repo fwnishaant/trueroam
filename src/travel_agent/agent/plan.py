@@ -2,7 +2,7 @@
 
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from collections.abc import Mapping
 from datetime import date
 from functools import lru_cache
@@ -127,6 +127,8 @@ def match_places(
     """Guides for the names, and the names that have none. Never a similar name.
 
     With `guides`, a short name such as "Queenstown" is found when `names` also has its country.
+    Towns of a basic country are not stored, so beside one, a town elsewhere is unknown:
+    Granada with Nicaragua is not Granada in Spain.
     """
     folded, short = defaultdict(set), defaultdict(set)
     for title, guide in titles.items():
@@ -139,6 +141,8 @@ def match_places(
         for guide in (titles.get(name.strip()), *folded[fold(name.strip())])
         if guide in guides and guides[guide].kind == "country"
     }
+    sizes = Counter(g.country for g in guides.values() if g.country in named)
+    basic = any(size == 1 for size in sizes.values())
     found, unknown = [], []
     for name in filter(None, (n.strip() for n in names)):
         if name.isupper() and titles.get(name) in named:  # "UK" and "US"
@@ -156,11 +160,16 @@ def match_places(
                 else:
                     unknown.append(name)
                 continue
+            if basic and exact and guides[exact].country not in named:
+                unknown.append(name)
+                continue
             if exact is None and len({guides[g].country for g in fits}) > 1:
                 unknown.append(name)  # never guess which country is meant
                 continue
         # Codes such as "In" for India are titles too, but also ordinary words.
         options = folded[fold(name)] if len(name) > 2 else set()
+        if basic:
+            options = {g for g in options if guides[g].country in named}
         if options and name in titles:
             found.append(titles[name])
         elif len(options) == 1:

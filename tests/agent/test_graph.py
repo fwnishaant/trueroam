@@ -478,3 +478,35 @@ def test_an_answer_about_a_basic_country_says_so(make):
     assert warning in ask("How much?", parts).warnings
     parts = make(plan(GUIDE), grade(1), draft(1))
     assert not [w for w in ask("How much?", parts).warnings if "Basic" in w]
+
+
+@pytest.mark.parametrize(("question", "countries"), [
+    ("I was robbed in Granada, Nicaragua", []),
+    ("I was robbed in Granada", ["Spain"]),
+    ("I was robbed in Granada, Spain", ["Spain"]),
+    ("I come from Thailand and was robbed in Granada", ["Thailand", "Spain"]),
+])  # fmt: skip
+def test_emergency_numbers_are_never_those_of_another_country(store, question, countries):
+    from travel_agent.agent.graph import emergency_numbers
+    from travel_agent.models import CountryFact
+
+    store.replace_guides("Nicaragua", [make_guide("Nicaragua", 11, "Nicaragua", kind="country")])
+    for page, (country, town) in enumerate([("Spain", "Granada"), ("Thailand", "Bangkok")]):
+        store.replace_guides(country, [
+            make_guide(country, 20 + page, country, kind="country"),
+            make_guide(town, 30 + page, country),
+        ])  # fmt: skip
+        store.replace_facts(country, [
+            CountryFact(name="emergency_number", value="112", source_url="https://w",
+                        retrieved_at=NOW),
+        ])  # fmt: skip
+    found = [e.title.split(":")[0] for e in emergency_numbers(question, store).values()]
+    assert found == countries
+
+
+def test_a_name_in_two_countries_explains_why_nothing_was_found(make):
+    parts = make(plan(GUIDE | {"places": ["Springfield"], "source": "facts"}))
+    for page, country in enumerate(["Canada", "Australia"]):
+        guide = make_guide(f"Springfield ({country})", 40 + page, country)
+        parts.store.replace_guides(country, [guide])
+    assert "in more than one country" in ask("How much?", parts).message

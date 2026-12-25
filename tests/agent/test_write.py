@@ -383,7 +383,8 @@ def test_a_sights_price_in_any_currency_is_not_an_entry_rule(text):
 
 @pytest.mark.parametrize("text", [
     "Visitors must show proof of 20,000 baht.", "Declare more than 10,000 euros.",
-    "Carry funds of $500 when you land.",
+    "Carry funds of $500 when you land.", "Visitors must show 20,000 baht.",
+    "Travellers must have 20,000 baht in cash on arrival.",
 ])  # fmt: skip
 def test_money_to_show_at_the_border_is_an_entry_rule(text):
     assert is_entry(claim(1, topic="entry", text=text))
@@ -404,6 +405,8 @@ def test_vaccination_proof_at_the_border_is_an_entry_rule(text):
     "An NZeTA costs NZD 17.", "Travellers need an ESTA.",
     "An electronic travel authorisation for the United Kingdom costs £20.",
     "The New Zealand Traveller Declaration is free.",
+    "The Electronic Travel Authority costs AUD 20.", "ETIAS costs €20.",
+    "An eVisitor is free.", "Complete a landing card.", "The Traveller's Declaration is free.",
     "Fill in the Traveler Declaration up to 96 hours before your arrival.",
 ])  # fmt: skip
 def test_travel_permits_and_declarations_are_entry_rules(text):
@@ -434,3 +437,31 @@ def test_a_page_that_does_not_give_the_value_is_not_cited_for_it(topic):
 def test_pages_that_each_give_one_of_the_values_stay_cited():
     (kept,), _ = rules(claim(1, 2, 6, topic="price", text="It costs ¥500 or ¥400."))
     assert kept.evidence_ids == [1, 6]
+
+
+def test_a_number_written_as_a_word_counts_as_given_by_the_page():
+    page = web("official", ["8 Nov 2026"])
+    blog = web("other").model_copy(update={"text": "It allows 3 months."})
+    evidence = {1: page.model_copy(update={"text": "It allows up to three months."}), 2: blog}
+    draft = Draft(claims=[claim(1, 2, topic="entry", text="An ETA allows a stay of 3 months.")],
+                  not_found=[], declined=False)  # fmt: skip
+    (kept,), _ = apply_rules(draft, evidence)
+    assert kept.evidence_ids == [1, 2]
+
+
+def test_an_official_page_without_the_value_does_not_make_an_old_entry_rule_new():
+    old = web("other", ["May 2023"]).model_copy(update={"text": "It costs NZD 17."})
+    draft = Draft(claims=[claim(1, 2, topic="other", text="An NZeTA costs NZD 17.")],
+                  not_found=[], declined=False)  # fmt: skip
+    assert apply_rules(draft, {1: web("official", ["8 Nov 2026"]), 2: old})[0] == []
+
+
+def test_an_entry_rule_shows_its_date_whatever_the_topic():
+    (kept,), _ = rules(claim(4, text="Travellers need an ESTA."))
+    assert "8 Nov 2026" in kept.text
+
+
+def test_the_basque_group_eta_is_not_an_entry_rule():
+    text = "The Basque separatist group ETA ended its campaign in 2011."
+    assert not is_entry(claim(1, topic="other", text=text))
+    assert not is_entry(claim(1, topic="other", text="ETA ended its bombing campaign in 2011."))

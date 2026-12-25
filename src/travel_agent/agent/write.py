@@ -25,8 +25,10 @@ Numbers:
 - Copy numbers and units from the evidence, for the same route, place or sight that the evidence \
 gives them for. Never calculate. When the evidence holds a \
 calculation, use its result and also give the values it used.
-- In a comparison or order, give the value for every place. When the question asks what one \
-place has and another does not, give all that each place has. Never write that a place lacks it.
+- In a comparison or order, give the value for every place. A claim that says which place is \
+first, last, most or least also cites the calculation that puts them in order. \
+When the question asks what one place has and another does not, give all that each \
+place has. Never write that a place lacks it.
 
 Choosing between sources:
 - Prefer an official site, then facts and climate from the database, then guides, then other \
@@ -70,12 +72,20 @@ ENTRY_WORDS = re.compile(
     r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
     r"immigration|entry (permission|permit|card)s?|arrival cards?|residence cards?|"
     r"shore pass(es)?|admission is refused|overstay\w*|"
-    r"(?-i:(NZ)?eTAs?|ETAs?|ESTAs?)|travel authori[sz]ations?|travell?er declarations?|"
+    r"(?-i:(NZ)?eTAs?|ESTAs?|ETIAS|eVisitors?|"
+    r"(?<!group )(?<!terrorist )ETAs?(?![^.\n]*\b(Basque|terror|bomb|attack)))|"
+    r"travel authori[sz]ations?|electronic travel authority|landing cards?|"
+    r"travell?er['’]?s?['’]? declarations?|"
     rf"yellow fever\b[^.\n]*\b{_PROOF}|{_PROOF}\b[^.\n]*\byellow fever)\b",
     re.IGNORECASE,
 )
 _FEE = re.compile(r"\b(admission|tickets?|fees?|costs?)\b", re.IGNORECASE)
-_FUNDS = re.compile(r"\b(proof|funds|declar\w+|carry)\b", re.IGNORECASE)  # money for the border
+_FUNDS = re.compile(  # money for the border
+    r"\b(proof|funds|declar\w+|carry|on arrival|(must|to|should) (show|have|hold|bring|possess))\b",
+    re.IGNORECASE,
+)
+_WORDS = dict(zip("two three four five six seven eight nine ten eleven twelve".split(),
+                  map(str, range(2, 13)), strict=True))  # fmt: skip
 ENTRY_DAYS = 180  # an entry rule from a page with nothing newer than this is not shown
 # A date the source gives one value: "₹980 (2023)", "¥1300; Feb 2023)", "As of Nov 2022, ...".
 _WRITTEN = rf"((?:{MONTH},? )?20\d\d)"
@@ -117,7 +127,8 @@ def apply_rules(
     asked = numbers_in(question)
     for claim in draft.claims:
         ids = [i for i in dict.fromkeys(claim.evidence_ids) if i in evidence]
-        if claim.topic in DATED:
+        dated = claim.topic in DATED or is_entry(claim)
+        if dated:
             ids = _giving(claim.text, ids, evidence, asked)
         sources = sources_of(ids, evidence)
         rules = claim.topic in ("entry", "safety") or _RULE_WORDS.search(claim.text)
@@ -136,7 +147,7 @@ def apply_rules(
             reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
         else:
-            if claim.topic in DATED:
+            if dated:
                 text += f" ({_dates(text, sources, evidence)})"
             elif claim.topic == "safety" and (note := _warning_date(text, sources, evidence)):
                 text += f" ({note})"
@@ -146,9 +157,19 @@ def apply_rules(
 
 
 def _giving(text: str, ids: list[int], evidence: dict[int, Evidence], asked: set[str]):
-    """Only the evidence that gives a number of the claim, so no other page is cited for it."""
+    """Only the evidence that gives a number of the claim, so no other page is cited for it.
+
+    An official page that does not state an entry rule would otherwise make an old rule look new.
+    """
     wanted = numbers_in(_NUMBER_MARK.sub("", text)) - asked
-    return [i for i in ids if wanted & numbers_in(evidence[i].text)] or ids
+    return [i for i in ids if wanted & _numbers_of(evidence[i])] or ids
+
+
+def _numbers_of(page: Evidence) -> set[str]:
+    """Numbers a page gives, also as words: "three months" is 3."""
+    text = f"{page.title} {page.text}"  # not its date note: the day it was read is no price
+    words = {_WORDS[w] for w in re.findall(r"[a-z]+", text.lower()) if w in _WORDS}
+    return numbers_in(text) | words
 
 
 def is_entry(claim: Claim) -> bool:
@@ -195,7 +216,7 @@ def sources_of(ids: list[int], evidence: dict[int, Evidence]) -> list[int]:
 def _unsupported(text: str, ids: list[int], evidence: dict[int, Evidence], asked: set[str]):
     """Numbers of the claim, as the claim writes them, that its evidence does not give."""
     pages = [evidence[i] for i in ids]
-    known = asked.union(*(numbers_in(f"{e.title} {e.text} {e.date_note}") for e in pages))
+    known = asked.union(*(_numbers_of(e) | numbers_in(e.date_note) for e in pages))
     found = [n[0].strip(" .") for n in AS_WRITTEN.finditer(text)]
     return list(dict.fromkeys(n for n in found if not numbers_in(n) <= known))
 

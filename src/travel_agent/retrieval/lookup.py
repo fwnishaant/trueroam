@@ -73,8 +73,18 @@ def months_in(question: str) -> list[int]:
     return list(dict.fromkeys(months))
 
 
-def lookup(question: str, store: Store) -> list[Evidence]:
+def guides_in(question: str, store: Store) -> list[PlaceProfile]:
+    """Beside a basic country, whose towns are not stored, a town elsewhere is left out:
+    "Granada, Nicaragua" is not Granada in Spain."""
     places = [store.get_place(title) for title in places_in(question, store.all_titles())]
+    named = {place.country for place in places if place.kind == "country"}
+    if any(store.is_basic(country) for country in named):
+        return [place for place in places if place.country in named]
+    return places
+
+
+def lookup(question: str, store: Store) -> list[Evidence]:
+    places = guides_in(question, store)
     months = months_in(question)
     evidence = [item for place in places if (item := climate(place, months))]
     for country in dict.fromkeys(place.country for place in places):

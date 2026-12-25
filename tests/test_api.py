@@ -314,3 +314,20 @@ def test_old_entry_rules_are_not_shown_for_a_basic_country(peru):
     assert body["evidence"][str(arrival)]["text"] == "Buses run from Ecuador."
     assert "visa" not in response.text and "yellow card" not in response.text
     assert body["entry_left_out"] == 2
+
+
+@pytest.mark.parametrize(("line", "border"), [
+    ("Citizens of the following countries can stay for up to 6 months: Chad, Peru.", True),
+    ("You will need a yellow fever vaccination in order to enter the country by air.", True),
+    ("Yellow fever is the only compulsory vaccination needed to enter the country.", True),
+    ("Tourist cards are valid for three months for US citizens.", True),
+    ("All visitors must have a return ticket.", True),
+    ("A return ticket on the ferry costs 20 euros.", False),
+    ("Vaccination against typhoid is a good idea.", False),
+    ("Citizens are proud of their food.", False),
+    ("Stay in the old town for its cafes.", False),
+])  # fmt: skip
+def test_border_rules_without_the_word_visa_are_known_on_basic_pages(line, border):
+    from travel_agent.guides.basic import is_border_line
+
+    assert is_border_line(line) == border

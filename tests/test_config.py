@@ -41,3 +41,12 @@ def test_every_country_has_checked_sites_and_numbers():
             # "gov.uk" alone covers every British government site, so it must be on purpose.
             bare = re.fullmatch(r"(gov|go|gob|gouv|govt)\.[a-z]{2}", host)
             assert not bare or "Meant" in comment, host
+
+
+def test_every_official_site_is_written_as_addresses_are_compared():
+    from travel_agent.agent.sources import _host
+    from travel_agent.cli import SITES_FILE
+
+    sites = yaml.safe_load(SITES_FILE.read_text(encoding="utf-8"))
+    entries = [s for topics in sites.values() for found in topics.values() for s in found]
+    assert [s for s in entries if s != _host(s)] == []

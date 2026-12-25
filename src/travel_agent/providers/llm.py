@@ -2,6 +2,7 @@
 
 import html
 import json
+import re
 import time
 from dataclasses import dataclass
 from typing import Any, Protocol
@@ -111,7 +112,7 @@ class StructuredClient:
 def _signs(value: Any) -> Any:
     """Gemini sometimes writes &pound; for £ and &eacute; for é, which no rule or search knows."""
     if isinstance(value, str):
-        return html.unescape(value)
+        return re.sub(r"&#?\w+;", lambda code: html.unescape(code[0]), value)
     if isinstance(value, list):
         return [_signs(v) for v in value]
     if isinstance(value, dict):
