@@ -212,6 +212,27 @@ def test_the_agent_checks_claims_with_groq_and_needs_its_key(tmp_path, monkeypat
     assert cli_module.agent_parts(None, scored=True).checker_backup is None
 
 
+def test_cloudflare_shares_the_checking_when_its_keys_are_set(tmp_path, monkeypatch):
+    keys = dict.fromkeys(("gemini_api_key", "tavily_api_key", "groq_api_key"), "fake")
+    both = {**keys, "cloudflare_account_id": "fake", "cloudflare_api_token": "fake"}
+    monkeypatch.setattr(cli_module, "open_index", lambda store: None)
+    used = []
+    for given in (keys, {**keys, "cloudflare_account_id": "fake"}, both):
+        settings = Settings(data_dir=tmp_path, _env_file=None, **given)
+        monkeypatch.setattr(cli_module, "get_settings", lambda settings=settings: settings)
+        parts = cli_module.agent_parts(None, scored=True)
+        # The services are part of a run's settings, so a paused run keeps the ones it has.
+        used.append((parts.checker.provider, cli_module.agent_code(parts)[-1]))
+        assert cli_module.guide_clients(cli_module.CHECKER)[1].provider == parts.checker.provider
+    model = cli_module.CHECKER
+    assert used == [
+        ("groq", f"checker groq {model}"),
+        ("groq", f"checker groq {model}"),
+        ("groq+cloudflare", f"checker groq+cloudflare {model}"),
+    ]
+    assert cli_module.guide_clients(cli_module.CHECKER_BACKUP)[1].provider == "groq"
+
+
 def test_compare_checkers_runs_every_model_on_the_cases(tmp_path, monkeypatch):
     from travel_agent.agent.check import Verdicts
 
@@ -281,7 +302,8 @@ def test_a_disputed_claim_shows_both_sides(cli, monkeypatch):
 def test_ask_says_where_the_question_is_sent(cli, monkeypatch):
     out = ask_output(cli, monkeypatch, checked_answer())
     assert out.splitlines()[0] == (
-        "Your question and the sources found are sent to Google Gemini, Groq and Tavily."
+        "Your question and the sources found are sent to "
+        "Google Gemini, Groq, Cloudflare and Tavily."
     )
 
 
@@ -317,8 +339,10 @@ def test_a_scored_agent_run_depends_on_the_checker_and_the_number_rule():
 
     from travel_agent import numbers
 
-    code = cli_module.agent_code(SimpleNamespace(checker=SimpleNamespace(model="judge-x")))
-    assert "checker judge-x" in code
+    code = cli_module.agent_code(
+        SimpleNamespace(checker=SimpleNamespace(model="judge-x", provider="host"))
+    )
+    assert "checker host judge-x" in code
     assert open(numbers.__file__, encoding="utf-8").read() in code
 
 

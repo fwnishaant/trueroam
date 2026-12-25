@@ -33,7 +33,13 @@ from travel_agent.ingest.pipeline import (
     load_parent_overrides,
 )
 from travel_agent.providers.check import check_keys, load_cases, run_case
-from travel_agent.providers.llm import GeminiClient, GroqClient, ProviderError
+from travel_agent.providers.llm import (
+    CloudflareClient,
+    GeminiClient,
+    GroqClient,
+    ProviderError,
+    TwoHosts,
+)
 from travel_agent.providers.search import search_web
 from travel_agent.reports.coverage import (
     assess,
@@ -59,7 +65,9 @@ COUNTRY_FILE = PROJECT_ROOT / "evals" / "country_checks.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
 CLAIMS_FILE = PROJECT_ROOT / "evals" / "claim_checks.yaml"
 ATTACKS_FILE = PROJECT_ROOT / "evals" / "attack_cases.yaml"
-PRIVACY = "Your question and the sources found are sent to Google Gemini, Groq and Tavily."
+PRIVACY = (
+    "Your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily."
+)
 SYSTEMS = ("agent", "baseline")
 AGENT_BACKUP = "gemini-3.8-flash"  # slow, and only 20 requests a day
 # Claims are checked by another company's model (decision 001). Task 3 of Phase 4 compares them.
@@ -453,6 +461,16 @@ def ask_baseline(question: str) -> None:
     typer.echo(f"\n{result.model}, {result.tokens:,} tokens, {result.latency_ms / 1000:.1f} s")
 
 
+def checking_client(groq_key: str):
+    """Groq, and Cloudflare with the same model while Groq is at its limit, if its keys are set."""
+    settings, groq_client = get_settings(), GroqClient(groq_key, CHECKER)
+    account, token = settings.cloudflare_account_id, settings.cloudflare_api_token
+    if not (account and token):
+        return groq_client
+    keys = (account.get_secret_value(), token.get_secret_value())
+    return TwoHosts(groq_client, CloudflareClient(*keys, f"@cf/{CHECKER}"))
+
+
 def agent_parts(store: Store, scored: bool = False):
     """Scored runs have no backup model, and pause when a service is out."""
     from travel_agent.agent.graph import AgentParts
@@ -474,7 +492,7 @@ def agent_parts(store: Store, scored: bool = False):
         today=date.today(),
         strict=scored,
         sleep=time.sleep,
-        checker=GroqClient(groq_key, CHECKER),
+        checker=checking_client(groq_key),
         checker_backup=None if scored else GroqClient(groq_key, CHECKER_BACKUP),
     )
 
@@ -587,7 +605,9 @@ def agent_code(parts) -> list[str]:
     from travel_agent import agent, numbers
 
     files = [*sorted(Path(agent.__file__).parent.glob("*.py")), Path(numbers.__file__), SITES_FILE]
-    checker = f"checker {parts.checker.model}" if parts.checker else "no checker"
+    checker = (
+        f"checker {parts.checker.provider} {parts.checker.model}" if parts.checker else "no checker"
+    )
     return [*(file.read_text(encoding="utf-8") for file in files), checker]
 
 
@@ -756,6 +776,8 @@ def guide_clients(checker: str):
     gemini, groq_key = (key.get_secret_value() for key in keys)
     if checker == GUIDE_CHECKER:
         return GeminiClient(gemini, WRITER), GeminiClient(gemini, checker)
+    if checker == CHECKER:
+        return GeminiClient(gemini, WRITER), checking_client(groq_key)
     return GeminiClient(gemini, WRITER), GroqClient(groq_key, checker)
 
 

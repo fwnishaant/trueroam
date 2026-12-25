@@ -291,3 +291,25 @@ def _until_midnight(error: str) -> float | None:
         return None
     now = datetime.now(UTC)
     return 86_400 - (now.hour * 3600 + now.minute * 60 + now.second)
+
+
+class TwoHosts:
+    """One model on two services. The second is asked while the first is at its limit or out."""
+
+    def __init__(self, first: LLMClient, second: LLMClient):
+        # Cloudflare writes "@cf/openai/gpt-oss-120b" for Groq's "openai/gpt-oss-120b".
+        if first.model.split("/")[-1] != second.model.split("/")[-1]:
+            raise ValueError("Both services must run the same model.")
+        self.first, self.second, self.model = first, second, first.model
+        self.provider = f"{first.provider}+{second.provider}"
+
+    def generate(
+        self, prompt: str, *, system: str = "", schema: type[BaseModel] | None = None
+    ) -> LLMReply:
+        try:
+            return self.first.generate(prompt, system=system, schema=schema)
+        except (QuotaExceeded, Unavailable) as busy:
+            try:
+                return self.second.generate(prompt, system=system, schema=schema)
+            except (QuotaExceeded, Unavailable):
+                raise busy from None  # so the caller waits or pauses as for the first alone

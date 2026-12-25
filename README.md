@@ -23,7 +23,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 [Checked agent](docs/reports/phase-4-agent.md) | [Agent and baseline scores](docs/reports/phase-3-scores.md) | [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Guides and website](docs/reports/phase-5-guides.md) | [Coverage report](docs/reports/phase-6-coverage.md) | [Spot check: 54 of 54 saved values match their source](docs/reports/phase-6-spot-check.md) | [Official sites](docs/reports/phase-6-sites.md)
 
-**Privacy:** your question and the sources found are sent to Google Gemini, Groq and Tavily.
+**Privacy:** your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily.
 
 ## Set up (Windows PowerShell)
 

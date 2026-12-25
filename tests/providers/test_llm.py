@@ -18,6 +18,7 @@ from travel_agent.providers.llm import (
     QuotaExceeded,
     RawReply,
     StructuredClient,
+    TwoHosts,
     Unavailable,
 )
 
@@ -284,3 +285,50 @@ def test_cloudflare_failures_never_show_the_key():
         assert "key-secret" not in str(e.value)
     with pytest.raises(BadReply):
         cloudflare(body=cloudflare_reply("The fee is 1", "length")).generate("x")
+
+
+class Host:
+    """One service that gives a reply or an error."""
+
+    model = "gpt-oss-120b"
+
+    def __init__(self, provider, gives):
+        self.provider, self.gives, self.calls = provider, gives, 0
+
+    def generate(self, prompt, *, system="", schema=None):
+        self.calls += 1
+        if isinstance(self.gives, Exception):
+            raise self.gives
+        return self.gives
+
+
+@pytest.mark.parametrize("busy", [QuotaExceeded("groq", 7), Unavailable("groq is out")])
+def test_the_second_host_answers_when_the_first_is_at_its_limit_or_out(busy):
+    first, second = Host("groq", busy), Host("cloudflare", "checked")
+    both = TwoHosts(first, second)
+    assert both.generate("x") == "checked"
+    assert (both.provider, both.model) == ("groq+cloudflare", "gpt-oss-120b")
+    first.gives = "checked by groq"
+    assert both.generate("x") == "checked by groq" and second.calls == 1
+
+
+@pytest.mark.parametrize("also", [QuotaExceeded("cloudflare", 60_000), Unavailable("full")])
+def test_when_both_hosts_are_out_the_first_one_says_how_long_to_wait(also):
+    both = TwoHosts(Host("groq", QuotaExceeded("groq", 7)), Host("cloudflare", also))
+    with pytest.raises(QuotaExceeded) as e:
+        both.generate("x")
+    assert (e.value.provider, e.value.retry_after_s) == ("groq", 7)
+
+
+def test_other_failures_are_not_hidden_by_the_second_host():
+    both = TwoHosts(Host("groq", BadReply("twice")), Host("cloudflare", "checked"))
+    with pytest.raises(BadReply):
+        both.generate("x")
+    assert both.second.calls == 0
+
+
+def test_two_hosts_always_run_the_same_model():
+    other = Host("cloudflare", "checked")
+    other.model = "qwen"
+    with pytest.raises(ValueError, match="same model"):
+        TwoHosts(Host("groq", "checked"), other)

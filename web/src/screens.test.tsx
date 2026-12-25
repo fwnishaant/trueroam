@@ -15,7 +15,7 @@ test("the privacy note shows before the first question, then steps and the answe
     return answer;
   });
   render(<Ask />);
-  expect(screen.getByText("Your question and the sources found are sent to Google Gemini, Groq and Tavily.")).toBeTruthy();
+  expect(screen.getByText("Your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily.")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Question"), { target: { value: "How much is Kinkaku-ji?" } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
   await screen.findByText(/Kinkaku-ji costs ¥500/);
