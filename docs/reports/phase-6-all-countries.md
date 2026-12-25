@@ -1,6 +1,6 @@
 # Phase 6: all countries
 
-Draft of 2026-12-25. Still open: the scores of the final version, 28 of the 108 new guides, and the weather of 215 of 298 places.
+Draft of 2026-12-25. Still open: the scores of the final version, 28 of the 108 new guides, and the weather of the same 28 places (only the first three places of each country are loaded in advance).
 
 ## What was built
 
