@@ -62,14 +62,14 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 - [x] Tests: 80 questions, 24/28/12/16 by kind, IDs and questions not used in any older set, all 30 countries covered, every question that needs an answer has a source, a right and a wrong example, and the key accepts and refuses them.
 - [x] Draft from the database (guides, facts, climate) and from official pages. Save the text of each official page in `D:/travel-agent-data/final-pages/`.
 - [x] `check_gold` finds every expected passage.
-- [ ] **Stop: the owner reviews the questions.**
+- [x] **Stop: the owner reviews the questions.** Approved on 2026-12-25 ("Questions are right").
 
 ### Task 3: The final run
 
 **Files:** Modify `src/travel_agent/cli.py`, `src/travel_agent/evals/compare.py`. Test `tests/test_cli.py`, `tests/evals/test_compare.py`.
 
-- [ ] Test, then `eval-agent --final`: only `evals/final_questions.yaml`; when the runs `agent-final` and `baseline-final` are complete it writes `docs/reports/phase-7-scores.md`, whose text says that nothing was tuned on these questions.
-- [ ] Show tries for each question beside speed, calls and tokens.
+- [x] Test, then `eval-agent --final`: only `evals/final_questions.yaml`; when the runs `agent-final` and `baseline-final` are complete it writes `docs/reports/phase-7-scores.md`, whose text says that nothing was tuned on these questions.
+- [x] Show tries for each question beside speed, calls and tokens.
 - [ ] Run the agent, then the baseline, once each.
 
 ### Task 4: Are the claims supported?

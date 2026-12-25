@@ -33,6 +33,7 @@ def comparison_report(
     sites: Sites,
     made_on: date,
     test: bool = False,  # the hard set is then the new test questions
+    final: bool = False,  # dev is then the 80 final questions
 ) -> str:
     questions = [*dev, *hard]
     by_run = {name: {r.id: r for r in rows} for name, rows in runs.items()}
@@ -72,10 +73,17 @@ def comparison_report(
     groups[held_out] = hard
     current = groups[KINDS["current"]]
     facts = [q for asked in groups.values() for q in asked]
+    title = "# Phase 3: agent and baseline scores"
+    tuned = (
+        f"The development questions were used to tune the agent. The {held_out.lower()} were not."
+    )
+    if test:
+        title = "# Phase 3b: agent and baseline scores on the new test questions"
+    if final:
+        title = "# Phase 7: agent and baseline scores on the 80 final questions"
+        tuned = "Nothing was tuned on these questions."
     lines = [
-        "# Phase 3b: agent and baseline scores on the new test questions"
-        if test
-        else "# Phase 3: agent and baseline scores",
+        title,
         "",
         f"Created {made_on} by `tra eval-agent`. Every run is shown.",
         "",
@@ -121,15 +129,18 @@ def comparison_report(
             average(lambda a: (a.trace or ONE)["web_searches"], ".1f"),
         ),
         line(
+            "Tries for each question",
+            lambda rows: f"{sum(r.tries for r in rows.values()) / max(len(rows), 1):.1f}",
+        ),
+        line(
             "Stopped early by a limit",
             lambda rows: sum(each(lambda a: bool((a.trace or ONE)["stopped_early"]))(rows)),
         ),
         "",
         "**What this does not show.** Code checks whether expected facts and numbers are present, "
         "not whether each claim is supported. A number that the baseline worked out counts as not "
-        "in the evidence. The agent's calculations count as evidence, because code made them. The "
-        "development questions were used to tune the agent. "
-        f"The {held_out.lower()} were not. "
+        "in the evidence. The agent's calculations count as evidence, because code made them. "
+        f"{tuned} "
         f"{len(questions)} questions are a small sample.",
         "",
         "## Answers with a problem",

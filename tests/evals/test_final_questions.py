@@ -9,15 +9,14 @@ from evals_helpers import as_answer
 from travel_agent.cli import (
     COUNTRIES_FILE,
     COUNTRY_FILE,
+    FINAL_FILE,
     HARD_FILE,
-    PROJECT_ROOT,
     QUESTIONS_FILE,
     TEST_FILE,
 )
 from travel_agent.evals.baseline_eval import score
 from travel_agent.evals.questions import load_questions
 
-FINAL_FILE = PROJECT_ROOT / "evals" / "final_questions.yaml"
 FINAL = load_questions(FINAL_FILE)
 OLDER = [q for f in (QUESTIONS_FILE, HARD_FILE, TEST_FILE, COUNTRY_FILE) for q in load_questions(f)]
 ANSWERABLE = [q for q in FINAL if q.kind != "decline"]

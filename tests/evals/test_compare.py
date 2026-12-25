@@ -74,6 +74,16 @@ def test_the_report_shows_both_runs_and_never_only_the_better_one():
         comparison_report(dev, hard, runs | {"Agent 2": bad[:2]}, SITES, MADE_ON)
 
 
+def test_the_final_report_says_that_nothing_was_tuned_and_shows_the_tries():
+    asked = [question("f1"), question("f2")]
+    rows = [RunRow(id="f1", answer=reply(), tries=3), RunRow(id="f2", answer=reply())]
+    text = comparison_report(asked, [], {"Agent": rows}, SITES, MADE_ON, final=True)
+    assert text.startswith("# Phase 7: agent and baseline scores on the 80 final questions")
+    assert "Nothing was tuned on these questions." in text
+    assert "used to tune" not in text and "Hard questions" not in text
+    assert "| Tries for each question | 2.0 |" in text
+
+
 def test_the_report_gives_the_cost_of_both_systems():
     trace = {"ai_calls": 4, "web_searches": 0, "stopped_early": "the limit of 4 AI calls"}
     agent = [RunRow(id="q1", answer=web_reply("https://x", trace=trace))]

@@ -1,8 +1,8 @@
 # Progress
 
-**Now:** Phase 6 is done and approved by the owner on 2026-12-25 ([report](docs/reports/phase-6-all-countries.md)). Phase 7 has started ([plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md)): Task 1 is done, and the 80 questions of Task 2 wait for the owner's review. Loaded: 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, and 141 written guides.
+**Now:** Phase 6 is done and approved by the owner on 2026-12-25 ([report](docs/reports/phase-6-all-countries.md)). Phase 7 has started ([plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md)): Task 1 is done, and the owner approved the 80 questions of Task 2 on 2026-12-25, and Task 3, the final run, is going. Loaded: 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, and 141 written guides.
 
-**Next:** (1) the owner reviews [the 80 final questions](docs/reports/phase-7-questions.md). Do not run them before. (2) Then Task 3: on the day of the run read the 12 official pages again, build `eval-agent --final`, and run the agent and the baseline once.
+**Next:** the final run was started on 2026-12-25 with `bash D:/travel-agent-data/tmp/final.sh` (agent, then baseline; it waits an hour at a limit and continues; log `D:/travel-agent-data/tmp/final.txt`). The 12 official pages were read again just before: nothing had changed. **Until both runs are complete, change nothing in `src/travel_agent/agent/`, `numbers.py`, `config/official_sites.yaml`, the database or the 80 questions**, or a paused run cannot continue. Then read every answer and do Tasks 4 and 5. Fix nothing between the two runs.
 
 **Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). One thing is left for the owner: the template for the look.
 

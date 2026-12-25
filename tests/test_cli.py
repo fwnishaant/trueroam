@@ -180,7 +180,8 @@ def test_eval_agent_refuses_an_unknown_system(cli):
 
 
 @pytest.mark.parametrize(
-    ("option", "file"), [("--test", "TEST_FILE"), ("--countries", "COUNTRY_FILE")]
+    ("option", "file"),
+    [("--test", "TEST_FILE"), ("--countries", "COUNTRY_FILE"), ("--final", "FINAL_FILE")],
 )
 def test_a_set_of_questions_runs_alone(tmp_path, monkeypatch, option, file):
     settings = Settings(data_dir=tmp_path, _env_file=None, gemini_api_key="fake")
@@ -194,6 +195,41 @@ def test_a_set_of_questions_runs_alone(tmp_path, monkeypatch, option, file):
     monkeypatch.setattr(cli_module, "checked_questions", checked)
     CliRunner().invoke(cli_module.app, ["eval-agent", "--name", "test-1", option])
     assert asked == [(getattr(cli_module, file),)]
+
+
+def test_the_final_report_waits_for_both_systems(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from travel_agent.evals import baseline_eval, compare
+
+    settings = Settings(data_dir=tmp_path / "data", _env_file=None)
+    settings.runs_dir.mkdir(parents=True)
+    index = SimpleNamespace(info=SimpleNamespace(model_dump_json=lambda: ""))
+    client = SimpleNamespace(model="writer")
+    made = []
+
+    def finished_run(questions, answer_one, path, used, sleep):
+        path.write_text("done", encoding="utf-8")
+        return True
+
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path)
+    monkeypatch.setattr(cli_module, "checked_questions", lambda store, *files: [])
+    monkeypatch.setattr(
+        cli_module, "baseline_parts", lambda store: {"index": index, "client": client}
+    )
+    monkeypatch.setattr(baseline_eval, "run", finished_run)
+    monkeypatch.setattr(
+        compare, "comparison_report", lambda *a, **k: made.append((list(a[2]), k["final"])) or "x"
+    )
+    monkeypatch.setattr(baseline_eval, "load_run", lambda path: [] if path.exists() else [1])
+    command = ["eval-agent", "--name", "final", "--final", "--system", "baseline"]
+    CliRunner().invoke(cli_module.app, command, catch_exceptions=False)
+    assert not (tmp_path / "phase-7-scores.md").exists()
+    (settings.runs_dir / "agent-final.jsonl").write_text("done", encoding="utf-8")
+    CliRunner().invoke(cli_module.app, command, catch_exceptions=False)
+    assert (tmp_path / "phase-7-scores.md").exists()
+    assert made == [(["Baseline final"], True), (["Agent final", "Baseline final"], True)]
 
 
 def test_the_agent_checks_claims_with_groq_and_needs_its_key(tmp_path, monkeypatch):

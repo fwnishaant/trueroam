@@ -75,7 +75,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 5 (given on 2026-12-23 for when it is done; done the same day)
 - [x] Approve Phase 6 steps 4 to 6 (given on 2026-12-24)
 - [x] Approve [Phase 6](docs/reports/phase-6-all-countries.md) (given on 2026-12-25 for when its open faults are fixed; done the same day)
-- [ ] Review [the 80 final questions](docs/reports/phase-7-questions.md) before the final run
+- [x] Review [the 80 final questions](docs/reports/phase-7-questions.md) (approved on 2026-12-25)
 - [ ] Mark at least 30 claims for the check of the AI judge (Phase 7, after the run)
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [x] Entry rules after the final country run (0 of 9 answered): the owner keeps the strict rule (2026-12-25)
