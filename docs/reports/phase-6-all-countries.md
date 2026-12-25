@@ -53,6 +53,8 @@ The third row is unfair to the older two: these claims were chosen because one o
 - Wikidata's time zones were wrong or missing; 21 countries now use the time zone database.
 - Eight weather points stood on hills or mountains, one at 5,483 m.
 - Basic countries showed an empty page because the website had not been built again.
+- Pages that join two headings, such as "See and do", lost those sections in guides. Four featured places and three basic countries had no sights for that reason.
+- Google's library changed its network package, so a timeout ended a run instead of being tried again.
 - **The AI checkers pass wrong claims.** Reading the 64 guides found wrong, old or loosely copied claims in many of them, and they were taken out. Most errors were in Wikivoyage or lost a condition from it. Every new guide must be read.
 - Three stored details were out of date on the sights' own sites: Athens' archaeological museum (€12, now €20), Museo Galileo (€13, now €14), Clérigos Tower (17:00, now 19:00).
 
