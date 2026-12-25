@@ -803,6 +803,7 @@ def write_guides_command(
         titles = [*ahead, *(p for p in others if every or store.get_guide(p)), *countries]
         # Missing guides first. An old guide stays until its new one is saved.
         todo = sorted(filter(due, titles), key=lambda t: store.get_guide(t) is not None)
+        stuck = False
         for title in reversed(todo) if second_checker else todo:
             if not due(title):  # the other run wrote it meanwhile
                 continue
@@ -821,10 +822,14 @@ def write_guides_command(
                     made = False
                     break
                 except Unavailable as error:  # busy for now: wait, then write the place again
-                    if attempt == BUSY_TRIES:
-                        typer.echo(f"Stopped at {title}: {error} Run again later.", err=True)
+                    if attempt < BUSY_TRIES:
+                        time.sleep(BUSY_WAIT_S)
+                        continue
+                    typer.echo(f"{title}: skipped. {error}", err=True)
+                    if stuck:  # two places in a row: the service is down
+                        typer.echo("Run again later.", err=True)
                         raise typer.Exit(1) from None
-                    time.sleep(BUSY_WAIT_S)
+                    stuck, made = True, False
                 except ProviderError as error:  # a daily limit or a refusal: stop, never switch
                     typer.echo(
                         f"Stopped at {title}: {error} Run the command again later.", err=True
@@ -832,6 +837,7 @@ def write_guides_command(
                     raise typer.Exit(1) from None
             if made is False:
                 continue
+            stuck = False
             if made is None:
                 typer.echo(f"{title}: no guide is stored.", err=True)
                 continue
