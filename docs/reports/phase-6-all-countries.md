@@ -1,0 +1,49 @@
+# Phase 6: all countries
+
+Draft of 2026-12-25. Still open: the scores of the final version, 44 of 108 guides, and the weather of 215 of 298 places.
+
+## What was built
+
+- **27 more fully covered countries**, 30 in all: 19,781 Wikivoyage guides, 310,444 listings, and checked facts for each country (currency, plugs, emergency numbers, time zones).
+- **Basic coverage of 189 other countries and territories:** their facts and their own Wikivoyage page. They are always labelled, and get no day plans and no AI text. Their Wikidata emergency numbers are not stored, because Wikidata's were found to be misleading before.
+- **Official sites:** 161 sites and 59 emergency numbers, each with its source ([list](phase-6-sites.md)).
+- **Search:** 540,955 passages. It still finds 13 of 13 expected passages. The margin is small for one of them (rank 93 of the 100 passages that are read again).
+- **Guides:** 64 of 108 written, each claim with its sources. Every one of the 64 was then read against its sources.
+- **Checks:** [coverage](phase-6-coverage.md), and a [spot check](phase-6-spot-check.md) in which 54 of 54 saved values match their source.
+
+## The 27 country questions
+
+One question for each new country, in `evals/country_checks.yaml`. The owner approved them before the first run.
+
+| Run | Right | Notes |
+|---|---|---|
+| First, blind | 13 of 27 | 16 of 27 after three answer patterns that refused right wordings were widened (n10, n11, n17) |
+| Final version | being scored | Not blind: fixes were made from the first run, and two questions (n3, n7) were reworded |
+
+The 11 misses of the first run: right facts removed by the checker (n4, n7, n15); entry rules declined because their page has no recent date (n21, n22, n23, n26); a passport country asked for without need (n24, n27); no price found (n25); a loosely worded question (n3).
+
+**It also showed three undated entry rules** (United Kingdom, New Zealand, Australia), because the strict rule did not know ETAs and traveller declarations. That is closed.
+
+## The final review
+
+A fresh reviewer read the whole phase. All ten findings are fixed, each with a test that failed first (872 tests pass).
+
+- **Critical: another country's emergency number.** Towns of basic countries are not stored, so "I was robbed in Granada, Nicaragua" gave Spain's 112, and Hyderabad in Pakistan gave India's. Beside a basic country, a town elsewhere is now never used. No number is shown when the right one is not stored.
+- **Important:** Canada's main government site was never seen as official ("www." was in the list). The strict entry rule missed "Electronic Travel Authority", ETIAS and landing cards, and let "20,000 baht in cash on arrival" pass as a price. Basic pages showed undated border rules without the word "visa". Two faults in choosing which pages a claim cites could lose a right claim or make an old rule look new.
+- **Minor:** the Basque group ETA counted as an entry rule, "What is the currency of Georgia?" was declined without its reason, and web addresses in AI replies could be changed.
+
+## Problems found on the way
+
+- Prices and distances in units the reader did not know (EGP, TRY, miles) were left out without a warning.
+- Wikidata's time zones were wrong or missing; 21 countries now use the time zone database.
+- Eight weather points stood on hills or mountains, one at 5,483 m.
+- Basic countries showed an empty page because the website had not been built again.
+- **The AI checkers pass wrong claims.** Reading the 64 guides found wrong, old or loosely copied claims in many of them, and they were taken out. Most errors were in Wikivoyage or lost a condition from it. Every new guide must be read.
+- Three stored details were out of date on the sights' own sites: Athens' archaeological museum (€12, now €20), Museo Galileo (€13, now €14), Clérigos Tower (17:00, now 19:00).
+
+## Known limits
+
+- **Most entry questions end with "check the official pages".** The owner chose the strict rule, and official pages rarely carry a recent date.
+- "I come from Pakistan and was robbed in Goa" shows no number, because Pakistan has basic coverage. A missing number is safer than a wrong one.
+- A sight's own website is searched only when the question uses the guide's name for it ("Torre dos Clérigos", not "Clérigos Tower").
+- A country's guide has no "best months": climate is stored for places.
