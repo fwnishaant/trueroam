@@ -20,6 +20,8 @@ def test_keys_are_hidden_when_printed(tmp_path):
 
 def test_blank_key_counts_as_missing(tmp_path):
     assert Settings(data_dir=tmp_path, groq_api_key="", _env_file=None).groq_api_key is None
+    blank = Settings(data_dir=tmp_path, cloudflare_api_token=" ", _env_file=None)
+    assert blank.cloudflare_api_token is None
 
 
 def test_every_country_has_checked_sites_and_numbers():

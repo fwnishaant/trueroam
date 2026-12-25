@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace as Fake
 
 import groq
@@ -10,6 +11,7 @@ from pydantic import BaseModel
 
 from travel_agent.providers.llm import (
     BadReply,
+    CloudflareClient,
     GeminiClient,
     GroqClient,
     ProviderError,
@@ -223,3 +225,62 @@ def test_a_reply_with_broken_characters_is_asked_again():
     reply = client.generate("x", schema=City)
     assert reply.parsed.city == "39.8 °C" and reply.requests == 2
     assert Scripted('{"city": "a\\nb\\tc"}').generate("x", schema=City).requests == 1
+
+
+def cloudflare(status=200, body=None, seen=None, error=None):
+    def answer(request):
+        if seen is not None:
+            seen.append(request)
+        if error:
+            raise error
+        return httpx.Response(status, json=body)
+
+    client = CloudflareClient("account", "key-secret", "@cf/openai/gpt-oss-120b")
+    client.client = httpx.Client(transport=httpx.MockTransport(answer))
+    return client
+
+
+def cloudflare_reply(text, finish="stop"):
+    choice = {"message": {"content": text}, "finish_reason": finish}
+    return {"choices": [choice], "usage": {"prompt_tokens": 10, "completion_tokens": 5}}
+
+
+def test_cloudflare_gets_the_same_request_as_groq():
+    seen, sent = [], {}
+    client = cloudflare(body=cloudflare_reply('{"city": "Kyoto"}'), seen=seen)
+    reply = client.generate("Where?", system="Be exact.", schema=City)
+    assert (reply.parsed.city, reply.provider) == ("Kyoto", "cloudflare")
+    assert (reply.input_tokens, reply.output_tokens) == (10, 5)
+
+    completion = Fake(choices=[groq_choice('{"city": "Kyoto"}', "stop")], usage=None)
+    spare = GroqClient("key", "@cf/openai/gpt-oss-120b")
+    spare._create = lambda **o: sent.update(o) or Fake(headers={}, parse=lambda: completion)
+    spare.generate("Where?", system="Be exact.", schema=City)
+    assert json.loads(seen[0].content) == sent
+    assert "/accounts/account/ai/v1/chat/completions" in str(seen[0].url)
+    assert seen[0].headers["authorization"] == "Bearer key-secret"
+
+
+def test_cloudflares_used_up_day_is_a_limit_and_a_full_data_centre_is_not():
+    with pytest.raises(QuotaExceeded) as e:
+        cloudflare(429, {"errors": [{"code": 3036, "message": "daily"}]}).generate("x")
+    assert e.value.provider == "cloudflare" and 0 < e.value.retry_after_s <= 86_400
+    with pytest.raises(Unavailable):
+        cloudflare(429, {"errors": [{"code": 3040, "message": "full"}]}).generate("x")
+    with pytest.raises(QuotaExceeded):  # an unknown 429 pauses the run
+        cloudflare(429, {"errors": []}).generate("x")
+
+
+def test_cloudflare_failures_never_show_the_key():
+    for client, kind in (
+        (cloudflare(503, {}), Unavailable),
+        (cloudflare(error=httpx.ReadTimeout("key-secret")), Unavailable),
+        (cloudflare(error=httpx.ConnectError("key-secret")), Unavailable),
+        (cloudflare(403, {"errors": [{"message": "key-secret"}]}), ProviderError),
+        (cloudflare(200, {"result": "key-secret"}), ProviderError),
+    ):
+        with pytest.raises(kind) as e:
+            client.generate("x")
+        assert "key-secret" not in str(e.value)
+    with pytest.raises(BadReply):
+        cloudflare(body=cloudflare_reply("The fee is 1", "length")).generate("x")

@@ -21,8 +21,17 @@ class Settings(BaseSettings):
     gemini_api_key: SecretStr | None = Field(None, validation_alias="GEMINI_API_KEY")
     groq_api_key: SecretStr | None = Field(None, validation_alias="GROQ_API_KEY")
     tavily_api_key: SecretStr | None = Field(None, validation_alias="TAVILY_API_KEY")
+    cloudflare_account_id: SecretStr | None = Field(None, validation_alias="CLOUDFLARE_ACCOUNT_ID")
+    cloudflare_api_token: SecretStr | None = Field(None, validation_alias="CLOUDFLARE_API_TOKEN")
 
-    @field_validator("gemini_api_key", "groq_api_key", "tavily_api_key", mode="before")
+    @field_validator(
+        "gemini_api_key",
+        "groq_api_key",
+        "tavily_api_key",
+        "cloudflare_account_id",
+        "cloudflare_api_token",
+        mode="before",
+    )
     @classmethod
     def blank_is_missing(cls, value: object) -> object:
         if isinstance(value, str):

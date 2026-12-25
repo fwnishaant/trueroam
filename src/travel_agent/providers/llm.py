@@ -1,10 +1,11 @@
-"""Gemini and Groq behind one interface."""
+"""Gemini, Groq and Cloudflare behind one interface."""
 
 import html
 import json
 import re
 import time
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 import groq
@@ -188,6 +189,17 @@ def _gemini_wait(details: Any) -> float | None:
 GROQ_REPLY_TOKENS = 2_000
 
 
+def _chat(prompt: str, system: str, schema: type[BaseModel] | None) -> dict[str, Any]:
+    """The request in the form that Groq and Cloudflare share, so a model is asked the same."""
+    options: dict[str, Any] = {"temperature": 0, "max_completion_tokens": GROQ_REPLY_TOKENS}
+    if schema:
+        rules = json.dumps(schema.model_json_schema())
+        system = f"{system}\nReply only with JSON that matches this schema:\n{rules}".strip()
+        options["response_format"] = {"type": "json_object"}
+    messages = [{"role": "system", "content": system}] if system else []
+    return {"messages": [*messages, {"role": "user", "content": prompt}], **options}
+
+
 class GroqClient(StructuredClient):
     provider = "groq"
 
@@ -198,15 +210,8 @@ class GroqClient(StructuredClient):
         self.limits: dict[str, str] = {}
 
     def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
-        options: dict[str, Any] = {"max_completion_tokens": GROQ_REPLY_TOKENS}
-        if schema:
-            rules = json.dumps(schema.model_json_schema())
-            system = f"{system}\nReply only with JSON that matches this schema:\n{rules}".strip()
-            options["response_format"] = {"type": "json_object"}
-        messages = [{"role": "system", "content": system}] if system else []
-        messages.append({"role": "user", "content": prompt})
         try:
-            raw = self._create(model=self.model, messages=messages, temperature=0, **options)
+            raw = self._create(model=self.model, **_chat(prompt, system, schema))
             self.limits = {
                 k: v for k, v in raw.headers.items() if k.startswith("x-ratelimit-limit")
             }
@@ -233,3 +238,56 @@ class GroqClient(StructuredClient):
             raise Unavailable("groq could not be reached.") from None
         except Exception as error:
             raise ProviderError(f"groq request failed ({type(error).__name__}).") from None
+
+
+DAY_USED_UP, NO_CAPACITY = 3036, 3040  # Cloudflare's own codes, both sent with status 429
+
+
+class CloudflareClient(StructuredClient):
+    """Workers AI. Its free plan stops at the daily limit (00:00 UTC) and never charges."""
+
+    provider = "cloudflare"
+
+    def __init__(self, account_id: str, api_token: str, model: str):
+        super().__init__(model)
+        self.url = (
+            f"https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1/chat/completions"
+        )
+        self.headers = {"Authorization": f"Bearer {api_token}"}
+        self.client = httpx.Client(timeout=TIMEOUT_S)
+
+    def _send(self, prompt: str, system: str, schema: type[BaseModel] | None) -> RawReply:
+        body = {"model": self.model, **_chat(prompt, system, schema)}
+        try:
+            response = self.client.post(self.url, headers=self.headers, json=body)
+        except httpx.TimeoutException:
+            raise Unavailable("cloudflare did not answer in time.") from None
+        except httpx.TransportError:
+            raise Unavailable("cloudflare could not be reached.") from None
+        status = response.status_code
+        if status == 429:
+            if f'"code":{NO_CAPACITY}' in re.sub(r"\s", "", response.text):
+                raise Unavailable("cloudflare is full for now (status 429).")
+            raise QuotaExceeded(self.provider, _until_midnight(response.text))
+        if status != 200:
+            kind = Unavailable if status in TEMPORARY else ProviderError
+            raise kind(f"cloudflare request failed (status {status}).")
+        try:
+            reply = response.json()
+            choice, usage = reply["choices"][0], reply.get("usage") or {}
+            return RawReply(
+                choice["message"]["content"] or "",
+                usage.get("prompt_tokens", 0),
+                usage.get("completion_tokens", 0),
+                complete=choice["finish_reason"] == "stop",
+            )
+        except Exception as error:
+            raise ProviderError(f"cloudflare request failed ({type(error).__name__}).") from None
+
+
+def _until_midnight(error: str) -> float | None:
+    """The seconds until the daily limit starts again, when that is the limit that was reached."""
+    if f'"code":{DAY_USED_UP}' not in re.sub(r"\s", "", error):
+        return None
+    now = datetime.now(UTC)
+    return 86_400 - (now.hour * 3600 + now.minute * 60 + now.second)
