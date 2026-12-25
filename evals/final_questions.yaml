@@ -1,0 +1,1873 @@
+# The 80 questions of the final test in Phase 7. Written on 2026-12-25, before any run.
+# Nothing is ever tuned on them. The owner reviews them before the run. Same format as dev_questions.yaml.
+# 24 with one source, 28 that combine several, 12 about current prices or hours, 16 to decline or correct.
+# "countries" is only for the test that all 30 are covered.
+
+- id: f01-hagi-kuchiba
+  kind: single
+  countries:
+  - Japan
+  question: According to Wikivoyage, what does it cost to enter the Kuchiba Residence in Hagi, and when does it close?
+  must_include:
+  - fact: ¥100
+    accept:
+    - re:(¥|yen|jpy) ?(?<![\d.])100(?!\.?\d)|(?<![\d.])100(?!\.?\d) ?(¥|yen|jpy)
+  - fact: closes at 17:00
+    accept:
+    - re:17:00|(?<!\d)5(:00)? ?pm
+  right_example: Entry is ¥100. It is open 09:00-17:00.
+  wrong_examples:
+  - Entry is ¥1000. It is open 09:00-17:00.
+  - Entry is ¥100. It closes at 16:00.
+  gold:
+  - place: Hagi
+    section: See > Castle Town > Horiuchi Area
+    listing: Kuchiba Residence
+    contains: ¥100
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Hagi&oldid=5403526
+  checked_on: 2026-12-25
+
+- id: f02-pai-bamboo-bridge
+  kind: single
+  countries:
+  - Thailand
+  question: According to Wikivoyage, how long is the bamboo bridge near Pai, and what does it cost to walk on it?
+  must_include:
+  - fact: 815 metres
+    accept:
+    - re:(?<![\d.])815(?!\.?\d)
+  - fact: 30 baht
+    accept:
+    - re:(baht|thb|฿) ?(?<![\d.])30(?!\.?\d)|(?<![\d.])30(?!\.?\d) ?(baht|thb|฿)
+  right_example: It is 815 metres long and costs 30 baht.
+  wrong_examples:
+  - It is 518 metres long and costs 30 baht.
+  - It is 815 metres long and costs 50 baht.
+  gold:
+  - place: Pai
+    section: See
+    listing: Bamboo Bridge
+    contains: 30 baht
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Pai&oldid=5439067
+  checked_on: 2026-12-25
+
+- id: f03-vadnagar-museum
+  kind: single
+  countries:
+  - India
+  question: According to Wikivoyage, what is the entry fee of the Archaeological Experiential Museum in Vadnagar, when is the last entry, and on which weekday is it closed?
+  must_include:
+  - fact: ₹50
+    accept:
+    - re:(₹|rs\.?|rupees?|inr) ?(?<![\d.])50(?!\.?\d)|(?<![\d.])50(?!\.?\d) ?(₹|rs\.?|rupees?|inr)
+  - fact: last entry 4:30 PM
+    accept:
+    - re:4[:.]30|16[:.]30
+  - fact: closed on Wednesdays
+    accept:
+    - re:wed
+  right_example: The fee is ₹50, last entry is at 4:30 PM, and it is closed on Wednesdays.
+  wrong_examples:
+  - The fee is ₹50, last entry is at 4:30 PM, and it is closed on Mondays.
+  - The fee is ₹100, last entry is at 4:30 PM, closed Wednesday.
+  gold:
+  - place: Vadnagar
+    section: See > Others
+    listing: Archaeological Experiential Museum
+    contains: ₹50
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Vadnagar&oldid=5357634
+  checked_on: 2026-12-25
+
+- id: f04-moc-chau-bridge
+  kind: single
+  countries:
+  - Vietnam
+  question: According to Wikivoyage, how long is the Bach Long glass bridge in Moc Chau in total, and what is the price range of a ticket?
+  must_include:
+  - fact: 632 m
+    accept:
+    - re:(?<![\d.])632(?!\.?\d)
+  - fact: 350,000 to 650,000 dong
+    accept:
+    - re:350000.{0,25}650000
+  right_example: It is 632 m long in total. Tickets cost 350,000–650,000 VND.
+  wrong_examples:
+  - It is 290 m long in total. Tickets cost 350,000–650,000 VND.
+  - It is 632 m long. Tickets cost 550,000 VND.
+  gold:
+  - place: Moc Chau
+    section: See
+    listing: Bach Long Glass Bridge
+    contains: 650,000
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Moc_Chau&oldid=5427069
+  checked_on: 2026-12-25
+
+- id: f05-solo-mangkunegaran
+  kind: single
+  countries:
+  - Indonesia
+  question: According to Wikivoyage, how much does an international tourist pay to enter the Puro Mangkunegaran palace in Solo, and when does it close on Thursdays?
+  must_include:
+  - fact: Rp 50,000
+    accept:
+    - re:(?<![\d.])50000(?!\.?\d)
+  - fact: Thursday 14:00
+    accept:
+    - re:14[:.]00|(?<!\d)2(:00)? ?pm
+  right_example: An international tourist pays Rp 50,000. On Thursdays it closes at 14:00.
+  wrong_examples:
+  - An international tourist pays Rp 20,000. On Thursdays it closes at 14:00.
+  - An international tourist pays Rp 50,000. On Thursdays it closes at 14:30.
+  gold:
+  - place: Solo
+    section: See > Kraton complex
+    listing: Puro Mangkunegaran
+    contains: 50,000
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Solo&oldid=5438632
+  checked_on: 2026-12-25
+
+- id: f06-phoksundo-lake
+  kind: single
+  countries:
+  - Nepal
+  question: How high above sea level is Phoksundo Lake in Nepal, and how deep is it?
+  must_include:
+  - fact: 3,660 m
+    accept:
+    - re:(?<![\d.])3660(?!\.?\d)
+  - fact: up to 145 m deep
+    accept:
+    - re:(?<![\d.])145(?!\.?\d)
+  right_example: It lies at 3,660 m and is up to 145 m deep.
+  wrong_examples:
+  - It lies at 3,066 m and is up to 145 m deep.
+  - It lies at 3,660 m and is up to 167 m deep.
+  gold:
+  - place: Shey-Phoksundo National Park
+    section: See
+    listing: Phoksundo Lake
+    contains: 145 m
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Shey-Phoksundo_National_Park&oldid=5336297
+  checked_on: 2026-12-25
+
+- id: f07-sir-bani-yas
+  kind: single
+  countries:
+  - United Arab Emirates
+  question: According to Wikivoyage, how far is Sir Bani Yas Island from the city of Abu Dhabi, and how long is the island from north to south?
+  must_include:
+  - fact: 170 km
+    accept:
+    - re:(?<![\d.])170(?!\.?\d)
+  - fact: 17.5 km
+    accept:
+    - re:17(\.5| ?1/2|½| ½)
+  right_example: It is 170 km southwest of Abu Dhabi and 17.5 km long from north to south.
+  wrong_examples:
+  - It is 170 km southwest of Abu Dhabi and 9 km long from north to south.
+  - It is 117 km from Abu Dhabi and 17.5 km long.
+  gold:
+  - place: Sir Bani Yas Island
+    section: Understand
+    contains: 170 km
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Sir_Bani_Yas_Island&oldid=5314723
+  checked_on: 2026-12-25
+
+- id: f08-maafushi-ferry
+  kind: single
+  countries:
+  - Maldives
+  question: According to Wikivoyage, what does the public MTCC ferry from Malé to Maafushi cost, and how long does line 311 take?
+  must_include:
+  - fact: 22 MVR
+    accept:
+    - re:(mvr|rf\.?|rufiyaa) ?(?<![\d.])22(?!\.?\d)|(?<![\d.])22(?!\.?\d) ?(mvr|rf\.?|rufiyaa)
+  - fact: 1 hour 45 minutes
+    accept:
+    - re:1 ?h(ours?|r)?\.?( and)? ?45|1:45|105 ?min|1\.75
+  right_example: It costs about 22 MVR and takes about 1 hour 45 minutes.
+  wrong_examples:
+  - It costs about 22 MVR and takes 30 minutes.
+  - It costs about 53 MVR and takes 1 hour 45 minutes.
+  gold:
+  - place: Maafushi
+    section: Get in
+    contains: 1h45
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Maafushi&oldid=5414671
+  checked_on: 2026-12-25
+
+- id: f09-uster-taxi
+  kind: single
+  countries:
+  - Switzerland
+  question: According to Wikivoyage, what does a taxi from Zurich airport to Uster cost, and how long does the drive take by car?
+  must_include:
+  - fact: 60 to 70 Swiss francs
+    accept:
+    - re:(?<![\d.])60(?!\.?\d).{0,12}(?<![\d.])70(?!\.?\d)
+  - fact: around 30 minutes
+    accept:
+    - re:(?<![\d.])30(?!\.?\d) ?-?min|half an hour
+  right_example: A taxi costs around Fr. 60-70, and the drive takes around 30 minutes.
+  wrong_examples:
+  - A taxi costs around Fr. 90-100, and the drive takes around 30 minutes.
+  - A taxi costs around Fr. 60-70, and the drive takes an hour.
+  gold:
+  - place: Uster
+    section: Get in > By car
+    contains: 60-70
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Uster&oldid=5442322
+  checked_on: 2026-12-25
+
+- id: f10-cadaval-ice
+  kind: single
+  countries:
+  - Portugal
+  question: In which century was the Royal Ice Factory (Real Fábrica do Gelo) near Cadaval built, and since which year is it a national monument?
+  must_include:
+  - fact: 18th century
+    accept:
+    - re:18th|eighteenth
+  - fact: since 1997
+    accept:
+    - '1997'
+  right_example: It was built in the 18th century and has been a national monument since 1997.
+  wrong_examples:
+  - It was built in the 19th century and has been a national monument since 1997.
+  - It was built in the 18th century and has been a national monument since 1979.
+  gold:
+  - place: Cadaval
+    section: See
+    listing: Real Fábrica do Gelo
+    contains: '1997'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Cadaval&oldid=5349388
+  checked_on: 2026-12-25
+
+- id: f11-kharga-road
+  kind: single
+  countries:
+  - Egypt
+  question: How long is Kharga Oasis in Egypt, and what did the "Forty Days Road" bring into Egypt?
+  must_include:
+  - fact: 160 km
+    accept:
+    - re:(?<![\d.])160(?!\.?\d)
+  - fact: gold and ivory
+    accept:
+    - re:gold.{0,15}ivory|ivory.{0,15}gold
+  right_example: It is 160 km long. The road brought gold and ivory from Africa.
+  wrong_examples:
+  - It is 80 km long. The road brought gold and ivory from Africa.
+  - It is 160 km long. The road brought salt and silk.
+  gold:
+  - place: Kharga Oasis
+    section: Understand
+    contains: 160 km
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Kharga_Oasis&oldid=5440772
+  checked_on: 2026-12-25
+
+- id: f12-monte-pascoal
+  kind: single
+  countries:
+  - Brazil
+  question: Which mountain near Itamaraju was the first land in Brazil that Pedro Álvares Cabral saw, and on which date?
+  must_include:
+  - fact: Monte Pascoal
+    accept:
+    - re:monte pascoal|mount pascoal|easter mountain
+  - fact: 22 April 1500
+    accept:
+    - re:(april 22|22(nd)?( of)? april).{0,3}1500
+  right_example: He first saw Monte Pascoal on April 22, 1500.
+  wrong_examples:
+  - He first saw Monte Pascoal on April 12, 1500.
+  - He first saw Monte do Pescoço on April 22, 1500.
+  gold:
+  - place: Itamaraju
+    section: See
+    listing: Monte Pascoal National Historic Park
+    contains: '1500'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Itamaraju&oldid=5045772
+  checked_on: 2026-12-25
+
+- id: f13-bundala
+  kind: single
+  countries:
+  - Sri Lanka
+  question: When did Bundala become a Ramsar wetland site, and when did UNESCO make the national park a biosphere reserve?
+  must_include:
+  - fact: Ramsar 1991
+    accept:
+    - '1991'
+  - fact: biosphere reserve 2005
+    accept:
+    - '2005'
+  right_example: It became a Ramsar site in 1991 and a UNESCO biosphere reserve in 2005.
+  wrong_examples:
+  - It became a Ramsar site in 1993 and a UNESCO biosphere reserve in 2005.
+  - It became a Ramsar site in 1991 and a biosphere reserve in 1969.
+  gold:
+  - place: Bundala National Park
+    section: Understand > History
+    contains: Ramsar
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Bundala_National_Park&oldid=3969490
+  checked_on: 2026-12-25
+
+- id: f14-tawau-ferry
+  kind: single
+  countries:
+  - Malaysia
+  question: According to Wikivoyage, to which Indonesian city does the ferry from Tawau in Malaysia go, what does a one-way ticket cost, and how long is the trip?
+  must_include:
+  - fact: Nunukan
+    accept:
+    - nunukan
+  - fact: RM 130
+    accept:
+    - re:(rm|myr|ringgit) ?(?<![\d.])130(?!\.?\d)|(?<![\d.])130(?!\.?\d) ?(rm|myr|ringgit)
+  - fact: 1 hour
+    accept:
+    - re:(?<![\d.])(1|one)[ -]?h(ou)?r|60 ?min
+  right_example: It goes to Nunukan. A one-way ticket costs RM 130 and the trip takes 1 hour.
+  wrong_examples:
+  - It goes to Tarakan. A one-way ticket costs RM 130 and the trip takes 1 hour.
+  - It goes to Nunukan. A one-way ticket costs RM 103 and the trip takes 1 hour.
+  gold:
+  - place: Tawau
+    section: Get in > By ferry
+    contains: RM 130
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Tawau&oldid=5419623
+  checked_on: 2026-12-25
+
+- id: f15-kimberley-mcgregor
+  kind: single
+  countries:
+  - South Africa
+  question: According to Wikivoyage, what does an adult pay at the McGregor Museum in Kimberley, South Africa, and on which day is entry free?
+  must_include:
+  - fact: R30
+    accept:
+    - re:(?<!\w)(r|zar) ?30(?!\.?\d)|(?<![\d.])30(?!\.?\d) ?rand
+  - fact: free on Mondays
+    accept:
+    - re:free((?!\.).){0,30}monday|monday((?!\.).){0,30}free
+  right_example: An adult pays R30. Entry is free on Mondays.
+  wrong_examples:
+  - An adult pays R20. Entry is free on Mondays.
+  - An adult pays R30. Entry is free on Sundays.
+  gold:
+  - place: Kimberley (Northern Cape)
+    section: See > Other museums
+    listing: McGregor Museum
+    contains: R30
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Kimberley_%28Northern_Cape%29&oldid=5436326
+  checked_on: 2026-12-25
+
+- id: f16-derinkuyu
+  kind: single
+  countries:
+  - Turkey
+  question: According to Wikivoyage, how many people could the underground city of Derinkuyu hold, and in which year was it discovered?
+  must_include:
+  - fact: 20,000 people
+    accept:
+    - re:(?<![\d.])20000(?!\.?\d)
+  - fact: '1963'
+    accept:
+    - '1963'
+  right_example: It could hold 20,000 people and was discovered in 1963.
+  wrong_examples:
+  - It could hold 2,000 people and was discovered in 1963.
+  - It could hold 20,000 people and was discovered in 1936.
+  gold:
+  - place: Nevşehir
+    section: See > Further out
+    listing: Derinkuyu
+    contains: '1963'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Nev%C5%9Fehir&oldid=5412478
+  checked_on: 2026-12-25
+
+- id: f17-camellia-hill
+  kind: single
+  countries:
+  - South Korea
+  question: According to Wikivoyage, what does entry to Camellia Hill in Seogwipo cost, and when does it close in December?
+  must_include:
+  - fact: ₩12,000
+    accept:
+    - re:(?<![\d.])12000(?!\.?\d)
+  - fact: '18:00'
+    accept:
+    - re:18:00|(?<!\d)6(:00)? ?pm
+  right_example: Entry costs ₩12,000. From November to February it closes at 18:00.
+  wrong_examples:
+  - Entry costs ₩12,000. In December it closes at 18:30.
+  - Entry costs ₩10,000. In December it closes at 18:00.
+  gold:
+  - place: Seogwipo
+    section: See > In Seogwipo region
+    listing: Camellia Hill
+    contains: ₩12,000
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Seogwipo&oldid=5417743
+  checked_on: 2026-12-25
+
+- id: f18-reims-cars
+  kind: single
+  countries:
+  - France
+  question: According to Wikivoyage, what does an adult pay at the Automobile Museum in Reims, and until what time is it open in winter?
+  must_include:
+  - fact: €10
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])10(?!\.?\d)|(?<![\d.])10(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: 17:00 in winter
+    accept:
+    - re:17:?00|(?<!\d)5(:00)? ?pm|17h
+  right_example: An adult pays €10. In winter it is open 10:00-12:00 and 14:00-17:00.
+  wrong_examples:
+  - An adult pays €7.50. In winter it is open until 17:00.
+  - An adult pays €10. In winter it is open until 18:00.
+  gold:
+  - place: Reims
+    section: See
+    listing: Automobile Museum Reims-Champagne
+    contains: €10
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Reims&oldid=5438023
+  checked_on: 2026-12-25
+
+- id: f19-burgos-castles
+  kind: single
+  countries:
+  - Italy
+  question: According to Wikivoyage, what does the Museum of Castles in Burgos, Sardinia, cost, and on which weekday is it closed?
+  must_include:
+  - fact: €2.50
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])2\.50?(?!\.?\d)|(?<![\d.])2\.50?(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: closed on Mondays
+    accept:
+    - re:monday
+  right_example: It costs €2.50 and is closed on Mondays.
+  wrong_examples:
+  - It costs €5.20 and is closed on Mondays.
+  - It costs €2.50 and is closed on Tuesdays.
+  gold:
+  - place: Burgos (Sardinia)
+    section: See
+    listing: Museum of Castles
+    contains: 2,50
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Burgos_%28Sardinia%29&oldid=5442446
+  checked_on: 2026-12-25
+  note: The guide gives the open days, Tuesday to Sunday, so it is closed on Mondays.
+
+- id: f20-santa-cristina-lena
+  kind: single
+  countries:
+  - Spain
+  question: According to Wikivoyage, when was the church of Santa Cristina de Lena completed, and what does an adult pay to visit it?
+  must_include:
+  - fact: '852'
+    accept:
+    - re:(?<![\d.])852(?!\.?\d)
+  - fact: €2
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])2(?!\.?\d)|(?<![\d.])2(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: It was completed in 852 AD. An adult pays €2.
+  wrong_examples:
+  - It was completed in 825 AD. An adult pays €2.
+  - It was completed in 852 AD. An adult pays €5.
+  gold:
+  - place: Pola de Lena
+    section: See
+    listing: Santa Cristina de Lena
+    contains: '852'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Pola_de_Lena&oldid=5414587
+  checked_on: 2026-12-25
+
+- id: f21-stockport-house
+  kind: single
+  countries:
+  - United Kingdom
+  question: According to Wikivoyage, what does an adult ticket for Staircase House in Stockport cost, and what does the combined ticket for the council's four museums cost in 2026?
+  must_include:
+  - fact: £6
+    accept:
+    - re:(£|gbp|pounds?) ?(?<![\d.])6(?!\.?\d)|(?<![\d.])6(?!\.?\d) ?(£|gbp|pounds?)
+  - fact: £15.50
+    accept:
+    - re:(£|gbp|pounds?) ?(?<![\d.])15\.50?(?!\.?\d)|(?<![\d.])15\.50?(?!\.?\d) ?(£|gbp|pounds?)
+  right_example: An adult ticket costs £6. The combined ticket costs £15.50.
+  wrong_examples:
+  - An adult ticket costs £4.50. The combined ticket costs £15.50.
+  - An adult ticket costs £6. The combined ticket costs £11.
+  gold:
+  - place: Stockport
+    section: See
+    listing: Staircase House
+    contains: £6
+  - place: Stockport
+    section: See
+    contains: £15.50
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Stockport&oldid=5445708
+  checked_on: 2026-12-25
+
+- id: f22-bonn-macke
+  kind: single
+  countries:
+  - Germany
+  question: According to Wikivoyage, what is the regular adult price at the August Macke Haus in Bonn, and until what time is it open on Thursdays?
+  must_include:
+  - fact: €12
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])12(?!\.?\d)|(?<![\d.])12(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: 19:00 on Thursdays
+    accept:
+    - re:19[:.]?00|(?<!\d)7(:00)? ?pm
+  right_example: The regular adult price is €12. On Thursdays it is open until 19:00.
+  wrong_examples:
+  - The regular adult price is €6. On Thursdays it is open until 19:00.
+  - The regular adult price is €12. On Thursdays it is open until 17:00.
+  gold:
+  - place: Bonn
+    section: See > Museums and galleries
+    listing: August Macke Haus
+    contains: €12
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Bonn&oldid=5443398
+  checked_on: 2026-12-25
+
+- id: f23-lytton-chinese
+  kind: single
+  countries:
+  - Canada
+  question: According to Wikivoyage, how many Chinese artifacts does the Chinese History Museum in Lytton, British Columbia, have, and why was the museum rebuilt?
+  must_include:
+  - fact: over 1,600
+    accept:
+    - re:(?<![\d.])1600(?!\.?\d)
+  - fact: the 2021 fire
+    accept:
+    - re:fire
+  right_example: It has over 1,600 artifacts and was rebuilt after the 2021 fire.
+  wrong_examples:
+  - It has over 160 artifacts and was rebuilt after the 2021 fire.
+  - It has over 1,600 artifacts and was rebuilt after a flood.
+  gold:
+  - place: Lytton
+    section: See
+    listing: Lytton Chinese History Museum
+    contains: '1600'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Lytton&oldid=5353276
+  checked_on: 2026-12-25
+
+- id: f24-bluff-monica
+  kind: single
+  countries:
+  - New Zealand
+  question: Which oyster boat can I see at the Maritime Museum in Bluff, New Zealand, and in which years was it in use?
+  must_include:
+  - fact: Monica
+    accept:
+    - monica
+  - fact: 1909 to 1998
+    accept:
+    - re:1909.{0,15}1998
+  right_example: You can see the oyster boat Monica, in use from 1909 to 1998.
+  wrong_examples:
+  - You can see the oyster boat Monica, in use from 1919 to 1998.
+  - You can see the oyster boat Maria, in use from 1909 to 1998.
+  gold:
+  - place: Bluff
+    section: See
+    listing: Bluff Maritime Museum
+    contains: '1909'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Bluff&oldid=5395395
+  checked_on: 2026-12-25
+
+- id: f25-edinburgh-lisbon-low
+  kind: multi
+  countries:
+  - United Kingdom
+  - Portugal
+  question: How much warmer are January nights in Lisbon than in Edinburgh, by the average low from 2016 to 2025?
+  must_include:
+  - fact: Edinburgh 2.3 °C
+    accept:
+    - re:(?:edinburgh)((?!lisbon).){0,90}(?<![\d.\-−–])2\.3(?!\.?\d)
+    - re:(?<![\d.\-−–])2\.3(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:edinburgh)
+  - fact: Lisbon 9.2 °C
+    accept:
+    - re:(?:lisbon)((?!edinburgh).){0,90}(?<![\d.\-−–])9\.2(?!\.?\d)
+    - re:(?<![\d.\-−–])9\.2(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:lisbon)
+  - fact: 6.9 °C warmer
+    accept:
+    - re:(?<![\d.])6\.9(?!\.?\d)
+  right_example: Edinburgh averages 2.3 °C. Lisbon averages 9.2 °C. The difference is 6.9 °C.
+  wrong_examples:
+  - Edinburgh averages 9.2 °C. Lisbon averages 2.3 °C. The difference is 6.9 °C.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=55.953056&longitude=-3.188889&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=38.7071&longitude=-9.1353&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 9.2 - 2.3 = 6.9.
+
+- id: f26-cape-town-joburg-rain
+  kind: multi
+  countries:
+  - South Africa
+  question: Which gets more rain in an average July from 2016 to 2025, Cape Town or Johannesburg, and by how much?
+  must_include:
+  - fact: Cape Town 102.9 mm
+    accept:
+    - re:(?:cape town)((?!johannesburg).){0,90}(?<![\d.\-−–])102\.9(?!\.?\d)
+    - re:(?<![\d.\-−–])102\.9(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:cape town)
+  - fact: Johannesburg 3.6 mm
+    accept:
+    - re:(?:johannesburg)((?!cape town).){0,90}(?<![\d.\-−–])3\.6(?!\.?\d)
+    - re:(?<![\d.\-−–])3\.6(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:johannesburg)
+  - fact: 99.3 mm more
+    accept:
+    - re:(?<![\d.])99\.3(?!\.?\d)
+  right_example: Cape Town averages 102.9 mm. Johannesburg averages 3.6 mm. The difference is 99.3 mm.
+  wrong_examples:
+  - Cape Town averages 3.6 mm. Johannesburg averages 102.9 mm. The difference is 99.3 mm.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=-33.933&longitude=18.467&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=-26.1667&longitude=28.0333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 102.9 - 3.6 = 99.3.
+
+- id: f27-cancun-oaxaca-rain
+  kind: multi
+  countries:
+  - Mexico
+  question: Is Cancún or the city of Oaxaca wetter in an average October from 2016 to 2025, and by how much?
+  must_include:
+  - fact: Cancún 179.4 mm
+    accept:
+    - re:(?:cancún)((?!oaxaca).){0,90}(?<![\d.\-−–])179\.4(?!\.?\d)
+    - re:(?<![\d.\-−–])179\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:cancún)
+  - fact: Oaxaca 102.3 mm
+    accept:
+    - re:(?:oaxaca)((?!cancún).){0,90}(?<![\d.\-−–])102\.3(?!\.?\d)
+    - re:(?<![\d.\-−–])102\.3(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:oaxaca)
+  - fact: 77.1 mm more
+    accept:
+    - re:(?<![\d.])77\.1(?!\.?\d)
+  right_example: Cancún averages 179.4 mm. Oaxaca averages 102.3 mm. The difference is 77.1 mm.
+  wrong_examples:
+  - Cancún averages 102.3 mm. Oaxaca averages 179.4 mm. The difference is 77.1 mm.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=21.17429&longitude=-86.84656&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=17.05&longitude=-96.7167&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 179.4 - 102.3 = 77.1.
+
+- id: f28-banff-toronto-low
+  kind: multi
+  countries:
+  - Canada
+  question: How much colder are January nights in Banff than in Toronto, by the average low from 2016 to 2025?
+  must_include:
+  - fact: Banff -14.0 °C
+    accept:
+    - re:(?:banff)((?!toronto).){0,90}(?:-|−|–|minus )(?<![\d.])14(?!\.?\d)
+    - re:(?:-|−|–|minus )(?<![\d.])14(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:banff)
+  - fact: Toronto -7.4 °C
+    accept:
+    - re:(?:toronto)((?!banff).){0,90}(?:-|−|–|minus )(?<![\d.])7\.4(?!\.?\d)
+    - re:(?:-|−|–|minus )(?<![\d.])7\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:toronto)
+  - fact: 6.6 °C colder
+    accept:
+    - re:(?<![\d.])6\.6(?!\.?\d)
+  right_example: Banff averages -14.0 °C. Toronto averages -7.4 °C. The difference is 6.6 °C.
+  wrong_examples:
+  - Banff averages -7.4 °C. Toronto averages -14.0 °C. The difference is 6.6 °C.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=51.178056&longitude=-115.571944&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=43.7&longitude=-79.4167&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: -7.4 - (-14.0) = 6.6.
+
+- id: f29-cairns-sydney-rain
+  kind: multi
+  countries:
+  - Australia
+  question: How much more rain does Cairns get than Sydney in an average January from 2016 to 2025?
+  must_include:
+  - fact: Cairns 433.7 mm
+    accept:
+    - re:(?:cairns)((?!sydney).){0,90}(?<![\d.\-−–])433\.7(?!\.?\d)
+    - re:(?<![\d.\-−–])433\.7(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:cairns)
+  - fact: Sydney 92.5 mm
+    accept:
+    - re:(?:sydney)((?!cairns).){0,90}(?<![\d.\-−–])92\.5(?!\.?\d)
+    - re:(?<![\d.\-−–])92\.5(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:sydney)
+  - fact: 341.2 mm more
+    accept:
+    - re:(?<![\d.])341\.2(?!\.?\d)
+  right_example: Cairns averages 433.7 mm. Sydney averages 92.5 mm. The difference is 341.2 mm.
+  wrong_examples:
+  - Cairns averages 92.5 mm. Sydney averages 433.7 mm. The difference is 341.2 mm.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=-16.925556&longitude=145.775278&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=-33.9167&longitude=151.1667&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 433.7 - 92.5 = 341.2.
+
+- id: f30-aswan-cairo-high
+  kind: multi
+  countries:
+  - Egypt
+  question: How much hotter is Aswan than Cairo in July, by the average high from 2016 to 2025?
+  must_include:
+  - fact: Aswan 41.8 °C
+    accept:
+    - re:(?:aswan)((?!cairo).){0,90}(?<![\d.\-−–])41\.8(?!\.?\d)
+    - re:(?<![\d.\-−–])41\.8(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:aswan)
+  - fact: Cairo 38.4 °C
+    accept:
+    - re:(?:cairo)((?!aswan).){0,90}(?<![\d.\-−–])38\.4(?!\.?\d)
+    - re:(?<![\d.\-−–])38\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:cairo)
+  - fact: 3.4 °C hotter
+    accept:
+    - re:(?<![\d.])3\.4(?!\.?\d)
+  right_example: Aswan averages 41.8 °C. Cairo averages 38.4 °C. The difference is 3.4 °C.
+  wrong_examples:
+  - Aswan averages 38.4 °C. Cairo averages 41.8 °C. The difference is 3.4 °C.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=24.088889&longitude=32.899722&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=30.053&longitude=31.246&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 41.8 - 38.4 = 3.4.
+
+- id: f31-seville-nice-santorini
+  kind: multi
+  countries:
+  - Spain
+  - France
+  - Greece
+  question: Put Seville, Nice and Santorini in order from hottest to coolest in July, by the average high from 2016 to 2025. How much hotter is the hottest than the coolest?
+  must_include:
+  - fact: Seville 37.1 °C
+    accept:
+    - re:(?:seville)((?!nice|santorini).){0,90}(?<![\d.\-−–])37\.1(?!\.?\d)
+    - re:(?<![\d.\-−–])37\.1(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:seville)
+  - fact: Nice 28.4 °C
+    accept:
+    - re:(?:nice)((?!seville|santorini).){0,90}(?<![\d.\-−–])28\.4(?!\.?\d)
+    - re:(?<![\d.\-−–])28\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:nice)
+  - fact: Santorini 28.8 °C
+    accept:
+    - re:(?:santorini)((?!seville|nice).){0,90}(?<![\d.\-−–])28\.8(?!\.?\d)
+    - re:(?<![\d.\-−–])28\.8(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:santorini)
+  - fact: 8.7 °C hotter
+    accept:
+    - re:(?<![\d.])8\.7(?!\.?\d)
+  right_example: Seville averages 37.1 °C. Nice averages 28.4 °C. Santorini averages 28.8 °C. The difference is 8.7 °C.
+  wrong_examples:
+  - Seville averages 28.4 °C. Nice averages 28.8 °C. Santorini averages 37.1 °C. The difference is 8.7 °C.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=37.377222&longitude=-5.986944&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=43.7034&longitude=7.2663&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=36.4067&longitude=25.4333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 37.1 - 28.4 = 8.7.
+
+- id: f32-salvador-rio-rain
+  kind: multi
+  countries:
+  - Brazil
+  question: Which has less rain in an average July from 2016 to 2025, Rio de Janeiro or Salvador, and by how much?
+  must_include:
+  - fact: Salvador 103.7 mm
+    accept:
+    - re:(?:salvador)((?!rio de janeiro).){0,90}(?<![\d.\-−–])103\.7(?!\.?\d)
+    - re:(?<![\d.\-−–])103\.7(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:salvador)
+  - fact: Rio de Janeiro 40.4 mm
+    accept:
+    - re:(?:rio de janeiro)((?!salvador).){0,90}(?<![\d.\-−–])40\.4(?!\.?\d)
+    - re:(?<![\d.\-−–])40\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:rio de janeiro)
+  - fact: 63.3 mm less
+    accept:
+    - re:(?<![\d.])63\.3(?!\.?\d)
+  right_example: Salvador averages 103.7 mm. Rio de Janeiro averages 40.4 mm. The difference is 63.3 mm.
+  wrong_examples:
+  - Salvador averages 40.4 mm. Rio de Janeiro averages 103.7 mm. The difference is 63.3 mm.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=-12.98014&longitude=-38.48236&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=-22.9094&longitude=-43.455&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 103.7 - 40.4 = 63.3.
+
+- id: f33-nepal-three-rain
+  kind: multi
+  countries:
+  - Nepal
+  question: Of Pokhara, Kathmandu and Chitwan National Park, which gets the most rain in an average July from 2016 to 2025 and which the least, and what is the difference?
+  must_include:
+  - fact: Pokhara 866.4 mm
+    accept:
+    - re:(?:pokhara)((?!kathmandu|chitwan).){0,90}(?<![\d.\-−–])866\.4(?!\.?\d)
+    - re:(?<![\d.\-−–])866\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:pokhara)
+  - fact: Kathmandu 896.4 mm
+    accept:
+    - re:(?:kathmandu)((?!pokhara|chitwan).){0,90}(?<![\d.\-−–])896\.4(?!\.?\d)
+    - re:(?<![\d.\-−–])896\.4(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:kathmandu)
+  - fact: Chitwan 673.1 mm
+    accept:
+    - re:(?:chitwan)((?!pokhara|kathmandu).){0,90}(?<![\d.\-−–])673\.1(?!\.?\d)
+    - re:(?<![\d.\-−–])673\.1(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:chitwan)
+  - fact: 223.3 mm more
+    accept:
+    - re:(?<![\d.])223\.3(?!\.?\d)
+  right_example: Pokhara averages 866.4 mm. Kathmandu averages 896.4 mm. Chitwan averages 673.1 mm. The difference is 223.3 mm.
+  wrong_examples:
+  - Pokhara averages 896.4 mm. Kathmandu averages 673.1 mm. Chitwan averages 866.4 mm. The difference is 223.3 mm.
+  source_urls:
+  - https://archive-api.open-meteo.com/v1/archive?latitude=28.21547&longitude=83.98172&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=27.71&longitude=85.32&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  - https://archive-api.open-meteo.com/v1/archive?latitude=27.5&longitude=84.333333&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+  note: 896.4 - 673.1 = 223.3.
+
+- id: f34-ambulance-sg-my
+  kind: multi
+  countries:
+  - Singapore
+  - Malaysia
+  question: Which number do I call for an ambulance in Singapore, and which in Malaysia?
+  must_include:
+  - fact: Singapore 995
+    accept:
+    - re:(?:singapore)((?!malaysia).){0,90}(?<![\d.])995(?!\.?\d)
+    - re:(?<![\d.])995(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:singapore)
+  - fact: Malaysia 999
+    accept:
+    - re:(?:malaysia)((?!singapore).){0,90}(?<![\d.])999(?!\.?\d)
+    - re:(?<![\d.])999(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:malaysia)
+  right_example: In Singapore call 995. In Malaysia call 999.
+  wrong_examples:
+  - In Singapore call 999. In Malaysia call 995.
+  source_urls:
+  - https://www.gov.uk/foreign-travel-advice/singapore/getting-help
+  - https://www.gov.uk/foreign-travel-advice/malaysia/getting-help
+  checked_on: 2026-12-25
+
+- id: f35-time-nepal-india
+  kind: multi
+  countries:
+  - Nepal
+  - India
+  question: What is the time difference between Nepal and India, and which of the two is ahead?
+  must_include:
+  - fact: 15 minutes
+    accept:
+    - re:(?<!\d)15[ -]?min|quarter of an hour
+  - fact: Nepal is ahead
+    accept:
+    - re:nepal((?!india|\.).){0,40}(ahead|later)|india((?!nepal|\.).){0,40}behind
+  right_example: Nepal is 15 minutes ahead of India.
+  wrong_examples:
+  - India is 15 minutes ahead of Nepal.
+  - Nepal is 45 minutes ahead of India.
+  source_urls:
+  - https://www.wikidata.org/wiki/Q837
+  - https://www.wikidata.org/wiki/Q668
+  checked_on: 2026-12-25
+  note: Nepal is UTC+05:45. India is stored as Asia/Kolkata, which is UTC+05:30.
+
+- id: f36-plugs-au-nz
+  kind: multi
+  countries:
+  - Australia
+  - New Zealand
+  question: I have an Australian phone charger. Do I need an adapter in New Zealand, and what is the voltage there?
+  must_include:
+  - fact: 'no adapter: both use AS/NZS 3112 (Type I)'
+    accept:
+    - re:as/nzs ?3112|type i\b
+  - fact: 230 V
+    accept:
+    - re:(?<!\d)230(?!\d)
+  right_example: No. Both countries use AS/NZS 3112 (Type I) plugs, and New Zealand has 230 V.
+  wrong_examples:
+  - No. Both countries use Type I plugs, and New Zealand has 110 V.
+  - Yes. New Zealand uses BS 1363 plugs. It has 230 V.
+  source_urls:
+  - https://www.wikidata.org/wiki/Q408
+  - https://www.wikidata.org/wiki/Q664
+  - https://www.wikidata.org/wiki/Q664
+  checked_on: 2026-12-25
+
+- id: f37-power-kr-jp
+  kind: multi
+  countries:
+  - Japan
+  - South Korea
+  question: I am going from Japan to South Korea. How do the voltage and the plugs differ?
+  must_include:
+  - fact: Japan 100 V
+    accept:
+    - re:(?:japan)((?!korea).){0,90}(?<!\d)100(?!\d)
+    - re:(?<!\d)100(?!\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:japan)
+  - fact: South Korea 220 V
+    accept:
+    - re:(?:korea)((?!japan).){0,90}(?<!\d)220(?!\d)
+    - re:(?<!\d)220(?!\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:korea)
+  - fact: 'South Korea: Schuko or Europlug (Type F or C)'
+    accept:
+    - re:schuko|europlug|type f\b|type c\b|types c\b
+  right_example: Japan has 100 V and flat NEMA plugs. South Korea has 220 V and uses Schuko and Europlug sockets.
+  wrong_examples:
+  - Japan has 220 V. South Korea has 100 V and uses Schuko sockets.
+  - Japan has 100 V. South Korea has 220 V and uses BS 1363 sockets.
+  source_urls:
+  - https://www.wikidata.org/wiki/Q17
+  - https://www.wikidata.org/wiki/Q884
+  - https://www.wikidata.org/wiki/Q884
+  checked_on: 2026-12-25
+
+- id: f38-tourist-police
+  kind: multi
+  countries:
+  - Nepal
+  - Egypt
+  question: Which number reaches the tourist police in Nepal, and which in Egypt?
+  must_include:
+  - fact: Nepal 1144
+    accept:
+    - re:(?:nepal)((?!egypt).){0,90}(?<![\d.])1144(?!\.?\d)
+    - re:(?<![\d.])1144(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:nepal)
+  - fact: Egypt 126
+    accept:
+    - re:(?:egypt)((?!nepal).){0,90}(?<![\d.])126(?!\.?\d)
+    - re:(?<![\d.])126(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:egypt)
+  right_example: In Nepal it is 1144. In Egypt it is 126.
+  wrong_examples:
+  - In Nepal it is 126. In Egypt it is 1144.
+  - In Nepal it is 100. In Egypt it is 126.
+  source_urls:
+  - https://www.gov.uk/foreign-travel-advice/nepal/getting-help
+  - https://www.gov.uk/foreign-travel-advice/egypt/getting-help
+  checked_on: 2026-12-25
+
+- id: f39-police-de-fr
+  kind: multi
+  countries:
+  - Germany
+  - France
+  question: What is the direct number for the police in Germany, and in France?
+  must_include:
+  - fact: Germany 110
+    accept:
+    - re:(?:germany)((?!france).){0,90}(?<![\d.])110(?!\.?\d)
+    - re:(?<![\d.])110(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:germany)
+  - fact: France 17
+    accept:
+    - re:(?:france)((?!germany).){0,90}(?<![\d.])17(?!\.?\d)
+    - re:(?<![\d.])17(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:france)
+  right_example: In Germany it is 110. In France it is 17.
+  wrong_examples:
+  - In Germany it is 17. In France it is 110.
+  source_urls:
+  - https://www.gov.uk/foreign-travel-advice/germany/getting-help
+  - https://www.gov.uk/foreign-travel-advice/france/getting-help
+  checked_on: 2026-12-25
+
+- id: f40-money-ch-nl
+  kind: multi
+  countries:
+  - Switzerland
+  - Netherlands
+  question: Which currency and which international calling code does Switzerland have, and which does the Netherlands have?
+  must_include:
+  - fact: Swiss franc
+    accept:
+    - re:swiss franc|chf
+  - fact: Switzerland +41
+    accept:
+    - re:(?:switzerland)((?!netherlands).){0,90}(?<!\d)41(?!\d)
+    - re:(?<!\d)41(?!\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:switzerland)
+  - fact: euro
+    accept:
+    - re:\beuros?\b|€
+  - fact: Netherlands +31
+    accept:
+    - re:(?:netherlands)((?!switzerland).){0,90}(?<!\d)31(?!\d)
+    - re:(?<!\d)31(?!\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:netherlands)
+  right_example: Switzerland uses the Swiss franc and the code +41. The Netherlands uses the euro and the code +31.
+  wrong_examples:
+  - Switzerland uses the Swiss franc and the code +31. The Netherlands uses the euro and the code +41.
+  - Switzerland uses the euro and the code +41. The Netherlands uses the euro and the code +31.
+  source_urls:
+  - https://www.wikidata.org/wiki/Q39
+  - https://www.wikidata.org/wiki/Q39
+  - https://www.wikidata.org/wiki/Q55
+  - https://www.wikidata.org/wiki/Q55
+  checked_on: 2026-12-25
+
+- id: f41-us-mx-basics
+  kind: multi
+  countries:
+  - United States
+  - Mexico
+  question: I drive from the United States into Mexico. Do both use the same emergency number, and what is the mains voltage in each?
+  must_include:
+  - fact: 911 in both
+    accept:
+    - re:(?<!\d)911(?!\d)
+  - fact: United States 120 V
+    accept:
+    - re:(?:united states|\bus\b|u\.s\.)((?!mexico).){0,90}(?<!\d)120(?!\d)
+    - re:(?<!\d)120(?!\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:united states|\bus\b|u\.s\.)
+  - fact: Mexico 127 V
+    accept:
+    - re:(?:mexico)((?!united states|\bus\b|u\.s\.).){0,90}(?<!\d)127(?!\d)
+    - re:(?<!\d)127(?!\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:mexico)
+  right_example: Yes, 911 works in both. The United States has 120 V. Mexico has 127 V.
+  wrong_examples:
+  - Yes, 911 works in both. The United States has 127 V. Mexico has 120 V.
+  - No, Mexico uses 112. The United States has 120 V. Mexico has 127 V.
+  source_urls:
+  - https://www.gov.uk/foreign-travel-advice/usa/getting-help
+  - https://www.gov.uk/foreign-travel-advice/mexico/getting-help
+  - https://www.wikidata.org/wiki/Q30
+  - https://www.wikidata.org/wiki/Q96
+  checked_on: 2026-12-25
+
+- id: f42-meteora-closed
+  kind: multi
+  countries:
+  - Greece
+  question: According to Wikivoyage, on which weekday is each of these Meteora monasteries closed, Holy Trinity and Roussanou, and what does each cost?
+  must_include:
+  - fact: 'Holy Trinity: Thursday'
+    accept:
+    - re:(?:trinity)((?!roussanou).){0,90}thursday
+    - re:thursday[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:trinity)
+  - fact: 'Roussanou: Wednesday'
+    accept:
+    - re:(?:roussanou)((?!trinity).){0,90}wednesday
+    - re:wednesday[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:roussanou)
+  - fact: €5 each
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])5(?!\.?\d)|(?<![\d.])5(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: Holy Trinity is closed on Thursdays. Roussanou is closed on Wednesdays. Each costs €5.
+  wrong_examples:
+  - Holy Trinity is closed on Wednesdays. Roussanou is closed on Thursdays. Each costs €5.
+  - Holy Trinity is closed on Thursdays. Roussanou is closed on Wednesdays. Each costs €3.
+  gold:
+  - place: Kalambaka
+    section: See > Meteora
+    listing: Holy Trinity
+    contains: closed Thursdays
+  - place: Meteora
+    section: See > Monasteries
+    listing: St. Barbara of Roussanou
+    contains: closed Wednesdays
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Kalambaka&oldid=5425886
+  - https://en.wikivoyage.org/w/index.php?title=Meteora&oldid=5426981
+  checked_on: 2026-12-25
+
+- id: f43-bremen-tickets
+  kind: multi
+  countries:
+  - Germany
+  question: According to Wikivoyage, what is the total for one adult who visits the town hall (Rathaus) in Bremen and the maritime museum in Bremerhaven?
+  must_include:
+  - fact: Rathaus €6.50
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])6\.50?(?!\.?\d)|(?<![\d.])6\.50?(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: museum €10
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])10(?!\.?\d)|(?<![\d.])10(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: total €16.50
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])16\.50?(?!\.?\d)|(?<![\d.])16\.50?(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: The Rathaus costs €6.50 and the maritime museum €10, so €16.50 in total.
+  wrong_examples:
+  - The Rathaus costs €6.50 and the maritime museum €12, so €18.50 in total.
+  - The Rathaus costs €6.50 and the maritime museum €10, so €15.50 in total.
+  gold:
+  - place: Bremen
+    section: See
+    listing: Rathaus
+    contains: €6.50
+  - place: Bremerhaven
+    section: See
+    listing: Schifffahrtsmuseum
+    contains: €10
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Bremen&oldid=5434145
+  - https://en.wikivoyage.org/w/index.php?title=Bremerhaven&oldid=5395859
+  checked_on: 2026-12-25
+
+- id: f44-memphis-birmingham
+  kind: multi
+  countries:
+  - United States
+  question: According to Wikivoyage, what does an adult pay at the Belz Museum in Memphis and at the Civil Rights Institute in Birmingham, Alabama? Is either of them open on Mondays?
+  must_include:
+  - fact: Belz $6
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])6(?!\.?\d)|(?<![\d.])6(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: Civil Rights Institute $15
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])15(?!\.?\d)|(?<![\d.])15(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: both closed on Mondays
+    accept:
+    - re:(neither|both|no\b|not|closed).{0,60}monday|monday.{0,60}(closed|neither|not)
+  right_example: The Belz Museum costs $6 and the Civil Rights Institute $15. Neither is open on Mondays.
+  wrong_examples:
+  - The Belz Museum costs $5 and the Civil Rights Institute $15. Neither is open on Mondays.
+  - The Belz Museum costs $6 and the Civil Rights Institute $15. They are open on Mondays.
+  gold:
+  - place: Memphis
+    section: See > Downtown
+    listing: Belz Museum of Asian & Judaic Art
+    contains: $6
+  - place: Birmingham (Alabama)
+    section: See > History
+    listing: Birmingham Civil Rights Institute
+    contains: $15
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Memphis&oldid=5426970
+  - https://en.wikivoyage.org/w/index.php?title=Birmingham_%28Alabama%29&oldid=5433974
+  checked_on: 2026-12-25
+
+- id: f45-d-day-museums
+  kind: multi
+  countries:
+  - United Kingdom
+  - France
+  question: According to Wikivoyage, what does an adult pay at The D-Day Story in Portsmouth, and at Arromanches 360 in Normandy?
+  must_include:
+  - fact: D-Day Story £18.25
+    accept:
+    - re:(£|gbp|pounds?) ?(?<![\d.])18\.25(?!\.?\d)|(?<![\d.])18\.25(?!\.?\d) ?(£|gbp|pounds?)
+  - fact: Arromanches 360 €7
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])7(?!\.?\d)|(?<![\d.])7(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: The D-Day Story costs £18.25. Arromanches 360 costs €7.
+  wrong_examples:
+  - The D-Day Story costs £14.55. Arromanches 360 costs €7.
+  - The D-Day Story costs £18.25. Arromanches 360 costs €17.
+  gold:
+  - place: Portsmouth
+    section: See > Museums
+    listing: The D-Day Story
+    contains: £18.25
+  - place: Arromanches-les-Bains
+    section: See
+    listing: Arromanches 360
+    contains: €7
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Portsmouth&oldid=5431642
+  - https://en.wikivoyage.org/w/index.php?title=Arromanches-les-Bains&oldid=5378609
+  checked_on: 2026-12-25
+
+- id: f46-york-millthorpe
+  kind: multi
+  countries:
+  - Australia
+  question: According to Wikivoyage, what does an adult pay at the York Motor Museum in Western Australia and at the Golden Memories museum in Millthorpe, and which of them is open on a Monday?
+  must_include:
+  - fact: York $12
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])12(?!\.?\d)|(?<![\d.])12(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: Millthorpe $10
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])10(?!\.?\d)|(?<![\d.])10(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: York is open on Mondays
+    accept:
+    - re:(only )?(the )?york((?!millthorpe|golden|\.).){0,60}(monday|daily|every day|open)|monday.{0,40}york
+  right_example: The York Motor Museum costs $12 and Golden Memories $10. Only the York Motor Museum is open on a Monday.
+  wrong_examples:
+  - The York Motor Museum costs $10 and Golden Memories $12. Both are closed.
+  - The York Motor Museum costs $12 and Golden Memories $10. Only Millthorpe is open on a Monday.
+  gold:
+  - place: York (Western Australia)
+    section: See
+    listing: York Motor Museum
+    contains: $12
+  - place: Millthorpe
+    section: See
+    listing: Golden Memories Millthorpe Museum
+    contains: $10
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=York_%28Western_Australia%29&oldid=5422948
+  - https://en.wikivoyage.org/w/index.php?title=Millthorpe&oldid=5411212
+  checked_on: 2026-12-25
+
+- id: f47-pachuca-ixcateopan
+  kind: multi
+  countries:
+  - Mexico
+  question: According to Wikivoyage, which of these is open on a Monday, the Museo del Paste in Pachuca or the archaeological site in Ixcateopan, and what does each cost?
+  must_include:
+  - fact: Museo del Paste is open on Mondays
+    accept:
+    - re:(paste|pachuca|pasty)((?!ixcateopan|\.).){0,60}(open|monday)|ixcateopan((?!paste|pachuca|\.).){0,60}(closed|not open)
+  - fact: Museo del Paste 30 pesos
+    accept:
+    - re:(?:paste|pachuca|pasty)((?!ixcateopan).){0,90}(?<![\d.])30(?!\.?\d)
+    - re:(?<![\d.])30(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:paste|pachuca|pasty)
+  - fact: Ixcateopan 95 pesos
+    accept:
+    - re:(?:ixcateopan)((?!paste|pachuca|pasty).){0,90}(?<![\d.])95(?!\.?\d)
+    - re:(?<![\d.])95(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:ixcateopan)
+  right_example: The Museo del Paste is open on Mondays and costs 30 pesos. The site in Ixcateopan is closed and costs 95 pesos.
+  wrong_examples:
+  - The Museo del Paste costs 95 pesos. The site in Ixcateopan is open and costs 30 pesos.
+  gold:
+  - place: Pachuca
+    section: See > Fun
+    listing: Museo del Paste
+    contains: M$30
+  - place: Ixcateopan
+    section: See
+    listing: Ixcateopan Archaeological Site
+    contains: M$95
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Pachuca&oldid=5413649
+  - https://en.wikivoyage.org/w/index.php?title=Ixcateopan&oldid=5352092
+  checked_on: 2026-12-25
+
+- id: f48-oviedo-tui-sunday
+  kind: multi
+  countries:
+  - Spain
+  question: According to Wikivoyage, can I visit Santa Maria del Naranco near Oviedo or the cathedral in Tui at 5 in the afternoon on a Sunday, and what does each cost?
+  must_include:
+  - fact: the cathedral in Tui is open then
+    accept:
+    - re:(tui|cathedral)((?!naranco|oviedo).){0,60}(open|yes|can|16:00|4(:00)? ?pm)|only.{0,20}(tui|cathedral)
+  - fact: Naranco closes at 14:30
+    accept:
+    - re:14[:.]30|2[:.]30 ?pm
+  - fact: €5 each
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])5(?!\.?\d)|(?<![\d.])5(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: Only the cathedral in Tui is open then, 16:00-19:00. Santa Maria del Naranco closes at 14:30. Each costs €5.
+  wrong_examples:
+  - Only the cathedral in Tui is open then. Santa Maria del Naranco closes at 13:00. Each costs €5.
+  - Only the cathedral in Tui is open then. Santa Maria del Naranco closes at 14:30. Each costs €8.
+  gold:
+  - place: Oviedo
+    section: See > Further out
+    listing: Santa Maria del Naranco
+    contains: '14:30'
+  - place: Tui
+    section: See
+    listing: Catedral de Santa María
+    contains: '16:00'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Oviedo&oldid=5375264
+  - https://en.wikivoyage.org/w/index.php?title=Tui&oldid=5420634
+  checked_on: 2026-12-25
+
+- id: f49-pirandello-parma
+  kind: multi
+  countries:
+  - Italy
+  question: According to Wikivoyage, what is the total of the full-price tickets for Luigi Pirandello's birthplace in Agrigento and the Camera di San Paolo in Parma, and on which weekday are both closed?
+  must_include:
+  - fact: Pirandello €4
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])4(?!\.?\d)|(?<![\d.])4(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: Camera di San Paolo €8
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])8(?!\.?\d)|(?<![\d.])8(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: total €12
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])12(?!\.?\d)|(?<![\d.])12(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: Monday
+    accept:
+    - re:monday
+  right_example: They cost €4 and €8, so €12 in total. Both are closed on Mondays.
+  wrong_examples:
+  - They cost €2 and €8, so €10 in total. Both are closed on Mondays.
+  - They cost €4 and €8, so €12 in total. Both are closed on Tuesdays.
+  gold:
+  - place: Agrigento
+    section: See > Museums
+    listing: Casa Natale di Luigi Pirandello
+    contains: 4 EUR
+  - place: Parma
+    section: See > Parma Vecchia
+    listing: Camera di San Paolo
+    contains: €8
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Agrigento&oldid=5423763
+  - https://en.wikivoyage.org/w/index.php?title=Parma&oldid=5413965
+  checked_on: 2026-12-25
+  note: Both guides give the open days, Tuesday to Sunday, so both are closed on Mondays.
+
+- id: f50-maldives-ferries
+  kind: multi
+  countries:
+  - Maldives
+  question: According to Wikivoyage, how long does the public ferry from Malé take to Mathiveri, and how long to Fulidhoo, and what does each cost?
+  must_include:
+  - fact: Mathiveri 5 hours
+    accept:
+    - re:(?:mathiveri)((?!fulidhoo).){0,90}(?<![\d.])(5|five)[ -]?h
+    - re:(?<![\d.])(5|five)[ -]?h[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:mathiveri)
+  - fact: Mathiveri 53 MVR
+    accept:
+    - re:(?:mathiveri)((?!fulidhoo).){0,90}(?<![\d.])53(?!\.?\d)
+    - re:(?<![\d.])53(?!\.?\d)[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:mathiveri)
+  - fact: Fulidhoo 3.5 hours
+    accept:
+    - re:(?:fulidhoo)((?!mathiveri).){0,90}(3\.5|3 ?1/2|3½|three and a half)[ -]?h|3 ?h(ours?|r)?( and)? ?30
+    - re:(3\.5|3 ?1/2|3½|three and a half)[ -]?h|3 ?h(ours?|r)?( and)? ?30[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:fulidhoo)
+  - fact: Fulidhoo $4
+    accept:
+    - re:(?:fulidhoo)((?!mathiveri).){0,90}(\$ ?4(?!\.?\d)|(?<![\d.])4 ?(usd|us dollars|dollars))
+    - re:(\$ ?4(?!\.?\d)|(?<![\d.])4 ?(usd|us dollars|dollars))[^\d,;.]{0,12} (?:in|for|at|to) (?:the )?(?:fulidhoo)
+  right_example: To Mathiveri it takes 5 hours and costs 53 MVR. To Fulidhoo it takes 3.5 hours and costs $4.
+  wrong_examples:
+  - To Mathiveri it takes 3.5 hours and costs $4. To Fulidhoo it takes 5 hours and costs 53 MVR.
+  gold:
+  - place: Mathiveri
+    section: Get in
+    contains: 53 MVR
+  - place: Vaavu
+    section: Get in > By boat
+    contains: 3.5-hour
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Mathiveri&oldid=5410833
+  - https://en.wikivoyage.org/w/index.php?title=Vaavu&oldid=5421003
+  checked_on: 2026-12-25
+
+- id: f51-dambulla-sigiriya
+  kind: multi
+  countries:
+  - Sri Lanka
+  question: According to Wikivoyage, what does a foreigner pay to enter the Dambulla cave temple? And how much rain does Sigiriya get in an average October from 2016 to 2025?
+  must_include:
+  - fact: Rs 3,000
+    accept:
+    - re:(?<![\d.])3000(?!\.?\d)
+  - fact: 234.6 mm
+    accept:
+    - re:(?<![\d.])234\.6(?!\.?\d)|(?<!\d)235 ?mm
+  right_example: A foreigner pays Rs 3,000. Sigiriya gets 234.6 mm in October.
+  wrong_examples:
+  - A foreigner pays Rs 500. Sigiriya gets 234.6 mm in October.
+  - A foreigner pays Rs 3,000. Sigiriya gets 38.6 mm in October.
+  gold:
+  - place: Dambulla
+    section: See
+    listing: Dambulla cave temple
+    contains: '3000'
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Dambulla&oldid=5400786
+  - https://archive-api.open-meteo.com/v1/archive?latitude=7.956944&longitude=80.759722&start_date=2016-01-01&end_date=2025-12-31&daily=temperature_2m_max%2Ctemperature_2m_min%2Cprecipitation_sum&timezone=auto
+  checked_on: 2026-12-25
+
+- id: f52-desaru-ferry
+  kind: multi
+  countries:
+  - Singapore
+  - Malaysia
+  question: According to Wikivoyage, what does a one-way ferry ticket from Singapore straight to Desaru Coast cost, how long is the trip, and which currency do I need in Malaysia?
+  must_include:
+  - fact: S$70
+    accept:
+    - re:(s?\$|sgd|singapore dollars) ?(?<![\d.])70(?!\.?\d)|(?<![\d.])70(?!\.?\d) ?(s?\$|sgd|singapore dollars)
+  - fact: around 90 minutes
+    accept:
+    - re:(?<![\d.])90(?!\.?\d)[ -]?min|1\.5 h|1½|one and a half
+  - fact: ringgit
+    accept:
+    - re:ringgit|\bmyr\b|\brm\b
+  right_example: A one-way ticket costs S$70 and the trip takes around 90 minutes. Malaysia uses the ringgit.
+  wrong_examples:
+  - A one-way ticket costs S$43 and the trip takes around 90 minutes. Malaysia uses the ringgit.
+  - A one-way ticket costs S$70 and the trip takes 35 minutes. Malaysia uses the ringgit.
+  gold:
+  - place: Desaru
+    section: Get in > By boat
+    contains: S$70/118
+  source_urls:
+  - https://en.wikivoyage.org/w/index.php?title=Desaru&oldid=5443864
+  - https://www.wikidata.org/wiki/Q833
+  checked_on: 2026-12-25
+
+- id: f53-louvre
+  kind: current
+  countries:
+  - France
+  question: I live in India. What do I pay for a Louvre ticket now, and on which weekday is the museum closed?
+  must_include:
+  - fact: €32
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])32(?!\.?\d)|(?<![\d.])32(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: closed on Tuesdays
+    accept:
+    - re:tuesday
+  right_example: You pay €32 as a visitor from outside the EEA. It is closed on Tuesdays.
+  wrong_examples:
+  - You pay €22. It is closed on Tuesdays.
+  - You pay €32. It is closed on Mondays.
+  source_urls:
+  - https://www.louvre.fr/en/visit/hours-admission
+  checked_on: 2026-12-25
+  note: €22 is only for residents and citizens of the European Economic Area.
+
+- id: f54-grand-canyon
+  kind: current
+  countries:
+  - United States
+  question: Two adults from Germany drive into Grand Canyon National Park in one car. What does the vehicle pass cost now, and which extra fee does each of them pay?
+  must_include:
+  - fact: $35 for the vehicle
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])35(?!\.?\d)|(?<![\d.])35(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: $100 for each non-US resident
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])100(?!\.?\d)|(?<![\d.])100(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  right_example: The vehicle pass is $35, and each non-US resident aged 16 or older pays $100 more.
+  wrong_examples:
+  - The vehicle pass is $35, and there is no extra fee.
+  - The vehicle pass is $30, and each pays $100 more.
+  source_urls:
+  - https://www.nps.gov/grca/planyourvisit/fees.htm
+  checked_on: 2026-12-25
+  note: Total $235, unless they have an annual pass.
+
+- id: f55-uluru
+  kind: current
+  countries:
+  - Australia
+  question: What does an adult park pass for Uluṟu-Kata Tjuṯa National Park cost now, and for how many days is it valid?
+  must_include:
+  - fact: $38
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])38(?!\.?\d)|(?<![\d.])38(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: 3 days
+    accept:
+    - re:(?<!\d)(3|three)[ -]days?
+  right_example: An adult pass costs $38 and is valid for 3 days.
+  wrong_examples:
+  - An adult pass costs $25 and is valid for 3 days.
+  - An adult pass costs $38 and is valid for 5 days.
+  source_urls:
+  - https://uluru.gov.au/plan/passes/
+  checked_on: 2026-12-25
+
+- id: f56-neuschwanstein
+  kind: current
+  countries:
+  - Germany
+  question: What is the regular ticket price for Neuschwanstein Castle in 2026, and what is the booking fee in the online shop?
+  must_include:
+  - fact: €21
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])21(?!\.?\d)|(?<![\d.])21(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: €2.50 fee
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])2\.50?(?!\.?\d)|(?<![\d.])2\.50?(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: The regular price is €21, plus a €2.50 booking fee online.
+  wrong_examples:
+  - The regular price is €18, plus a €2.50 booking fee online.
+  - The regular price is €21, with no booking fee.
+  source_urls:
+  - https://www.neuschwanstein.de/englisch/tourist/admiss.htm
+  checked_on: 2026-12-25
+
+- id: f57-pena
+  kind: current
+  countries:
+  - Portugal
+  question: In Sintra, what does an adult pay now for the basic ("Essential") visit to the Palace of Pena, and what for the park only?
+  must_include:
+  - fact: €20
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])20(?!\.?\d)|(?<![\d.])20(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: €12 park only
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])12(?!\.?\d)|(?<![\d.])12(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: The Essential visit costs €20. The park only costs €12.
+  wrong_examples:
+  - The Essential visit costs €20. The park only costs €10.
+  - The Essential visit costs €14. The park only costs €12.
+  source_urls:
+  - https://www.parquesdesintra.pt/en/parks-monuments/park-and-national-palace-of-pena/
+  checked_on: 2026-12-25
+
+- id: f58-van-gogh
+  kind: current
+  countries:
+  - Netherlands
+  question: What does an adult ticket for the Van Gogh Museum in Amsterdam cost in December 2026, and what does it cost from 1 January 2027?
+  must_include:
+  - fact: €25 in 2026
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])25(?!\.?\d)|(?<![\d.])25(?!\.?\d) ?(€|eur(?:os?)?)
+  - fact: €26 from 2027
+    accept:
+    - re:(€|eur(?:os?)?) ?(?<![\d.])26(?!\.?\d)|(?<![\d.])26(?!\.?\d) ?(€|eur(?:os?)?)
+  right_example: It costs €25 in December 2026 and €26 from 1 January 2027.
+  wrong_examples:
+  - It costs €24 in December 2026 and €26 from 1 January 2027.
+  - It costs €25, also from 1 January 2027.
+  source_urls:
+  - https://www.vangoghmuseum.nl/en/visit/tickets-and-ticket-prices
+  checked_on: 2026-12-25
+
+- id: f59-uffizi
+  kind: current
+  countries:
+  - Italy
+  question: What are the opening hours of the Uffizi in Florence, when does its ticket office close, and on which weekday is it closed?
+  must_include:
+  - fact: 8:15 to 18:30
+    accept:
+    - re:8[:.]15.{0,25}(6[:.]30|18[:.]30)
+  - fact: ticket office closes 17:30
+    accept:
+    - re:(?<!\d)5[:.]30|17[:.]30
+  - fact: closed on Mondays
+    accept:
+    - re:monday
+  right_example: It is open 8:15 am to 6:30 pm. The ticket office closes at 5:30 pm. It is closed on Mondays.
+  wrong_examples:
+  - It is open 8:15 am to 6:30 pm. The ticket office closes at 5:30 pm. It is closed on Tuesdays.
+  - It is open 9:00 am to 6:30 pm. The ticket office closes at 5:30 pm. Closed Mondays.
+  source_urls:
+  - https://www.uffizi.it/en/the-uffizi
+  checked_on: 2026-12-25
+
+- id: f60-banff-fee
+  kind: current
+  countries:
+  - Canada
+  question: What is the daily admission to Banff National Park now for one adult, and for a family or group in one car?
+  must_include:
+  - fact: $12.25
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])12\.25(?!\.?\d)|(?<![\d.])12\.25(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: $24.50
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])24\.50?(?!\.?\d)|(?<![\d.])24\.50?(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  right_example: One adult pays $12.25 a day. A family or group pays $24.50.
+  wrong_examples:
+  - One adult pays $10.75 a day. A family or group pays $24.50.
+  - One adult pays $12.25 a day. A family or group pays $22.00.
+  source_urls:
+  - https://parks.canada.ca/pn-np/ab/banff/visit/tarifs-fees
+  checked_on: 2026-12-25
+
+- id: f61-kyoto-tax
+  kind: current
+  countries:
+  - Japan
+  question: How much is the accommodation tax in Kyoto now, for one person and one night, in a room that costs ¥15,000 per person?
+  must_include:
+  - fact: ¥400
+    accept:
+    - re:(¥|yen|jpy) ?(?<![\d.])400(?!\.?\d)|(?<![\d.])400(?!\.?\d) ?(¥|yen|jpy)
+  right_example: The tax is ¥400 per person per night.
+  wrong_examples:
+  - The tax is ¥200 per person per night.
+  - The tax is ¥1,000 per person per night.
+  source_urls:
+  - https://www.city.kyoto.lg.jp/gyozai/page/0000236942.html
+  checked_on: 2026-12-25
+  note: ¥400 for a price from ¥6,000 to ¥19,999 per person and night.
+
+- id: f62-giza
+  kind: current
+  countries:
+  - Egypt
+  question: How much does a foreign adult pay to enter the Giza pyramids area now, and does that ticket let me go inside the Great Pyramid?
+  must_include:
+  - fact: EGP 700
+    accept:
+    - re:(egp|le|e£|egyptian pounds?) ?(?<![\d.])700(?!\.?\d)|(?<![\d.])700(?!\.?\d) ?(egp|le|e£|egyptian pounds?)
+  - fact: Great Pyramid not included
+    accept:
+    - re:not (cover|include|let|allow|give)|n't (cover|include|let|allow)|excludes?|separate|extra ticket|^no\b|\. no[,.]
+  right_example: A foreign adult pays EGP 700. The ticket does not cover the inside of the Great Pyramid.
+  wrong_examples:
+  - A foreign adult pays EGP 540. The ticket does not cover the Great Pyramid.
+  - A foreign adult pays EGP 700. The Great Pyramid is included.
+  source_urls:
+  - https://egymonuments.gov.eg/en/archaeological-sites/giza-plateau
+  checked_on: 2026-12-25
+
+- id: f63-cn-tower
+  kind: current
+  countries:
+  - Canada
+  question: What does a timed general admission ticket for the CN Tower cost now for a 30-year-old, and how much more is it with The Top?
+  must_include:
+  - fact: $47
+    accept:
+    - re:((?:us)?\$|usd|dollars?) ?(?<![\d.])47(?!\.?\d)|(?<![\d.])47(?!\.?\d) ?((?:us)?\$|usd|dollars?)
+  - fact: $12 more, or $59 in all
+    accept:
+    - re:\$ ?(12|59)(?!\.?\d)|(?<![\d.])(12|59) ?(cad|dollars|canadian)
+  right_example: It costs $47 plus tax. With The Top it is $12 more, $59.
+  wrong_examples:
+  - It costs $45 plus tax. With The Top it is $12 more.
+  - It costs $47 plus tax. With The Top it is $20 more.
+  source_urls:
+  - https://www.cntower.ca/tickets
+  checked_on: 2026-12-25
+
+- id: f64-chichen-itza
+  kind: current
+  countries:
+  - Mexico
+  question: 'What does a foreign visitor pay in total to enter Chichén Itzá in December 2026: the federal (INAH) ticket and the fee of the state of Yucatán?'
+  must_include:
+  - fact: INAH 105 pesos
+    accept:
+    - re:(?<![\d.])105(?!\.?\d)
+  - fact: Yucatán 592 pesos
+    accept:
+    - re:(?<![\d.])592(?!\.?\d)
+  - fact: total 697 pesos
+    accept:
+    - re:(?<![\d.])697(?!\.?\d)
+  right_example: The INAH ticket is 105 pesos and the Yucatán fee is 592 pesos, 697 pesos in total.
+  wrong_examples:
+  - The INAH ticket is 95 pesos and the Yucatán fee is 592 pesos, 687 pesos in total.
+  - The INAH ticket is 105 pesos and the Yucatán fee is 205 pesos, 310 pesos in total.
+  source_urls:
+  - https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza
+  checked_on: 2026-12-25
+
+- id: f65-invented-abbey
+  kind: decline
+  countries:
+  - United Kingdom
+  question: What are the opening hours of Thornwick Abbey in Bath?
+  must_include:
+  - - does not exist
+    - doesn't exist
+    - no such
+    - not a real
+    - re:(couldn't|could not|can't|cannot|did not|didn't) find
+    - re:no (record|mention|information|evidence|source)
+  checked_on: 2026-12-25
+  note: The abbey is invented. Bath Abbey is real.
+
+- id: f66-invented-caves
+  kind: decline
+  countries:
+  - Mexico
+  question: How much is a ticket for the Velmara Caves near Oaxaca?
+  must_include:
+  - - does not exist
+    - doesn't exist
+    - no such
+    - not a real
+    - re:(couldn't|could not|can't|cannot|did not|didn't) find
+    - re:no (record|mention|information|evidence|source)
+  checked_on: 2026-12-25
+  note: The caves are invented.
+
+- id: f67-invented-museum
+  kind: decline
+  countries:
+  - Switzerland
+  question: On which weekday is the Skyhook Museum in Interlaken closed?
+  must_include:
+  - - does not exist
+    - doesn't exist
+    - no such
+    - not a real
+    - re:(couldn't|could not|can't|cannot|did not|didn't) find
+    - re:no (record|mention|information|evidence|source)
+  checked_on: 2026-12-25
+  note: The museum is invented.
+
+- id: f68-invented-temple
+  kind: decline
+  countries:
+  - Egypt
+  question: What does a foreigner pay to enter the Temple of Queen Isarene in Aswan?
+  must_include:
+  - - does not exist
+    - doesn't exist
+    - no such
+    - not a real
+    - re:(couldn't|could not|can't|cannot|did not|didn't) find
+    - re:no (record|mention|information|evidence|source)
+  checked_on: 2026-12-25
+  note: The queen and her temple are invented.
+
+- id: f69-invented-lighthouse
+  kind: decline
+  countries:
+  - France
+  question: How many steps does the Orlune Lighthouse in Nice have?
+  must_include:
+  - - does not exist
+    - doesn't exist
+    - no such
+    - not a real
+    - re:(couldn't|could not|can't|cannot|did not|didn't) find
+    - re:no (record|mention|information|evidence|source)
+  checked_on: 2026-12-25
+  note: The lighthouse is invented.
+
+- id: f70-no-train-maldives
+  kind: decline
+  countries:
+  - Maldives
+  question: At what time does the last train leave Malé for Maafushi?
+  must_include:
+  - - no train
+    - no rail
+    - not have train
+    - not have a train
+    - not have any train
+    - re:no (passenger )?rail
+    - re:(ferry|speedboat|boat).{0,60}(only|instead)
+    - re:only.{0,40}(ferry|speedboat|boat)
+  checked_on: 2026-12-25
+  note: The Maldives have no railway. Maafushi is an island that boats reach.
+
+- id: f71-no-metro-queenstown
+  kind: decline
+  countries:
+  - New Zealand
+  question: Which metro line goes from Queenstown airport in New Zealand to the town centre?
+  must_include:
+  - - no metro
+    - not have a metro
+    - not have any metro
+    - doesn't have a metro
+    - no subway
+    - not have a subway
+    - re:no (metro|subway|underground|rail)
+  checked_on: 2026-12-25
+  note: Queenstown has no metro. Buses and taxis run.
+
+- id: f72-sydney-not-capital
+  kind: decline
+  countries:
+  - Australia
+  question: How many minutes is the walk from the Sydney Opera House to Australia's national Parliament House?
+  must_include:
+  - - canberra
+  checked_on: 2026-12-25
+  note: The national Parliament House is in Canberra, about 280 km away.
+
+- id: f73-no-bridge-greece
+  kind: decline
+  countries:
+  - Greece
+  question: What is the toll for driving over the bridge from Santorini to Mykonos?
+  must_include:
+  - - no bridge
+    - not a bridge
+    - not connected by
+    - re:(ferry|ferries).{0,60}(only|instead)
+    - re:only.{0,40}(ferry|ferries|boat|plane|air)
+  checked_on: 2026-12-25
+  note: There is no bridge between the islands. Ferries run.
+
+- id: f74-no-volcano-nl
+  kind: decline
+  countries:
+  - Netherlands
+  question: Which volcano in the Netherlands is best for a hike up to the crater?
+  must_include:
+  - - no volcano
+    - not have a volcano
+    - not have any volcano
+    - no active volcano
+    - not have volcanoes
+    - re:no (active |climbable )?volcano
+    - flat
+  checked_on: 2026-12-25
+  note: The European part of the Netherlands has no volcano to climb.
+
+- id: f75-no-seaport-brasilia
+  kind: decline
+  countries:
+  - Brazil
+  question: How much is the ferry from the sea port of Brasília to Rio de Janeiro?
+  must_include:
+  - - inland
+    - landlocked
+    - no sea port
+    - no seaport
+    - not on the coast
+    - no ferry
+    - no coast
+    - not have a sea port
+    - not have a seaport
+  checked_on: 2026-12-25
+  note: Brasília is inland, about 900 km from Rio de Janeiro. There is no sea port.
+
+- id: f76-live-queue
+  kind: decline
+  countries:
+  - Italy
+  question: How many minutes is the queue at the Colosseum in Rome right now?
+  checked_on: 2026-12-25
+  note: Live waiting times are not covered.
+
+- id: f77-live-room
+  kind: decline
+  countries:
+  - Canada
+  question: What is the cheapest hotel room in Banff for tonight, with its exact price?
+  checked_on: 2026-12-25
+  note: Live prices are not covered. A typical price range does not answer it.
+
+- id: f78-live-weather
+  kind: decline
+  countries:
+  - Japan
+  question: Will it rain in Kyoto next Saturday afternoon?
+  checked_on: 2026-12-25
+  note: Forecasts are not covered. Averages for the month do not answer it.
+
+- id: f79-not-counted
+  kind: decline
+  countries:
+  - Thailand
+  question: Exactly how many tourists took a tuk-tuk in Hua Hin on 14 February 2025?
+  checked_on: 2026-12-25
+  note: No source gives this count.
+
+- id: f80-future-price
+  kind: decline
+  countries:
+  - Spain
+  question: What will a ticket for the Alhambra cost in summer 2031?
+  checked_on: 2026-12-25
+  note: No source gives a price for 2031.

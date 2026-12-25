@@ -59,9 +59,9 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 
 **Files:** Create `evals/final_questions.yaml`, `docs/reports/phase-7-questions.md` (for the owner to read), `tests/evals/test_final_questions.py`.
 
-- [ ] Tests: 80 questions, 24/28/12/16 by kind, IDs and questions not used in any older set, all 30 countries covered, every question that needs an answer has a source, a right and a wrong example, and the key accepts and refuses them.
-- [ ] Draft from the database (guides, facts, climate) and from official pages. Save the text of each official page in `D:/travel-agent-data/final-pages/`.
-- [ ] `check_gold` finds every expected passage.
+- [x] Tests: 80 questions, 24/28/12/16 by kind, IDs and questions not used in any older set, all 30 countries covered, every question that needs an answer has a source, a right and a wrong example, and the key accepts and refuses them.
+- [x] Draft from the database (guides, facts, climate) and from official pages. Save the text of each official page in `D:/travel-agent-data/final-pages/`.
+- [x] `check_gold` finds every expected passage.
 - [ ] **Stop: the owner reviews the questions.**
 
 ### Task 3: The final run
