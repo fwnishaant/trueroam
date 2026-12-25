@@ -18,7 +18,7 @@ One question for each new country, in `evals/country_checks.yaml`. The owner app
 | Run | Right | Notes |
 |---|---|---|
 | First, blind | 13 of 27 | 16 of 27 after three answer patterns that refused right wordings were widened (n10, n11, n17) |
-| Final version | being scored | Not blind: fixes were made from the first run, and two questions (n3, n7) were reworded |
+| Final version | 17 of 27 | 17 of 18 without entry rules, 0 of 9 entry rules: all 9 were declined by the strict rule. Not blind: fixes were made from the first run, and two questions (n3, n7) were reworded |
 
 The 11 misses of the first run: right facts removed by the checker (n4, n7, n15); entry rules declined because their page has no recent date (n21, n22, n23, n26); a passport country asked for without need (n24, n27); no price found (n25); a loosely worded question (n3).
 
