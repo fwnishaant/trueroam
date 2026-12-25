@@ -11,7 +11,8 @@ from travel_agent.store import Store
 DAY_KM = 2.0  # sights in one day are at most this far from the day's first sight
 PER_DAY = 4
 PLAN_DAYS = (1, 3, 5)
-MAIN_TEXT, WARNINGS = ("Overview", "See", "Do"), ("Stay safe",)
+MAIN_TEXT = ("Overview", "See", "Do", "See and do", "See & do")
+WARNINGS = ("Stay safe",)
 
 
 class DayPlan(BaseModel):

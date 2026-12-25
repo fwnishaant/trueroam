@@ -31,6 +31,9 @@ SECTIONS: dict[str, Part] = {
     "eat": "food", "drink": "food", "sleep": "stay", "get in": "arrival",
     "get around": "getting_around", "buy": "money", "connect": "connect", "respect": "customs",
     "stay safe": "safety", "stay healthy": "health",
+    # Some pages join two headings.
+    "see and do": "sights", "see & do": "sights", "eat and drink": "food", "eat & drink": "food",
+    "get in and around": "arrival", "fees and permits": "money", "fees": "money",
 }  # fmt: skip
 FACTS: dict[str, Part] = {
     "currency": "money", "plug type": "connect", "voltage": "connect", "calling code": "connect",

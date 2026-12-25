@@ -1,5 +1,6 @@
 from datetime import UTC, date, datetime
 
+import pytest
 from conftest import make_guide
 
 from travel_agent.guides.material import gather
@@ -158,3 +159,13 @@ def test_visa_entry_and_customs_sections_never_reach_the_writer(store):
     ]  # fmt: skip
     m = gather("Kyoto", put(store, make_guide(sections=made, listings=[])))
     assert titles(m, "arrival") == ["Kyoto > Get in > By plane"]
+
+
+@pytest.mark.parametrize(("heading", "part"), [
+    ("See and do", "sights"), ("See & do", "sights"), ("Eat and drink", "food"),
+    ("Eat & drink", "food"), ("Get in and around", "arrival"), ("Fees and permits", "money"),
+])  # fmt: skip
+def test_joined_headings_are_not_lost(store, heading, part):
+    section = Section(heading=heading, path=heading, position=0, text="Something useful.")
+    store.replace_guides("Japan", [make_guide(sections=[section], listings=[])])
+    assert [e.text for e in gather("Kyoto", store).parts[part]] == ["Something useful."]
