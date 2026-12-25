@@ -469,3 +469,30 @@ def test_the_basque_group_eta_is_not_an_entry_rule():
     text = "The Basque separatist group ETA ended its campaign in 2011."
     assert not is_entry(claim(1, topic="other", text=text))
     assert not is_entry(claim(1, topic="other", text="ETA ended its bombing campaign in 2011."))
+
+
+@pytest.mark.parametrize(
+    "text, page, kept",
+    [
+        ("The museum is closed in January.", "Closed January 12 - March 19, 2027.", False),
+        ("The museum is closed during January.", "Closed from 12 January to 19 March.", False),
+        ("The museum is closed from 12 January.", "Closed January 12 - March 19, 2027.", True),
+        ("The museum is closed in February.", "Closed January 12 - March 19, 2027.", True),
+        ("The museum is closed in January.", "Closed in January.", True),
+        ("The museum is closed in January.", "Closed January 1 - January 31.", True),
+        ("The museum is closed in January.", "Closed 1 to 31 January.", True),
+        ("The museum may be closed on some days.", "It may be closed on 3 May.", True),
+        ("The museum opens in January.", "Open from January 12.", True),
+    ],
+)
+def test_a_closure_for_part_of_a_month_is_not_given_as_the_whole_month(text, page, kept):
+    evidence = {1: EVIDENCE[1].model_copy(update={"text": page})}
+    claim = Claim(text=text, evidence_ids=[1], topic="other")
+    draft = Draft(claims=[claim], not_found=[], declined=False)
+    claims, removed = apply_rules(draft, evidence)
+    assert bool(claims) is kept
+    assert kept or "part of January" in removed[0].reason
+
+
+def test_the_writer_is_told_to_keep_the_dates_of_a_closure():
+    assert "first and last date" in SYSTEM and "normal hours" in SYSTEM

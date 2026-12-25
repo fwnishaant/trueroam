@@ -40,6 +40,8 @@ which source gives another value. Each part of the question gets at most two cla
 and one other value. Small differences, such as 2 hours and 2 hours 15 minutes, are not worth a \
 claim.
 - An old page is not current. Do not call a value current when a date on its page is old.
+- For a closure with dates, give its first and last date as the page does, never only the month \
+or season. When the place is open for part of the time asked about, also give its normal hours.
 - For a change with a date, write "from" and that date, never "will".
 - The question may ask about one way of buying, group of people, date or route. Evidence that \
 states that exact case comes before evidence that does not mention it, even when the other page is \
@@ -91,6 +93,8 @@ ENTRY_DAYS = 180  # an entry rule from a page with nothing newer than this is no
 _WRITTEN = rf"((?:{MONTH},? )?20\d\d)"
 _STATED = re.compile(rf"\bas? of {_WRITTEN}\b|(?:[(;,]\s*|\bin ){_WRITTEN}\)", re.IGNORECASE)
 _SENTENCE_END = re.compile(r"\n|(?<=[.!?])\s+(?=\D)")
+_MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
+_BARE_MONTH = re.compile(rf"(?<!\d )(?<!\dth )\b({_MONTHS})\b(?! \d{{1,2}}\b)")
 _NUMBER_MARK = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
@@ -146,6 +150,9 @@ def apply_rules(
         elif wrong := _unsupported(text, [*ids, *sources], evidence, asked):
             reason = f"A number is not in its evidence: {', '.join(wrong)}."
             removed.append(Removed(claim=claim, reason=reason))
+        elif month := _closed_in_part(text, sources, evidence):
+            reason = f"Its source gives a closure for only part of {month}."
+            removed.append(Removed(claim=claim, reason=reason))
         else:
             if dated:
                 text += f" ({_dates(text, sources, evidence)})"
@@ -154,6 +161,23 @@ def apply_rules(
             update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
             kept.append(claim.model_copy(update=update))
     return kept, removed
+
+
+def _closed_in_part(text: str, ids: list[int], evidence: dict[int, Evidence]) -> str:
+    """The month a claim calls closed when its sources give only dates inside that month."""
+    if not re.search(r"\bclos(ed|es|ure)\b", text, re.IGNORECASE):
+        return ""
+    page = " ".join(evidence[i].text for i in ids)
+    for month in _BARE_MONTH.findall(text):
+        # "may" is also a verb, so months count only with their capital letter.
+        name = rf"\b{month[:3]}(?:{month[3:]})?\b\.?"
+        day = r"(\d{1,2})(?:st|nd|rd|th)?"
+        spans = rf"(?:{day} ?(?:-|–|to|until) ?)?{day} {name}|{name} {day}(?!\d)|{name}"
+        found = [[int(d) for d in m if d] for m in re.findall(spans, page)]
+        days = {d for given in found for d in given}
+        if found and all(found) and not (min(days) == 1 and max(days) >= 28):
+            return month
+    return ""
 
 
 def _giving(text: str, ids: list[int], evidence: dict[int, Evidence], asked: set[str]):

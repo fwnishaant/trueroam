@@ -3,7 +3,7 @@
 # the operator or sight itself.
 # Left out because who runs them could not be confirmed: immigration.go.th, dnp.go.th and
 # railway.co.th (blocked or not answering), transport.co.th, asi.gov.in and aai.aero.
-# Sites needed only by the hard questions are left out too, so the list does not favour the agent.
+# Hiroden was needed only by a hard question, so it was left out until Phase 6 ended (h8).
 Japan:
   entry:
     - mofa.go.jp  # Ministry of Foreign Affairs
@@ -21,6 +21,7 @@ Japan:
     - jrhokkaido.co.jp  # JR Hokkaido
     - jr-shikoku.co.jp  # JR Shikoku
     - jrkyushu.co.jp  # JR Kyushu
+    - hiroden.co.jp  # Hiroshima Electric Railway, trams and the Miyajima ferry pass
   sights:
     - himejicastle.jp  # Himeji Castle
     - city.himeji.lg.jp  # Himeji City, which runs the castle

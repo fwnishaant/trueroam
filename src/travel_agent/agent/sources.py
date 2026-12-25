@@ -55,6 +55,32 @@ _DATE = re.compile(
     re.IGNORECASE,
 )
 
+# Guides often give a sight's own name, and travellers its English one: "Torre dos Clérigos" is
+# the "Clérigos Tower".
+_ENGLISH = {
+    word: english
+    for english, words in {
+        "tower": "torre tour turm", "museum": "museu museo musee", "bridge": "ponte puente pont",
+        "castle": "castelo castillo castello chateau", "church": "igreja iglesia chiesa eglise",
+        "palace": "palacio palazzo palais", "market": "mercado mercato marche",
+        "park": "parque parco parc", "garden": "jardim jardin giardino",
+        "monastery": "mosteiro monasterio monastero", "cathedral": "catedral cattedrale",
+    }.items()
+    for word in words.split()
+}  # fmt: skip
+_SMALL_WORDS = set("a as d da das de degli dei del della des di do dos du e el gli i il l la las "
+                   "le les lo los o os y of the".split())  # fmt: skip
+
+
+def named_in(name: str, question: str) -> bool:
+    """Whether the question names this sight, also by its English name."""
+    name, question = fold(name), fold(question)
+    if re.search(rf"(?<!\w){re.escape(name)}(?!\w)", question):
+        return True
+    words = set(re.findall(r"\w+", name)) - _SMALL_WORDS
+    english = {_ENGLISH.get(w, w) for w in words}
+    return english != words and len(english) > 1 and english <= set(re.findall(r"\w+", question))
+
 
 def dates_in(text: str) -> list[str]:
     """Dates as the page writes them, each once."""
@@ -225,7 +251,7 @@ class Sources:
 
     def _listed_sites(self, question: str, places: list[str]) -> set[str]:
         """Websites that the guides, or their district guides, give for sights in the question."""
-        text, sites = fold(question), {}
+        sites: dict[str, set[str]] = {}
         for place in places:
             guide = self.store.get_place(place)
             names = [p.title for p in self.store.list_places(guide.country)]
@@ -234,13 +260,8 @@ class Sources:
                 for listing in part.listings:
                     host = _host(listing.url or "")
                     shared = _within(host, SHARED_HOSTS) or SHARED_NAMES & set(host.split("."))
-                    name = fold(listing.name)
-                    if (
-                        "." in host
-                        and not shared
-                        and re.search(rf"(?<!\w){re.escape(name)}(?!\w)", text)
-                    ):
-                        sites.setdefault(name, set()).add(host)
+                    if "." in host and not shared and named_in(listing.name, question):
+                        sites.setdefault(fold(listing.name), set()).add(host)
         # "Temple" also fits inside "Nishiki Temple", so only the longest names count.
         longest = [n for n in sites if not any(n != m and n in m for m in sites)]
         return {host for name in longest for host in sites[name]}

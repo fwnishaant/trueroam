@@ -5,7 +5,7 @@ from conftest import make_guide
 
 from travel_agent.agent.budget import Budget, LimitReached, Limits
 from travel_agent.agent.plan import Step
-from travel_agent.agent.sources import Sources, dates_in, month_of, site_kind
+from travel_agent.agent.sources import Sources, dates_in, month_of, named_in, site_kind
 from travel_agent.models import ClimateMonth, ClimateSource, CountryFact, Listing
 from travel_agent.providers.llm import ProviderError
 from travel_agent.providers.search import WebResult
@@ -134,6 +134,22 @@ def test_a_sights_own_website_is_listed_not_official(filled):
     found, _ = sources(filled, web).run(step("web", question, topic="price"))
     assert [e.site for e in found] == ["listed", "listed"]
     assert set(web.asked[0]) == {"japanrailpass.net", "shokoku-ji.jp", "ryoanji.jp"}
+
+
+@pytest.mark.parametrize(
+    "name, question, same",
+    [
+        ("Torre dos Clérigos", "Until when is the Clérigos Tower in Porto open?", True),
+        ("Museu Picasso", "What does the Picasso Museum cost?", True),
+        ("Castelo de São Jorge", "When does São Jorge Castle close?", True),
+        ("Torre dos Clérigos", "Until when is the tower in Porto open?", False),
+        ("Museu Picasso", "What does the Miró Museum cost?", False),
+        ("Torre", "Until when is the Clérigos Tower open?", False),
+        ("Café Clérigos", "Until when is the Clérigos Tower open?", False),
+    ],
+)
+def test_a_sight_is_known_by_its_english_name(name, question, same):
+    assert named_in(name, question) is same
 
 
 def test_shared_hosts_are_never_listed(filled):
