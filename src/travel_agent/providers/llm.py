@@ -1,5 +1,6 @@
 """Gemini and Groq behind one interface."""
 
+import html
 import json
 import time
 from dataclasses import dataclass
@@ -10,7 +11,7 @@ import httpx
 from google import genai
 from google.genai import errors as gemini_errors
 from google.genai import types as gemini_types
-from pydantic import BaseModel, SerializeAsAny, ValidationError
+from pydantic import BaseModel, SerializeAsAny
 
 
 class ProviderError(Exception):
@@ -86,8 +87,8 @@ class StructuredClient:
             tokens_in += raw.input_tokens
             tokens_out += raw.output_tokens
             try:
-                parsed = schema.model_validate_json(raw.text) if schema else None
-            except ValidationError:
+                parsed = schema.model_validate(_signs(json.loads(raw.text))) if schema else None
+            except ValueError:  # not JSON, or not in the schema
                 continue
             if not raw.complete or not raw.text.strip():
                 continue
@@ -105,6 +106,17 @@ class StructuredClient:
             f"{self.provider} {self.model} gave an unusable reply twice.",
             tokens=tokens_in + tokens_out,
         )
+
+
+def _signs(value: Any) -> Any:
+    """Gemini sometimes writes &pound; for £ and &eacute; for é, which no rule or search knows."""
+    if isinstance(value, str):
+        return html.unescape(value)
+    if isinstance(value, list):
+        return [_signs(v) for v in value]
+    if isinstance(value, dict):
+        return {k: _signs(v) for k, v in value.items()}
+    return value
 
 
 class GeminiClient(StructuredClient):

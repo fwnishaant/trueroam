@@ -1,11 +1,10 @@
 """Writes the answer as separate claims, and applies the rules that the AI cannot skip."""
 
-import html
 import re
 from datetime import date, timedelta
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import AfterValidator, BaseModel
+from pydantic import BaseModel
 from pydantic.json_schema import SkipJsonSchema
 
 from travel_agent.agent.budget import Caller
@@ -26,7 +25,8 @@ Numbers:
 - Copy numbers and units from the evidence, for the same route, place or sight that the evidence \
 gives them for. Never calculate. When the evidence holds a \
 calculation, use its result and also give the values it used.
-- In a comparison or order, give the value for every place.
+- In a comparison or order, give the value for every place. When the question asks what one \
+place has and another does not, give all that each place has. Never write that a place lacks it.
 
 Choosing between sources:
 - Prefer an official site, then facts and climate from the database, then guides, then other \
@@ -70,6 +70,7 @@ ENTRY_WORDS = re.compile(
     r"\b(e-?visas?|visa-free|visas?(?!\s*(,|or|and|/)?\s*(master\w*|cards?|debit|credit|electron)\b)|"
     r"immigration|entry (permission|permit|card)s?|arrival cards?|residence cards?|"
     r"shore pass(es)?|admission is refused|overstay\w*|"
+    r"(?-i:(NZ)?eTAs?|ETAs?|ESTAs?)|travel authori[sz]ations?|travell?er declarations?|"
     rf"yellow fever\b[^.\n]*\b{_PROOF}|{_PROOF}\b[^.\n]*\byellow fever)\b",
     re.IGNORECASE,
 )
@@ -84,8 +85,7 @@ _NUMBER_MARK = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 
 
 class Claim(BaseModel):
-    # The AI sometimes writes &pound; for £, which the money rules would not see.
-    text: Annotated[str, AfterValidator(html.unescape)]
+    text: str
     evidence_ids: list[int]
     topic: Literal["entry", "safety", "price", "hours", "other"]
     # Set by the checker only, so the writer's reply format leaves them out.
@@ -117,8 +117,11 @@ def apply_rules(
     asked = numbers_in(question)
     for claim in draft.claims:
         ids = [i for i in dict.fromkeys(claim.evidence_ids) if i in evidence]
+        if claim.topic in DATED:
+            ids = _giving(claim.text, ids, evidence, asked)
         sources = sources_of(ids, evidence)
         rules = claim.topic in ("entry", "safety") or _RULE_WORDS.search(claim.text)
+        rules = rules or ENTRY_WORDS.search(claim.text)
         blog = any(evidence[i].site == "other" for i in sources)
         good = any(evidence[i].site == "official" or evidence[i].kind == "fact" for i in sources)
         text = _NUMBER_MARK.sub("", claim.text).strip()  # only checked numbers are shown
@@ -140,6 +143,12 @@ def apply_rules(
             update = {"text": text, "evidence_ids": ids, "label": "supported", "other_ids": []}
             kept.append(claim.model_copy(update=update))
     return kept, removed
+
+
+def _giving(text: str, ids: list[int], evidence: dict[int, Evidence], asked: set[str]):
+    """Only the evidence that gives a number of the claim, so no other page is cited for it."""
+    wanted = numbers_in(_NUMBER_MARK.sub("", text)) - asked
+    return [i for i in ids if wanted & numbers_in(evidence[i].text)] or ids
 
 
 def is_entry(claim: Claim) -> bool:

@@ -67,12 +67,24 @@ WORDINGS = {  # question, a right wording, and the same wording with a mistake
         "Adult admission is 2,500 yen. Admission for people who live in Himeji is 1,000 yen.",
         "Adult admission is 1,000 yen. Admission for people who live in Himeji is 2,500 yen.",
     ),
+    "n10-vietnam-thailand-rain": (
+        "Hanoi had more with 317.7 mm compared to Bangkok with 207.4 mm, by 110.3 mm.",
+        "Bangkok had more with 317.7 mm compared to Hanoi with 207.4 mm, by 110.3 mm.",
+    ),
+    "n11-nepal-india-cold": (
+        "Leh is 18.5 °C colder. The low is -13.5 °C in Leh. The low is 5.0 °C in Kathmandu.",
+        "Leh is 18.5 °C warmer. The low is 5.0 °C in Leh. The low is -13.5 °C in Kathmandu.",
+    ),
+    "n17-malaysia-singapore-fire": (
+        "994 reaches the fire service in Malaysia. 995 reaches the fire service in Singapore.",
+        "995 reaches the fire service in Malaysia. 994 reaches the fire service in Singapore.",
+    ),
 }
 
 
 @pytest.mark.parametrize("name", WORDINGS)
 def test_other_right_wordings_count_and_swapped_values_do_not(name):
-    question = next(q for q in QUESTIONS if q.id == name)
+    question = next(q for q in QUESTIONS + COUNTRY if q.id == name)
     right, swapped = (score(question, as_answer(text)) for text in WORDINGS[name])
     assert right.facts_found == right.facts_total
     assert swapped.facts_found < swapped.facts_total

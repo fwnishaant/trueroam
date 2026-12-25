@@ -400,6 +400,23 @@ def test_vaccination_proof_at_the_border_is_an_entry_rule(text):
 
 
 @pytest.mark.parametrize("text", [
+    "An Australian ETA allows a stay of 3 months.", "A Canadian eTA is valid for five years.",
+    "An NZeTA costs NZD 17.", "Travellers need an ESTA.",
+    "An electronic travel authorisation for the United Kingdom costs £20.",
+    "The New Zealand Traveller Declaration is free.",
+    "Fill in the Traveler Declaration up to 96 hours before your arrival.",
+])  # fmt: skip
+def test_travel_permits_and_declarations_are_entry_rules(text):
+    assert is_entry(claim(2, topic="price", text=text))
+    assert rules(claim(3, text=text))[0] == []  # a blog alone is not enough
+
+
+@pytest.mark.parametrize("text", ["Esta casa is a museum.", "The beta tour is free."])
+def test_words_that_look_like_a_permit_are_not_entry_rules(text):
+    assert not is_entry(claim(1, topic="other", text=text))
+
+
+@pytest.mark.parametrize("text", [
     "Mosquitoes carry dengue fever, malaria and yellow fever.",
     "Vaccination against yellow fever may be necessary in the Amazon.",
 ])  # fmt: skip
@@ -407,6 +424,13 @@ def test_health_advice_on_yellow_fever_is_not_an_entry_rule(text):
     assert not is_entry(claim(1, topic="other", text=text))
 
 
-def test_an_html_code_in_a_claim_becomes_its_sign():
-    claim = Claim(text="Entry is &pound;20 at the V&A.", evidence_ids=[1], topic="price")
-    assert claim.text == "Entry is £20 at the V&A."
+@pytest.mark.parametrize("topic", ["price", "hours"])
+def test_a_page_that_does_not_give_the_value_is_not_cited_for_it(topic):
+    (kept,), _ = rules(claim(1, 2, 4, topic=topic, text="It costs ¥500."))
+    assert kept.evidence_ids == [1]
+    assert kept.text == "It costs ¥500. (as of 2024-05-01)"
+
+
+def test_pages_that_each_give_one_of_the_values_stay_cited():
+    (kept,), _ = rules(claim(1, 2, 6, topic="price", text="It costs ¥500 or ¥400."))
+    assert kept.evidence_ids == [1, 6]

@@ -50,6 +50,11 @@ def test_invalid_structured_reply_is_retried_once():
     assert (reply.input_tokens, reply.output_tokens) == (20, 10)  # both attempts count
 
 
+def test_html_codes_in_a_reply_become_their_signs():
+    client = Scripted('{"city": "S&atilde;o Paulo, &pound;20, V&A &quot;x&quot;"}')
+    assert client.generate("x", schema=City).parsed.city == 'São Paulo, £20, V&A "x"'
+
+
 def test_second_invalid_reply_raises():
     with pytest.raises(BadReply):
         Scripted("bad", "bad").generate("x", schema=City)

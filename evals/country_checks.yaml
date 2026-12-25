@@ -33,15 +33,15 @@
 
 - id: n3-gyeongju-hwangnyongsa
   kind: single
-  question: In which year did work on Hwangnyongsa temple in Gyeongju begin, and who destroyed it and when?
+  question: In which year did the king decide to build Hwangnyongsa temple in Gyeongju, and who destroyed it and when?
   must_include:
-    - fact: 'begun in 553'
+    - fact: 'decided in 553'
       accept: ['553']
     - fact: 'the Mongols'
       accept: ['mongol']
     - fact: 'in 1238'
       accept: ['1238']
-  right_example: 'King Jinheung began it in 553. Mongol invaders destroyed it in 1238.'
+  right_example: 'King Jinheung decided to build it in 553. Mongol invaders destroyed it in 1238.'
   wrong_examples: ['It was begun in 645. Mongol invaders destroyed it in 1238.', 'It was begun in 553. Japanese invaders destroyed it in 1238.']
   source_urls: ["https://en.wikivoyage.org/w/index.php?title=Gyeongju&oldid=5435690", "https://en.wikipedia.org/wiki/Hwangnyongsa"]
   checked_on: 2026-12-24
@@ -89,7 +89,7 @@
 
 - id: n7-porto-clerigos
   kind: current
-  question: How late can I climb the Clérigos Tower in Porto with a day ticket, and what does the general ticket cost?
+  question: Until what time is the Clérigos Tower in Porto open on a day ticket, and what does the general ticket cost?
   must_include:
     - fact: 'until 19:00'
       accept: ['19:00', '7 pm', '7:00 pm', '7pm', '07:00 pm', '19h']
@@ -134,7 +134,7 @@
   question: Which had more rain in an average July from 2016 to 2025, Hanoi or Bangkok, and by how much?
   must_include:
     - fact: 'Hanoi 317.7 mm'
-      accept: ['re:hanoi((?!bangkok).){0,80}(?<!\d)31(7\.7|8)(?!\d)']
+      accept: ['re:hanoi((?!bangkok).){0,80}(?<!\d)31(7\.7|8)(?!\d)', 're:(?<!\d)31(7\.7|8)( ?mm)? compared (to|with) bangkok']
     - fact: 'Bangkok 207.4 mm'
       accept: ['re:bangkok((?!hanoi).){0,80}(?<!\d)207(\.4)?(?!\d)']
     - fact: '110.3 mm more'
@@ -150,9 +150,9 @@
   question: How much colder are January nights in Leh than in Kathmandu, by the average low from 2016 to 2025?
   must_include:
     - fact: 'Leh -13.5 °C'
-      accept: ['re:leh((?!kathmandu).){0,80}(-|−|–|minus )13\.5(?!\d)']
+      accept: ['re:leh((?!kathmandu).){0,80}(-|−|–|minus )13\.5(?!\d)', 're:(-|−|–|minus )13\.5( ?°c)? in leh']
     - fact: 'Kathmandu 5.0 °C'
-      accept: ['re:kathmandu((?!leh).){0,80}(?<![\d.\-−–])5(?![\d.]\d)']
+      accept: ['re:kathmandu((?!leh).){0,80}(?<![\d.\-−–])5(?![\d.]\d)', 're:(?<![\d.\-−–])5( ?°c)? in kathmandu']
     - fact: '18.5 °C colder'
       accept: ['18.5']
   right_example: 'Leh averages -13.5 °C and Kathmandu 5.0 °C, so Leh is 18.5 °C colder.'
@@ -244,9 +244,9 @@
   question: Which number reaches the fire service in Malaysia, and which in Singapore?
   must_include:
     - fact: 'Malaysia 994 (or 999)'
-      accept: ['re:malaysia((?!singapore).){0,120}(?<!\d)99[49](?!\d)']
+      accept: ['re:malaysia((?!singapore).){0,120}(?<!\d)99[49](?!\d)', 're:(?<!\d)99[49](?!\d)((?!singapore)[^.\d]){0,40}malaysia']
     - fact: 'Singapore 995'
-      accept: ['re:singapore((?!malaysia).){0,120}(?<!\d)995(?!\d)']
+      accept: ['re:singapore((?!malaysia).){0,120}(?<!\d)995(?!\d)', 're:(?<!\d)995(?!\d)((?!malaysia)[^.\d]){0,40}singapore']
   right_example: 'In Malaysia call 994. In Singapore call 995.'
   wrong_examples: ['In Malaysia call 995. In Singapore call 994.']
   source_urls: ["https://www.wikidata.org/wiki/Q833", "https://www.wikidata.org/wiki/Q334", "https://en.wikivoyage.org/wiki/Malaysia"]
