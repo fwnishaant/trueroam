@@ -206,6 +206,9 @@ class Store:
         ).fetchone()
         return row[0] if row else None
 
+    def all_guides(self) -> list[str]:
+        return [g for (g,) in self._db.execute("SELECT guide FROM written_guides ORDER BY place")]
+
     def children(self, title: str) -> list[str]:
         """Guides whose parent is this one, such as a city's districts."""
         rows = self._db.execute(

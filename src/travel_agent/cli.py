@@ -6,6 +6,7 @@ import time
 from calendar import month_abbr
 from datetime import date, datetime
 from difflib import get_close_matches
+from itertools import zip_longest
 from pathlib import Path
 from typing import Annotated
 
@@ -691,6 +692,33 @@ def eval_agent(
         report = REPORTS_DIR / f"phase-{phase}-scores.md"
         report.write_text(text, encoding="utf-8", newline="\n")
         typer.echo(f"Written: {report}")
+
+
+@app.command("sample-claims")
+def sample_claims(seed: int = 7) -> None:
+    """Write 60 random claims of the guides and the final answers, to mark by hand."""
+    from travel_agent.evals import claims_sheet as sheet
+    from travel_agent.evals.baseline_eval import load_run
+    from travel_agent.evals.questions import load_questions
+    from travel_agent.guides.write import WrittenGuide
+
+    wanted = len(load_questions(FINAL_FILE))
+    rows = load_run(get_settings().runs_dir / "agent-final.jsonl")
+    if len(rows) < wanted:
+        typer.echo(f"The final run has {len(rows)} of {wanted} answers. Finish it first.", err=True)
+        raise typer.Exit(1)
+    with Store(get_settings().db_path) as store:
+        guides = [WrittenGuide.model_validate_json(g) for g in store.all_guides()]
+    by_kind = sheet.from_guides(guides, seed), sheet.from_answers(rows, 30, seed)
+    # In turns, so that the first 30 to be marked hold both kinds.
+    claims = [c for pair in zip_longest(*by_kind) for c in pair if c]
+    saved = PROJECT_ROOT / "evals" / "final_claims.yaml"
+    rows = [c.model_dump(mode="json") for c in claims]
+    text = yaml.safe_dump(rows, allow_unicode=True, sort_keys=False)
+    saved.write_text(text, encoding="utf-8", newline="\n")
+    report = REPORTS_DIR / "phase-7-claims.md"
+    report.write_text(sheet.claims_sheet(claims, date.today()), encoding="utf-8", newline="\n")
+    typer.echo(f"Written: {report}, {saved}")
 
 
 @app.command("search")

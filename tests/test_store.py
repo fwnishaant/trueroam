@@ -81,3 +81,10 @@ def test_a_country_with_only_its_own_guide_has_basic_coverage(store):
     store.replace_guides("Japan", japan)
     assert store.is_basic("Peru") and not store.is_basic("Japan") and not store.is_basic("Oz")
     assert store.countries() == ["Japan", "Peru"]
+
+
+def test_all_written_guides_are_listed(tmp_path):
+    with Store(tmp_path / "t.sqlite") as store:
+        store.save_guide("Nice", "b")
+        store.save_guide("Bath", "a")
+        assert store.all_guides() == ["a", "b"]

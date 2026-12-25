@@ -232,6 +232,15 @@ def test_the_final_report_waits_for_both_systems(tmp_path, monkeypatch):
     assert made == [(["Baseline final"], True), (["Agent final", "Baseline final"], True)]
 
 
+def test_sample_claims_waits_for_the_whole_final_run(tmp_path, monkeypatch):
+    settings = Settings(data_dir=tmp_path, _env_file=None)
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path)
+    result = CliRunner().invoke(cli_module.app, ["sample-claims"], catch_exceptions=False)
+    assert result.exit_code == 1 and "0 of 80" in result.output
+    assert not (tmp_path / "phase-7-claims.md").exists()
+
+
 def test_the_agent_checks_claims_with_groq_and_needs_its_key(tmp_path, monkeypatch):
     keys = {"gemini_api_key": "fake", "tavily_api_key": "fake"}
     settings = Settings(data_dir=tmp_path, _env_file=None, **keys)

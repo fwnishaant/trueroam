@@ -76,7 +76,7 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 
 **Files:** Create `src/travel_agent/evals/claims_sheet.py`, `docs/reports/phase-7-claims.md`. Test `tests/evals/test_claims_sheet.py`.
 
-- [ ] Test, then `tra sample-claims`: with a fixed seed, one claim from one guide of each of the 30 countries, and one claim from each of 30 final answers, each beside its cited source text, with an empty mark.
+- [x] Test, then `tra sample-claims`: with a fixed seed, one claim from one guide of each of the 30 countries, and one claim from each of 30 final answers, each beside its cited source text, with an empty mark.
 - [ ] The owner marks at least 30 as supported or not. The AI judge marks the same ones without seeing the owner's marks, and the agreement is reported.
 - [ ] Only then the judge marks the rest.
 
