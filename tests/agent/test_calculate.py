@@ -51,7 +51,8 @@ def test_rank_orders_and_keeps_ties():
                value(14, "135.8", "mm", "Krabi"), value(11, "35.0", "mm", "Leh")).text  # fmt: skip
     assert text == (
         "Highest to lowest: 1. Ko Samui 223.1 mm [10]; 2. Phuket 135.8 mm [9]; "
-        "2. Krabi 135.8 mm [14]; 4. Leh 35.0 mm [11]"
+        "2. Krabi 135.8 mm [14]; 4. Leh 35.0 mm [11]. "
+        "Lowest to highest: Leh, Krabi, Phuket, Ko Samui"
     )
 
 

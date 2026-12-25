@@ -175,6 +175,8 @@ def _closed_in_part(text: str, ids: list[int], evidence: dict[int, Evidence]) ->
         spans = rf"(?:{day} ?(?:-|–|to|until) ?)?{day} {name}|{name} {day}(?!\d)|{name}"
         found = [[int(d) for d in m if d] for m in re.findall(spans, page)]
         days = {d for given in found for d in given}
+        if re.search(rf"\b{month} \d{{1,2}}\b|\d(?:st|nd|rd|th)? {month}\b", text):
+            continue  # "open in January, closed on January 1" keeps the date
         if found and all(found) and not (min(days) == 1 and max(days) >= 28):
             return month
     return ""

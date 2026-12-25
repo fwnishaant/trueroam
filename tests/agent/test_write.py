@@ -482,6 +482,9 @@ def test_the_basque_group_eta_is_not_an_entry_rule():
         ("The museum is closed in January.", "Closed January 1 - January 31.", True),
         ("The museum is closed in January.", "Closed 1 to 31 January.", True),
         ("The museum may be closed on some days.", "It may be closed on 3 May.", True),
+        ("Open daily in January, closed on January 1.", "Closed January 1.", True),
+        ("Open in January, except on 1 January, when it is closed.", "Closed January 1.", True),
+        ("Open daily, but closed in January.", "Closed January 12 - March 19.", False),
         ("The museum opens in January.", "Open from January 12.", True),
     ],
 )

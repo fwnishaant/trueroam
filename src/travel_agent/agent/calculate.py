@@ -182,7 +182,9 @@ def _combine(kind: str, numbers: list[_Number]) -> tuple[list[_Number], str]:
     if kind == "rank":
         places = [1 + sum(o.amount > n.amount for o in numbers) for n in ordered]
         items = "; ".join(f"{p}. {n}" for p, n in zip(places, ordered, strict=True))
-        return ordered, f"Highest to lowest: {items}"
+        # Both ways, because the checker refuses an order that the evidence does not state.
+        lowest_first = ", ".join(n.label for n in reversed(ordered))
+        return ordered, f"Highest to lowest: {items}. Lowest to highest: {lowest_first}"
     if kind == "difference":
         if len(numbers) != 2:
             raise _Refused("a difference needs exactly two values.")
