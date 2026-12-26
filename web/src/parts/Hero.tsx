@@ -6,11 +6,13 @@ const files = import.meta.glob<string>("../photos/*.webp", { eager: true, import
 export const PHOTOS = list.map((p) => ({ ...p, src: files[`../photos/${p.file}`] }));
 
 const PHASES = ["scatter", "line", "ring", "open"] as const;
-const WAIT = [250, 1300, 4200]; // milliseconds from each phase to the next
+const WAIT = [250, 1700, 4600]; // milliseconds from each phase to the next
 const SPEED = { ring: 40, open: 4 }; // degrees in a second
 const N = PHOTOS.length;
 const SMALLEST = 64; // pixels across a photo
 const TURN = Math.PI / 180;
+const ease = (t: number) => ((t) => t * t * t * (t * (t * 6 - 15) + 10))(Math.min(1, Math.max(0, t)));
+const mix = (a: number, b: number, part: number) => a + (b - a) * part;
 let played = false; // the opening plays once for each visit
 
 /** Places on an ellipse at equal steps along its line. A share of 0 is the top, 0.25 the right side. */
@@ -31,9 +33,9 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
   const [still] = useState(() => !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [step, setStep] = useState(still || played ? 3 : 0);
   const [stopped, setStopped] = useState(false);
-  const [top, setTop] = useState(0); // the photo at the top of the ring, named in the middle
   const root = useRef<HTMLDivElement>(null);
   const cards = useRef<HTMLUListElement>(null);
+  const name = useRef<HTMLParagraphElement>(null); // of the photo at the top of the ring
   const now = useRef({ step, stopped, held: false, goal: null as number | null }); // what the loop below reads
   const draw = useRef<(seconds: number) => void>(() => {});
   Object.assign(now.current, { step, stopped });
@@ -43,22 +45,33 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
       played = true;
       return;
     }
-    const next = setTimeout(() => setStep(step + 1), WAIT[step]);
+    let gone = false;
+    const go = () => !gone && setStep(step + 1);
+    const next = setTimeout(() => {
+      // The photos fly in when they are ready to be drawn, or after 2 seconds at the latest.
+      const late = step === 0 ? [...cards.current!.querySelectorAll("img")].filter((i) => !i.complete && i.decode) : [];
+      if (!late.length) return go();
+      setTimeout(go, 2000);
+      void Promise.allSettled(late.map((i) => i.decode())).then(go);
+    }, WAIT[step]);
     const skip = () => setStep(3);
     const events = ["keydown", "pointerdown", "wheel", "touchmove"];
     events.forEach((e) => addEventListener(e, skip, { passive: true }));
     return () => {
+      gone = true;
       clearTimeout(next);
       events.forEach((e) => removeEventListener(e, skip));
     };
   }, [step]);
 
-  // Each photo moves a part of the way to its place in every frame, so one form flows into the next.
+  // Every photo has a place in each form. It moves from one form to the next on a path that starts and ends slowly.
   useEffect(() => {
     if (away) return;
     const items = [...cards.current!.children] as HTMLElement[];
-    const at = items.map(() => ({ x: (Math.random() - 0.5) * 1500, y: (Math.random() - 0.5) * 1000, r: (Math.random() - 0.5) * 180, s: 0.5, o: 0 }));
-    let width = 0, height = 0, card = 0, turn = 0, speed = 0, time = 0, scroll = window.scrollY;
+    const start = items.map(() => ({ x: Math.random() - 0.5, y: Math.random() - 0.5, r: (Math.random() - 0.5) * 120 }));
+    const age = [0, 0, 0, 0]; // seconds since each form began
+    const laps = items.map(() => 0); // whole turns to take off, so that a photo leans back the short way
+    let width = 0, height = 0, card = 0, turn = -180, speed = 0, time = 0, scroll = window.scrollY;
 
     const wide = (ry: number) => Math.max(width * 0.53, (N * card * 1.16) / 4 - ry * 0.4);
     function size() {
@@ -76,10 +89,12 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
     draw.current = (seconds) => {
       const { step, stopped, held, goal } = now.current;
       const part = (rate: number) => 1 - Math.exp(-rate * seconds);
-      const open = step === 3;
+      if (step === 3 && age[3] === 0) items.forEach((_, i) => (laps[i] = Math.round((i / N) + turn / 360)));
+      for (let s = 1; s <= step; s++) age[s] += seconds;
+      const opened = ease(age[3] / 2.6);
       if (goal !== null) turn += ((((goal - turn) % 360) + 540) % 360 - 180) * part(5);
       else if (!still) {
-        speed += ((stopped || held ? 0 : open ? SPEED.open : SPEED.ring) - speed) * part(open ? 1.6 : 4);
+        speed += ((step < 2 || stopped || held ? 0 : mix(SPEED.ring, SPEED.open, opened)) - speed) * part(2.5);
         turn += speed * seconds + (window.scrollY - scroll) * 0.03;
         time += seconds;
       }
@@ -87,26 +102,27 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
       if (scroll > height) return; // out of sight
 
       // Open: as wide as the screen or wider, so that the photos do not touch each other. Its middle stays free.
-      const ry = open ? height / 2 - card * 0.667 - 14 : Math.min(width * 0.4, height * 0.38);
-      const rx = open ? wide(ry) : ry;
-      const small = open ? 1 : Math.min(1, (ry * 2 * Math.PI) / N / card) * 0.86;
+      const round = Math.min(width * 0.4, height * 0.38), tall = height / 2 - card * 0.667 - 14;
+      const rx = mix(round, wide(tall), opened), ry = mix(round, tall, opened);
+      const length = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+      const size = Math.min(1, (length / N / card) * 0.86);
       const spots = around(rx, ry, items.map((_, i) => i / N + turn / 360));
+      const small = Math.min(0.6, (width * 0.94) / N / card - 0.04);
       items.forEach((item, i) => {
+        const lined = ease((age[1] - (i / N) * 0.4) / 1.4), ringed = ease(age[2] / 1.6);
         const a = i * (360 / N) + turn;
-        const to =
-          step === 0 ? at[i]
-          : step === 1 ? { x: ((i + 0.5) / N - 0.5) * width * 0.94, y: 0, r: 0, s: Math.min(0.6, (width * 0.94) / N / card - 0.04), o: 1 }
-          : { x: spots[i][0], y: spots[i][1] + (open ? Math.sin(time * 0.8 + i * 2.4) * 5 : 0), r: open ? Math.sin(a * TURN) * 9 : a, s: small, o: 1 };
-        const c = at[i], go = part(step === 1 ? 5 : open ? 2.4 : 5);
-        c.x += (to.x - c.x) * go;
-        c.y += (to.y - c.y) * go;
-        c.r += (((to.r - c.r) % 360 + 540) % 360 - 180) * go; // the short way round
-        c.s += (to.s - c.s) * go;
-        c.o += (to.o - c.o) * go;
-        item.style.transform = `translate(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px) rotate(${c.r.toFixed(2)}deg) scale(${c.s.toFixed(3)})`;
-        item.style.opacity = c.o.toFixed(2);
+        const x = mix(mix(start[i].x * 1500, ((i + 0.5) / N - 0.5) * width * 0.94, lined), spots[i][0], ringed);
+        const y = mix(mix(start[i].y * 1000, 0, lined), spots[i][1] + Math.sin(time * 0.8 + i * 2.4) * 5 * opened, ringed);
+        const r = mix(start[i].r * (1 - lined), mix(a - laps[i] * 360, Math.sin(a * TURN) * 9, opened), ringed);
+        const s = mix(mix(0.5, small, lined), size, ringed);
+        item.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+        item.style.opacity = Math.min(1, lined * 2.5).toFixed(2);
       });
-      if (step === 2) setTop(((Math.round((-turn / 360) * N) % N) + N) % N);
+      if (step === 2) {
+        const top = PHOTOS[((Math.round((-turn / 360) * N) % N) + N) % N];
+        const [country, place] = name.current!.children;
+        if (country.textContent !== top.country) [country.textContent, place.textContent] = [top.country, top.place]; // not by React, which would go through all photos again
+      }
     };
 
     size();
@@ -115,7 +131,7 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
     if (still) return () => removeEventListener("resize", size);
     let last = performance.now();
     let frame = requestAnimationFrame(function next(t) {
-      draw.current(Math.min(1, Math.max(0, t - last) / 1000));
+      draw.current(Math.min(0.1, Math.max(0, t - last) / 1000));
       last = t;
       frame = requestAnimationFrame(next);
     });
@@ -133,7 +149,7 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
   const open = step === 3;
   return (
     <div className={away ? "hero away" : "hero"} data-phase={PHASES[step]} ref={root}>
-      {step === 2 && <p className="name" aria-hidden="true"><b>{PHOTOS[top].country}</b>{PHOTOS[top].place}</p>}
+      <p className="name" aria-hidden="true" ref={name}><b>{PHOTOS[0].country}</b><span>{PHOTOS[0].place}</span></p>
       <div className="ask" inert={!open}>{children}</div>
       {!away && (
         <ul className="cards" aria-label="Country guides" ref={cards} onPointerEnter={() => (now.current.held = true)} onPointerLeave={() => (now.current.held = false)}>

@@ -59,7 +59,39 @@ test("photos fly in, form a line and a turning ring, and the ring opens around t
     if (phase(el) === "ring") expect(photos.map((p) => p.country)).toContain(el.querySelector(".name b")!.textContent);
   }
   expect(seen).toEqual(["scatter", "line", "ring", "open"]);
-  expect(el.querySelector(".name")).toBeNull();
+});
+
+test.each(["by itself", "after a skip"])("the photos never jolt from one shape to the next, %s", async (way) => {
+  motion(false);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  let frame: (t: number) => void = () => {};
+  vi.stubGlobal("requestAnimationFrame", (f: (t: number) => void) => ((frame = f), 1));
+  const el = await hero();
+  Object.defineProperties(el, { clientWidth: { value: 1280 }, clientHeight: { value: 700 } });
+  fireEvent.resize(window);
+  const read = () => [...el.querySelectorAll<HTMLElement>(".cards li")].map((li) => li.style.transform.replace(/translate\(([^,)]+)\)/, "translate($1, 0px)").match(/-?[\d.]+(?=px|deg|\))/g)!.map(Number)); // jsdom leaves out a second 0px
+  let before: number[][] | null = null, speed: number[][] | null = null;
+  const worst = [0, 0, 0]; // the largest change of speed between two frames: pixels, degrees, size
+  for (let n = 0; n < 640; n++) {
+    act(() => void vi.advanceTimersByTime(16));
+    act(() => frame(performance.now()));
+    if (way === "after a skip" && n === 60) fireEvent.keyDown(window, { key: "a" });
+    const at = read();
+    if (before) {
+      const now = at.map((c, i) => c.map((v, k) => (k === 2 ? ((((v - before![i][k]) % 360) + 540) % 360) - 180 : v - before![i][k])));
+      speed?.forEach((s, i) => {
+        worst[0] = Math.max(worst[0], Math.hypot(now[i][0] - s[0], now[i][1] - s[1]));
+        worst[1] = Math.max(worst[1], Math.abs(now[i][2] - s[2]));
+        worst[2] = Math.max(worst[2], Math.abs(now[i][3] - s[3]));
+      });
+      speed = now;
+    }
+    before = at;
+  }
+  expect(phase(el)).toBe("open");
+  expect(worst[0], "pixels").toBeLessThan(2);
+  expect(worst[1], "degrees").toBeLessThan(1);
+  expect(worst[2], "size").toBeLessThan(0.004);
 });
 
 test("a key press skips the opening", async () => {
