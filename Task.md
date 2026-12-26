@@ -80,6 +80,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 7 (2026-12-26)
 - [x] Fix the agent's 7 real faults and the leaked checker notes in refusals (owner's decision, 2026-12-26) ([list](docs/reports/phase-7-failures.md)). The 80 questions no longer count as unseen
 - [x] Approve the [Phase 8 plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md) (2026-12-26): hide the email address in the commits, keep the short excerpts of other websites, MIT licence, public repository
+- [ ] Approve the [landing page plan](docs/superpowers/plans/2026-12-26-phase-8-landing.md)
 - [ ] Make a GitHub account (if there is none) and an empty public repository `trueroam`, and give its address and GitHub's private email address (Settings > Emails)
 - [ ] Read the video script, resume lines and interview notes in `private/`, and keep a copy
 - [ ] Give the website template when the project is built (look A is a placeholder)

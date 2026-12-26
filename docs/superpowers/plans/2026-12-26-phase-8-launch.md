@@ -142,7 +142,7 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 
 ### Task 6: The look
 
-- [ ] Ask the owner for the template, or a clear "publish with the present look".
+- [x] Ask the owner for the template, or a clear "publish with the present look". The owner sent one on 2026-12-26: [landing page plan](2026-12-26-phase-8-landing.md).
 - [ ] With a template: write a short addition to this plan (which screens, colours, fonts and their licences) and get it approved. Change only `web/src/style.css` and the markup of the screens. No text, label or credit is lost.
 - [ ] Check keyboard use, text contrast of at least 4.5 to 1, phone width and printing a guide. All web tests pass. Take the README screenshot again. Commit.
 
