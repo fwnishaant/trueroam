@@ -1,8 +1,8 @@
 # Progress
 
-**Now:** Phase 6 is done and approved by the owner on 2026-12-25 ([report](docs/reports/phase-6-all-countries.md)). Phase 7 has started ([plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md)): Task 1 is done, and the owner approved the 80 questions of Task 2 on 2026-12-25, and Task 3, the final run, is going. Loaded: 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, and 141 written guides.
+**Now:** Phase 7. The final run is complete (2026-12-26): code scores the agent 49 of 64 and the baseline 58 of 64 on facts; read by hand 57 and 60. Declines 16 and 14 of 16. All 160 answers were read: [failures](docs/reports/phase-7-failures.md). The keys and the agent were not changed.
 
-**Next:** the final run was started on 2026-12-25 with `bash D:/travel-agent-data/tmp/final.sh` (agent, then baseline; it waits an hour at a limit and continues; log `D:/travel-agent-data/tmp/final.txt`). The 12 official pages were read again just before: nothing had changed. **Until both runs are complete, change nothing in `src/travel_agent/agent/`, `numbers.py`, `config/official_sites.yaml`, the database or the 80 questions**, or a paused run cannot continue. Then read every answer and do Tasks 4 and 5: `tra sample-claims` (built, refuses until the 80 answers are there) writes the sheet the owner marks. Fix nothing between the two runs.
+**Next:** the owner marks at least 30 claims in [the claim sheet](docs/reports/phase-7-claims.md) (the same claims are in `evals/final_claims.yaml`). Then the AI judge marks the same 30 without seeing the marks, the agreement is reported, and only then it marks the rest. Then a fresh review and the owner's approval. The 7 real faults of the agent are not fixed: after a fix these 80 questions no longer count as unseen.
 
 **Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). One thing is left for the owner: the template for the look.
 

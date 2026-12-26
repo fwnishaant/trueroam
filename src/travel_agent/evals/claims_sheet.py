@@ -12,7 +12,7 @@ from travel_agent.retrieval.lookup import Evidence
 
 # Claims end with a full stop or a date note. Marks inside a date note are not the end of one.
 _CLAIM = re.compile(r"(\S.*?[.!?)])((?: \[\d+\])+)(?= |$)", re.DOTALL)
-_SHOWN = 700  # characters of a source that are shown
+_SHOWN = 1500  # characters of a source that are shown: a whole year of weather fits
 
 
 class SampledClaim(BaseModel):

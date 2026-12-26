@@ -70,7 +70,7 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 
 - [x] Test, then `eval-agent --final`: only `evals/final_questions.yaml`; when the runs `agent-final` and `baseline-final` are complete it writes `docs/reports/phase-7-scores.md`, whose text says that nothing was tuned on these questions.
 - [x] Show tries for each question beside speed, calls and tokens.
-- [ ] Run the agent, then the baseline, once each.
+- [x] Run the agent, then the baseline, once each.
 
 ### Task 4: Are the claims supported?
 
@@ -84,6 +84,6 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 
 **Files:** Create `docs/reports/phase-7-failures.md`. Modify `README.md`, `Progress.md`, `Task.md`.
 
-- [ ] Read every answer that has a problem, and sort it: search, plan, writer, checker, source, or answer key.
-- [ ] Report every target beside its result, also the missed ones.
+- [x] Read every answer that has a problem, and sort it: search, plan, writer, checker, source, or answer key.
+- [ ] (all but the supported claims, 2026-12-26) Report every target beside its result, also the missed ones.
 - [ ] Fresh review of the phase, then the owner's approval.

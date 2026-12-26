@@ -62,8 +62,10 @@ def test_one_claim_from_each_answer_and_none_from_a_decline():
 def test_a_long_page_is_cut_to_the_part_about_the_claim():
     page = "Nothing here. " * 200 + "The castle costs 750 yen. " + "Other words. " * 200
     part = excerpt("Castle entry is 750 yen.", page)
-    assert "750 yen" in part and len(part) < 800
+    assert "750 yen" in part and len(part) < 1600
     assert excerpt("Any.", "Short page.") == "Short page."
+    year = "February: average low -15.5 °C. " + "Another month: average low 1.0 °C. " * 30
+    assert excerpt("The coolest month is February.", year) == year.strip()  # a year of weather
 
 
 def test_the_sheet_shows_the_source_text_and_leaves_the_mark_empty():

@@ -4,7 +4,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 > "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
 
-**Status:** Phase 6 of 8 (all countries) is being finished: the last guides and weather are loading. The agent does not beat the baseline on unseen questions yet. See [Progress.md](Progress.md).
+**Status:** Phase 7 of 8 (final testing). On 80 questions that nothing was tuned on, the simple baseline found all expected facts in 58 of 64 answers and the agent in 49 (60 and 57 when read by hand). The agent was better at refusing (16 of 16 against 14) and at numbers that match their source (98% against 91%). See [the scores](docs/reports/phase-7-scores.md), [what went wrong](docs/reports/phase-7-failures.md) and [Progress.md](Progress.md).
 
 ## What works now
 
