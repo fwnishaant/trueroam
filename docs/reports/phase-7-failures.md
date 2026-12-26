@@ -69,6 +69,26 @@ Two of them gave the traveller out-of-date information. The other five left some
 | f36 Plugs | Gave the voltage, not the adapter. The plan looked up New Zealand only, so nothing showed Australia's plug. | Plan |
 | f58 Van Gogh | Refused without searching. The plan took "from 1 January 2027" for a question about the future, but the price is published. | Plan |
 
+### Fixed after the test (2026-12-26)
+
+The owner asked for these fixes after approving Phase 7. **The scores on this page belong to the version before them.** The 80 questions no longer count as unseen, so the new answers below are no new score.
+
+| Question | Change | Asked again with the real AI |
+|---|---|---|
+| f61 Kyoto tax | An official price or opening time whose newest date is over two years old is also searched on the open web, and the newer value comes first | Right: ¥400 |
+| f59 Uffizi | Times with a dot ("6.30pm") are read as times | Right: 8.15 am to 6.30 pm, ticket office 5.30 pm |
+| f12 Monte Pascoal | Codes such as "%u00c1" in an AI reply become their letter | Right |
+| f24 Bluff | The writer is told not to join facts that the evidence keeps apart | Right: 1909-1998 |
+| f35 Nepal and India | Code subtracts time zones and says who is ahead. Stored time zones of 39 countries corrected | Right: 15 minutes, Nepal is ahead |
+| f36 Plugs | The planner looks up both countries | Right: no adapter |
+| f58 Van Gogh | The planner treats a museum's ticket price as in scope, also for a later year | Right: €25 and €26 |
+
+Each question was asked once after its fix, and an AI can answer differently the next time. f24, f36 and f58 rest on instructions to the AI, so they are the least certain. Refusals no longer show the checker's notes (f65, f71), but f71 still does not say that Queenstown has no metro.
+
+The time zones: 11 countries had no offset from UTC (India, Italy and the United Kingdom among them), and 28 others lacked their summer time. They now come from the time zone database 2026.6. Kosovo, Northern Cyprus and a few other places are not listed there by name, so their summer time may still be missing.
+
+The 28 tuning questions, run on the fixed version before the last change to the planner's rule for ticket prices (f58): 22 of 24 facts questions and 4 of 4 declines right. The two misses: m6 lost the hours of the Abashiri museum, because the checker wanted a source for January itself; c1 (Taj Mahal) got two unusable replies from the checker, and was right when asked again on the final version.
+
 ## 8 right answers that the key refused
 
 | Question | Why |

@@ -190,4 +190,4 @@ def test_the_planner_looks_up_both_countries_of_a_plug_or_a_time_difference():
 
 def test_the_planner_researches_a_published_price_with_a_later_date():
     rule = SYSTEM.split("- out_of_scope:")[1].split("\n- ")[0]
-    assert "from a later date" in rule
+    assert "museum" in rule and "always in scope" in rule and "later year" in rule

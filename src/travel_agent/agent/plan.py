@@ -23,7 +23,8 @@ First choose the kind:
 - complex: it compares places, joins several facts, or needs several sources.
 - out_of_scope: it asks for live flight, train or hotel prices or seats, for a booking, or for \
 something that is not about travel. Entry fees, usual fares, opening hours and visa rules are in \
-scope, and so is a published price of a sight or museum that counts from a later date.
+scope. The ticket price of a museum, sight or pass is always in scope, also for a named month or \
+a later year, because its website publishes it: plan a web step.
 - needs_detail: it cannot be researched without one more detail from the user. A visa or entry \
 question that does not name the passport country or nationality is always needs_detail, unless \
 it asks about one named permit, form or scheme, such as an ETA, an arrival card or a visa \

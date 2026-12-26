@@ -2,7 +2,7 @@
 
 **Now:** Phase 7 is done and approved by the owner (2026-12-26). The final run is complete (2026-12-26): code scores the agent 49 of 64 and the baseline 58 of 64 on facts; read by hand 57 and 60. Declines 16 and 14 of 16. All 160 answers were read: [failures](docs/reports/phase-7-failures.md). The keys and the agent were not changed. Loaded: 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, and 141 written guides.
 
-**Next:** the owner decides whether the 7 faults are fixed before the Phase 8 (Launch) plan is written. The fresh review (2026-12-26) reproduced every main score and found no critical problem; its three important findings, all wording that was too kind to the agent, are corrected. The owner marked claims 1 to 30 as supported (2026-12-26); two AI judges agreed on 30 and 29 of them and marked the rest: 59 of 60 supported ([judges](docs/reports/phase-7-judge.md), made by `tra judge-claims`). The 7 real faults of the agent are not fixed: after a fix these 80 questions no longer count as unseen.
+**Next:** the Phase 8 (Launch) plan. The 7 faults are fixed (2026-12-26, see the log). The fresh review (2026-12-26) reproduced every main score and found no critical problem; its three important findings, all wording that was too kind to the agent, are corrected. The owner marked claims 1 to 30 as supported (2026-12-26); two AI judges agreed on 30 and 29 of them and marked the rest: 59 of 60 supported ([judges](docs/reports/phase-7-judge.md), made by `tra judge-claims`).
 
 **Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). One thing is left for the owner: the template for the look.
 
@@ -128,3 +128,4 @@
 - A correct decline is scored by its flag, so a decline with a blank or wrong explanation still counts.
 - If web search fails for another reason than its limit during a scored baseline run, each try still uses one Gemini request before the run pauses.
 - **2026-12-26:** The owner approved Phase 7. Phase 8 is not started: first the decision about the 7 faults.
+- **2026-12-26, the 7 faults are fixed** (commit `f963df0` and the one after it, 1,035 tests): each question was asked again with the real AI and is right now. 28 tuning questions: 22 of 24 facts and 4 of 4 declines (run `agent-after-faults`; c1 failed on two bad replies of the checker and was right when asked again; m6 is an old miss). Stored time zones of 39 countries corrected; the database from before is `travel-before-time-zones.sqlite`. Details: [failures](docs/reports/phase-7-failures.md#fixed-after-the-test-2026-12-26). The Phase 7 scores belong to the version before.

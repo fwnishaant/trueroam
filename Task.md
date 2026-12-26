@@ -78,7 +78,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Review [the 80 final questions](docs/reports/phase-7-questions.md) (approved on 2026-12-25)
 - [x] Mark at least 30 claims in [the claim sheet](docs/reports/phase-7-claims.md) (claims 1 to 30, all supported, 2026-12-26)
 - [x] Approve Phase 7 (2026-12-26)
-- [ ] Decide what to do with the agent's 7 real faults and the leaked checker notes in refusals ([list](docs/reports/phase-7-failures.md)). First: `numbers.py` misreads times with a dot ("6.30pm"). After any fix the 80 questions no longer count as unseen
+- [x] Fix the agent's 7 real faults and the leaked checker notes in refusals (owner's decision, 2026-12-26) ([list](docs/reports/phase-7-failures.md)). The 80 questions no longer count as unseen
 - [ ] Before publishing (Phase 8): decide if the excerpts of other websites in `phase-7-claims.md` and `evals/final_claims.yaml` may stay
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [x] Entry rules after the final country run (0 of 9 answered): the owner keeps the strict rule (2026-12-25)
@@ -97,5 +97,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [ ] 8. Launch
 
 ## Version 2 ideas
+- Summer time for places that the time zone database does not list by name: Kosovo, Northern Cyprus, Akrotiri and Dhekelia, Transnistria.
+- Say plainly that something does not exist, such as a metro in Queenstown (f71): the checker refuses it, because no source states it.
 - When Groq is at a short limit and Cloudflare then fails in another way (a bad reply or a refused key), Cloudflare's error is shown and Groq's waiting time is lost. Not seen in the final run.
 - Personalise: fit a guide to the month, trip length and interests.
