@@ -1,15 +1,15 @@
 # Phase 7: what went wrong in the final test
 
-Created 2026-12-26. The scores made by code are in [phase-7-scores.md](phase-7-scores.md). This page is a reading by hand of all 160 answers, right and wrong, by the AI assistant that built the project. The owner has not checked it yet.
+Created 2026-12-26. The scores made by code are in [phase-7-scores.md](phase-7-scores.md). This page is a reading by hand of all 160 answers, right and wrong, by the AI assistant that built the project. A second AI reviewer, who had not seen the work, read all 160 answers too and agreed with every count of facts below. The owner has not checked it yet.
 
-**In short:** on the 64 questions with an answer, the simple baseline found more facts than the agent. The agent was better at refusing, at citing official sites and at numbers that match their source. It is also twice as slow. Nothing was fixed or tuned between the two runs, and no answer key was changed.
+**In short:** on the 64 questions with an answer, the simple baseline found more facts than the agent. The agent's clearest advantage was citing official sites. It declined all 16 questions that it should not answer, against 14, but explained them worse. It is also twice as slow. Nothing was fixed or tuned between the two runs, and no answer key was changed.
 
 ## Targets
 
 | Measure | Target | Agent | Baseline | Met by the agent? |
 |---|---|---|---|---|
 | Numbers that match the source | 95% | 253 of 259 (98%) | 154 of 169 (91%) | Yes |
-| Claims supported by their citation | 95% | 59 of 60 (98%): 30 of 30 from answers, 29 of 30 from guides | not measured | Yes, in this small sample ([judges](phase-7-judge.md)) |
+| Claims supported by their citation | 95% | 59 of 60 (98%): 30 of 30 from answers, 29 of 30 from guides | not measured | Yes in this small sample, by judges known to miss subtle errors ([judges](phase-7-judge.md)) |
 | Right to decline or correct | 90% | 16 of 16 | 14 of 16 | Yes |
 | Multi-source, scored by code | higher than the baseline | 21 of 28 | 24 of 28 | **No** |
 | Multi-source, read by hand | higher than the baseline | 26 of 28 | 24 of 28 | By 2 questions, too few to prove anything |
@@ -18,12 +18,21 @@ Created 2026-12-26. The scores made by code are in [phase-7-scores.md](phase-7-s
 
 What this does not show:
 
-- The owner marked no claim as wrong, so the agreement does not show that the judges catch wrong claims. That was measured earlier on 40 known claims, 16 of them wrong: Gemini kept none of the wrong ones and Qwen kept 3 ([table](phase-6-all-countries.md)).
-- With 1 refusal in 60, the true share could still be as low as about 92%.
+- The owner marked no claim as wrong, so the agreement does not show that the judges catch wrong claims. That was measured earlier on 40 known claims, 16 of them wrong: Gemini kept none of the wrong ones and Qwen kept 3. On 16 subtle errors found by hand in real guides, Gemini caught only 4 and Qwen none ([table](phase-6-all-countries.md)). That second test is hard on Qwen, because the errors were chosen from claims that had passed Qwen or `gpt-oss-120b`. Gemini also comes from the same maker as the writer, so the two may share blind spots.
+- Many of the 60 claims are easy: one currency, one voltage, the rain of one month.
+- With 1 refusal in 60, the true share could still be as low as about 91% (two-sided 95% limit).
 - Only claims the user sees were sampled. The ones already removed by the checker are not in it.
 - Supported means that the source says it, not that it is true today. The old Uffizi hours (claim 56) are supported by their source.
 
-The baseline works out differences itself, and code counts those as "not in the evidence", so its 91% is partly unfair. The six numbers the agent missed all stand in refusal messages, not in claims.
+**The gap in numbers (98% against 91%) is no real advantage.** Neither system invented a number. Of the baseline's 15 "missing" numbers, 11 are its own correct arithmetic (two of them start from a wrong value: f27 used the wrong rain amounts and f33 the wrong place) and 4 are the opening hours of f18, which the guide writes as "1000-1200" and the baseline as "10:00 to 12:00". The agent's 6 all stand in refusal messages.
+
+**The gap in refusals (16 against 14) counts only that the system declined, not what it said.** Six questions rest on something untrue, such as a train in the Maldives. The agent declined all six and corrected none:
+
+- f70 (last train from Malé): "I cannot look up live train schedules", as if there were trains. The baseline said its sources name only ferries and speedboats.
+- f71 (metro in Queenstown) and f74 (volcano): the traveller sees a note of the checker, not an explanation.
+- f72 (Parliament House from the Opera House): only the baseline said that it stands in Canberra.
+
+One of the baseline's two misses (f74) can be defended, so a fair reading is about 16 against 15, and the baseline explained better.
 
 | Cost for each question | Agent | Baseline |
 |---|---|---|
@@ -52,7 +61,7 @@ Two of them gave the traveller out-of-date information. The other five left some
 
 | Question | What happened | Where |
 |---|---|---|
-| f61 Kyoto tax | **Wrong answer:** ¥200. It is ¥400 since March 2026. The agent used an official tourism page from 2018. The baseline found the new amount on other websites, and our Kyoto guide has it too. Nothing told the agent that its page was eight years old, except the date it printed beside the answer. | Source |
+| f61 Kyoto tax | **Wrong answer:** ¥200. It is ¥400 since March 2026. The agent used an official tourism page from 2018. The baseline found the new amount on other websites, and the stored Wikivoyage page of Kyoto has it too (our written guide does not). Nothing told the agent that its page was eight years old, except the date it printed beside the answer. | Source |
 | f59 Uffizi | **Out-of-date answer:** 08:15–18:50 from a guide edited in 2024. The right hours (8.15 am to 6.30pm) were found on the official page, but code removed them: it reads times with a colon ("6:30pm") and misreads times with a dot ("6.30pm"). | Checker (code) |
 | f12 Monte Pascoal | Refused. The writer spelled "Á" as "%u00c1", and code read "00" and "1" as numbers with no source. | Writer and checker (code) |
 | f24 Bluff | Left out 1909–1998. The writer's sentence said the boat was in use "at the museum", and the checker rightly refused that. | Writer |
@@ -83,14 +92,16 @@ For the baseline the key refused two right answers: f19 (the same comma) and f60
 | f71 Queenstown metro | Named a bus, and did not say that there is no metro |
 | f74 Volcano in the Netherlands | Counted as wrong, but it can be defended: Mount Scenery is in the Caribbean part of the Netherlands. Our key did not think of it |
 
-It also declined five times with no reason given. The agent always gave one.
+It also declined five times with no reason given. The agent always gave some text, but not always a useful one.
 
 ## Also seen
 
 - Some reasons shown to the traveller are of no use, such as "A number is not in its evidence: 4" (f65, f12).
-- When sources disagree, the agent sometimes lists both values without saying which is newer (f21: £6 and £5, £15.50 and £13).
+- When sources disagree, the agent sometimes lists both values without saying which is newer (f21: £6 and £5, £15.50 and £13; f11: 160 and 150 km; f13: 1991 and 1990). The baseline does it too, but often says that the sources differ (f13).
 - The official-site count (10 of 12 against 3 of 12) uses our own list of sites, which the agent also searches with. That helps the agent. Some official sites, such as the CN Tower's, are not on the list.
 
 ## What this does not show
+
+One change to the agent was made after the 80 questions were written (21:46) and before the run (23:03, both on 2026-12-25): a ranking is now given both ways, and a sentence that names a closed day is kept (`c36e87e`). It came from a question of Phase 6, not from these 80, but f31 and f33 are ranking questions too.
 
 80 questions are a small sample, and each system ran once. The questions were written from sources that both systems can search. Both runs ended on 2026-12-26. The first 20 of the agent's answers were given on 2026-12-25 and 26, before a daily limit paused the run.

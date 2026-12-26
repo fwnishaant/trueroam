@@ -1,6 +1,7 @@
 from datetime import date
 from types import SimpleNamespace
 
+import pytest
 from test_baseline_eval import reply
 
 from travel_agent.agent.write import Claim
@@ -82,6 +83,9 @@ def test_the_sheet_shows_the_source_text_and_leaves_the_mark_empty():
 def test_the_owners_marks_are_read_from_the_sheet_and_an_empty_one_stays_empty():
     line = "**Your mark (yes or no):** "
     assert owner_marks(f"{line}yes\n\n{line}No\n\n{line}\n\n## 4\n") == [True, False, None]
+    for unclear in ("y", "**yes**", "✓", "yes, but old"):
+        with pytest.raises(ValueError, match="Claim 2"):
+            owner_marks(f"{line}yes\n\n{line}{unclear}\n")
 
 
 def test_a_judge_gets_all_the_evidence_and_never_the_mark():

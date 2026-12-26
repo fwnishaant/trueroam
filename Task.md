@@ -76,7 +76,10 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 6 steps 4 to 6 (given on 2026-12-24)
 - [x] Approve [Phase 6](docs/reports/phase-6-all-countries.md) (given on 2026-12-25 for when its open faults are fixed; done the same day)
 - [x] Review [the 80 final questions](docs/reports/phase-7-questions.md) (approved on 2026-12-25)
-- [ ] Mark at least 30 claims in [the claim sheet](docs/reports/phase-7-claims.md) (ready since 2026-12-26)
+- [x] Mark at least 30 claims in [the claim sheet](docs/reports/phase-7-claims.md) (claims 1 to 30, all supported, 2026-12-26)
+- [ ] Approve Phase 7
+- [ ] Decide what to do with the agent's 7 real faults and the leaked checker notes in refusals ([list](docs/reports/phase-7-failures.md)). First: `numbers.py` misreads times with a dot ("6.30pm"). After any fix the 80 questions no longer count as unseen
+- [ ] Before publishing (Phase 8): decide if the excerpts of other websites in `phase-7-claims.md` and `evals/final_claims.yaml` may stay
 - [ ] Give the website template when the project is built (look A is a placeholder)
 - [x] Entry rules after the final country run (0 of 9 answered): the owner keeps the strict rule (2026-12-25)
 - [x] Decide how much weather to load: the first three places of each country (2026-12-25)
@@ -90,8 +93,9 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
 - [x] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), [report](docs/reports/phase-6-all-countries.md)
-- [ ] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md), [scores](docs/reports/phase-7-scores.md), [failures](docs/reports/phase-7-failures.md). [judges](docs/reports/phase-7-judge.md). Done: the final run of both systems, every answer read, claims judged (59 of 60 supported). Next: a fresh review and approval
+- [ ] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md), [scores](docs/reports/phase-7-scores.md), [failures](docs/reports/phase-7-failures.md). [judges](docs/reports/phase-7-judge.md). Done: the final run of both systems, every answer read, claims judged (59 of 60 supported). Next: the owner's approval
 - [ ] 8. Launch
 
 ## Version 2 ideas
+- When Groq is at a short limit and Cloudflare then fails in another way (a bad reply or a refused key), Cloudflare's error is shown and Groq's waiting time is lost. Not seen in the final run.
 - Personalise: fit a guide to the month, trip length and interests.

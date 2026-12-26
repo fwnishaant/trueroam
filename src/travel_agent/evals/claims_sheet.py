@@ -85,6 +85,9 @@ def claims_sheet(claims: list[SampledClaim], made_on: date) -> str:
         "**yes** if the text says what the claim says, with the same numbers and the same place. "
         "Write **no** if something is different or missing. Long pages are cut (…): open the link "
         "when you are unsure. Judge only against the source, not against what is true today.",
+        "",
+        "Guide texts: Wikivoyage, CC BY-SA 4.0. Weather: Open-Meteo, CC BY 4.0. Country facts: "
+        "Wikidata, CC0. Short excerpts of other websites belong to their owners.",
     ]
     for number, item in enumerate(claims, 1):
         lines += ["", f"## {number}. {item.about}", "", f"**Claim:** {item.claim}", ""]
@@ -97,8 +100,12 @@ def claims_sheet(claims: list[SampledClaim], made_on: date) -> str:
 
 def owner_marks(sheet: str) -> list[bool | None]:
     """One mark for each claim: yes, no, or None while it is empty."""
-    marks = re.findall(r"^\*\*Your mark \(yes or no\):\*\*[ \t]*(\w*)", sheet, re.MULTILINE)
-    return [{"yes": True, "no": False}.get(mark.lower()) for mark in marks]
+    known = {"yes": True, "no": False, "": None}
+    marks = re.findall(r"^\*\*Your mark \(yes or no\):\*\*(.*)$", sheet, re.MULTILINE)
+    for number, mark in enumerate(marks, 1):
+        if mark.strip().lower() not in known:
+            raise ValueError(f"Claim {number} has the mark '{mark.strip()}'. Write yes or no.")
+    return [known[mark.strip().lower()] for mark in marks]
 
 
 def judge_cases(claims: list[SampledClaim]) -> list[ClaimCase]:

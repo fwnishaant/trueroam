@@ -243,6 +243,15 @@ def test_sample_claims_waits_for_the_whole_final_run(tmp_path, monkeypatch):
     assert not (tmp_path / "phase-7-claims.md").exists()
 
 
+def test_a_new_claim_sheet_never_replaces_the_owners_marks(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path)
+    sheet = tmp_path / "phase-7-claims.md"
+    sheet.write_text("**Your mark (yes or no):** yes\n", encoding="utf-8")
+    result = CliRunner().invoke(cli_module.app, ["sample-claims"], catch_exceptions=False)
+    assert result.exit_code == 1 and "marks" in result.output
+    assert "yes" in sheet.read_text(encoding="utf-8")
+
+
 def judged(tmp_path, monkeypatch, marks, labels_of):
     """Runs `judge-claims` on two marked claims and one unmarked, with fake judges."""
     from travel_agent.evals import checkers
@@ -273,6 +282,13 @@ def judged(tmp_path, monkeypatch, marks, labels_of):
 def test_the_judges_need_enough_marks_of_the_owner(tmp_path, monkeypatch):
     result, asked, report = judged(tmp_path, monkeypatch, ["yes", "", ""], lambda c: "supported")
     assert result.exit_code == 1 and "1 of 2" in result.output
+    assert not asked and not report.exists()
+
+
+def test_an_unclear_mark_stops_the_judges(tmp_path, monkeypatch):
+    marks = ["yes", "yes", "maybe"]
+    result, asked, report = judged(tmp_path, monkeypatch, marks, lambda c: "supported")
+    assert result.exit_code == 1 and "Claim 3" in result.output
     assert not asked and not report.exists()
 
 

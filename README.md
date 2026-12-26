@@ -4,7 +4,7 @@ Answers hard travel questions by planning the research, checking the evidence an
 
 > "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
 
-**Status:** Phase 7 of 8 (final testing). On 80 questions that nothing was tuned on, the simple baseline found all expected facts in 58 of 64 answers and the agent in 49 (60 and 57 when read by hand). The agent was better at refusing (16 of 16 against 14) and at numbers that match their source (98% against 91%). See [the scores](docs/reports/phase-7-scores.md), [what went wrong](docs/reports/phase-7-failures.md) and [Progress.md](Progress.md).
+**Status:** Phase 7 of 8 (final testing). On 80 questions that nothing was tuned on, the simple baseline found all expected facts in 58 of 64 answers and the agent in 49 (60 and 57 when read by hand). The agent's clearest advantage was citing official sites for current facts (10 of 12 against 3, by our own list of sites). It declined all 16 questions that it should not answer (the baseline 14), but did not explain what was wrong with them. It was about twice as slow. Of 60 sampled claims, 59 were supported by their source. See [the scores](docs/reports/phase-7-scores.md), [what went wrong](docs/reports/phase-7-failures.md) and [Progress.md](Progress.md).
 
 ## What works now
 

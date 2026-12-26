@@ -2,7 +2,7 @@
 
 **Now:** Phase 7. The final run is complete (2026-12-26): code scores the agent 49 of 64 and the baseline 58 of 64 on facts; read by hand 57 and 60. Declines 16 and 14 of 16. All 160 answers were read: [failures](docs/reports/phase-7-failures.md). The keys and the agent were not changed. Loaded: 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, and 141 written guides.
 
-**Next:** the fresh review of Phase 7, then the owner's approval. The owner marked claims 1 to 30 as supported (2026-12-26); two AI judges agreed on 30 and 29 of them and marked the rest: 59 of 60 supported ([judges](docs/reports/phase-7-judge.md), made by `tra judge-claims`). The 7 real faults of the agent are not fixed: after a fix these 80 questions no longer count as unseen.
+**Next:** the owner's approval of Phase 7, and a decision about the 7 faults. The fresh review (2026-12-26) reproduced every main score and found no critical problem; its three important findings, all wording that was too kind to the agent, are corrected. The owner marked claims 1 to 30 as supported (2026-12-26); two AI judges agreed on 30 and 29 of them and marked the rest: 59 of 60 supported ([judges](docs/reports/phase-7-judge.md), made by `tra judge-claims`). The 7 real faults of the agent are not fixed: after a fix these 80 questions no longer count as unseen.
 
 **Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). One thing is left for the owner: the template for the look.
 

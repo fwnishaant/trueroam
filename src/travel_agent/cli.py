@@ -696,6 +696,17 @@ def eval_agent(
         typer.echo(f"Written: {report}")
 
 
+def owner_marks() -> list[bool | None]:
+    from travel_agent.evals import claims_sheet
+
+    try:
+        text = (REPORTS_DIR / "phase-7-claims.md").read_text(encoding="utf-8")
+        return claims_sheet.owner_marks(text)
+    except ValueError as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from None
+
+
 @app.command("sample-claims")
 def sample_claims(seed: int = 7) -> None:
     """Write 60 random claims of the guides and the final answers, to mark by hand."""
@@ -704,6 +715,10 @@ def sample_claims(seed: int = 7) -> None:
     from travel_agent.evals.questions import load_questions
     from travel_agent.guides.write import WrittenGuide
 
+    report = REPORTS_DIR / "phase-7-claims.md"
+    if report.exists() and any(m is not None for m in owner_marks()):
+        typer.echo(f"{report} holds the owner's marks, so it is not replaced.", err=True)
+        raise typer.Exit(1)
     wanted = len(load_questions(FINAL_FILE))
     rows = load_run(get_settings().runs_dir / "agent-final.jsonl")
     if len(rows) < wanted:
@@ -717,7 +732,6 @@ def sample_claims(seed: int = 7) -> None:
     rows = [c.model_dump(mode="json") for c in claims]
     text = yaml.safe_dump(rows, allow_unicode=True, sort_keys=False)
     SAMPLED_FILE.write_text(text, encoding="utf-8", newline="\n")
-    report = REPORTS_DIR / "phase-7-claims.md"
     report.write_text(sheet.claims_sheet(claims, date.today()), encoding="utf-8", newline="\n")
     typer.echo(f"Written: {report}, {SAMPLED_FILE}")
 
@@ -732,7 +746,7 @@ def judge_claims() -> None:
 
     rows = yaml.safe_load(SAMPLED_FILE.read_text(encoding="utf-8"))
     claims = [sheet.SampledClaim(**row) for row in rows]
-    marks = sheet.owner_marks((REPORTS_DIR / "phase-7-claims.md").read_text(encoding="utf-8"))
+    marks = owner_marks()
     if len(marks) != len(claims):
         typer.echo(f"The sheet has {len(marks)} marks for {len(claims)} claims.", err=True)
         raise typer.Exit(1)

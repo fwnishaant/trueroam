@@ -4,6 +4,8 @@
 
 **What to do:** for at least 30, read the claim and the source text below it. Write **yes** if the text says what the claim says, with the same numbers and the same place. Write **no** if something is different or missing. Long pages are cut (…): open the link when you are unsure. Judge only against the source, not against what is true today.
 
+Guide texts: Wikivoyage, CC BY-SA 4.0. Weather: Open-Meteo, CC BY 4.0. Country facts: Wikidata, CC0. Short excerpts of other websites belong to their owners.
+
 ## 1. Melbourne, Australia
 
 **Claim:** Visitors can explore arcade and laneways such as the Cathedral Arcade connecting Swanston Street to Flinders Lane.
