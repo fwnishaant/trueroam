@@ -1,6 +1,7 @@
 """The recorded demo: real answers, saved with their date, for a site that runs nothing live."""
 
 import json
+import re
 import shutil
 from collections.abc import Callable
 from datetime import date
@@ -11,7 +12,11 @@ from pydantic import BaseModel
 from travel_agent.agent.graph import AgentAnswer
 from travel_agent.guides.write import WrittenGuide
 
-LAPTOP_PATHS = ["D:\\", "C:\\Users"]
+# A path of this computer, in any of the ways that Windows and Git Bash write it, or a private
+# address: git may know only the public one.
+_PRIVATE = re.compile(
+    r"(?<![a-z])[cd]:[\\/](?!/)|/d/(projects|travel-agent-data)|@gmail\.com", re.IGNORECASE
+)
 
 
 class Recorded(BaseModel):
@@ -80,7 +85,7 @@ def export(
     }
     for name, text in texts.items():
         plain = text.replace("\\\\", "\\")  # JSON doubles each backslash
-        if any(secret in plain for secret in [*secrets, *LAPTOP_PATHS]):
+        if _PRIVATE.search(plain) or any(secret in plain for secret in secrets):
             raise ValueError(f"{name} holds a key, a private address or a path of this computer.")
     if out.exists():
         shutil.rmtree(out)

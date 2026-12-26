@@ -20,7 +20,10 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
-      - run: echo "TRA_DATA_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - name: Keep data and downloads in the runner's own folder, not on drive D
+        run: |
+          echo "TRA_DATA_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "npm_config_cache=$RUNNER_TEMP/npm-cache" >> "$GITHUB_ENV"
       # The tests use no search model, so the 2 GB package is left out.
       - run: uv sync --frozen --no-install-package torch
       - run: uv run --no-sync ruff check src tests

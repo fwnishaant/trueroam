@@ -88,7 +88,20 @@ def test_a_title_with_a_slash_or_an_accent_gets_a_plain_file_name(tmp_path):
         assert read(out / "guides" / f"{place['file']}.json")["place"] == place["title"]
 
 
-@pytest.mark.parametrize("found", ["key-123", "me@home.org", r"D:\data", r"C:\Users\me"])
+@pytest.mark.parametrize(
+    "found",
+    [
+        "key-123",
+        "me@home.org",
+        "someone@gmail.com",
+        r"D:\data",
+        r"d:\data",
+        "D:/data",
+        r"C:\Users\me",
+        "c:/users/me",
+        "/d/Projects/x",
+    ],
+)
 def test_no_secret_or_laptop_path_is_exported(tmp_path, found):
     out = exported(tmp_path)
     before = (out / "answers.json").read_bytes()

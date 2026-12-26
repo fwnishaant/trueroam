@@ -1,4 +1,5 @@
 import type { AgentAnswer } from "../api";
+import { Credit } from "./Credit";
 import { Claims } from "./Claims";
 import { Sources } from "./Sources";
 import { Trace } from "./Trace";
@@ -13,6 +14,7 @@ export function Answer({ answer }: { answer: AgentAnswer }) {
         <>
           <h3>Sources</h3>
           <Sources evidence={answer.evidence} />
+          <Credit />
         </>
       )}
       <Trace answer={answer} />

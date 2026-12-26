@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import * as api from "./api";
 import { answer, basic, guide } from "./fixtures";
 import { Ask } from "./screens/Ask";
@@ -47,7 +47,7 @@ test("a guide shows missing parts, limited information, Check latest and the cre
   expect(screen.getAllByText("Not available").length).toBe(2);
   expect(screen.getByText("Day plans: Not available")).toBeTruthy();
   expect(screen.getByText("6 entry rules in the source guide were left out, as they may be old.")).toBeTruthy();
-  expect(screen.getByText("Text from Wikivoyage (CC BY-SA 4.0), climate from Open-Meteo (CC BY 4.0), facts from Wikidata (CC0).")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
   fireEvent.change(screen.getByLabelText("Passport"), { target: { value: "Indian" } });
   fireEvent.click(screen.getByText("Check latest"));
   await waitFor(() => expect(latest).toHaveBeenCalledWith("Kyoto", "Indian"));
@@ -58,6 +58,29 @@ test("an unwritten guide says so", async () => {
   vi.spyOn(api, "getGuide").mockRejectedValue(new api.ApiError("This guide is not written yet."));
   guidePage();
   expect(await screen.findByText("This guide is not written yet.")).toBeTruthy();
+});
+
+test("a guide opened after a missing one is shown", async () => {
+  vi.spyOn(api, "getGuide").mockImplementation(async (title) => {
+    if (title === "Kyoto") throw new api.ApiError("This guide is not written yet.");
+    return guide;
+  });
+  render(
+    <MemoryRouter initialEntries={["/guides/Kyoto"]}>
+      <Link to="/guides/Nara">next</Link>
+      <Routes><Route path="/guides/:title" element={<Guides />} /></Routes>
+    </MemoryRouter>,
+  );
+  await screen.findByText("This guide is not written yet.");
+  fireEvent.click(screen.getByText("next"));
+  expect(await screen.findByText("Limited information")).toBeTruthy();
+});
+
+test("a place search that fails says so", async () => {
+  vi.spyOn(api, "findPlaces").mockRejectedValue(new api.ApiError("The server said 404."));
+  render(<MemoryRouter><Guides /></MemoryRouter>);
+  fireEvent.change(screen.getByLabelText("Place"), { target: { value: "Kyoto" } });
+  expect((await screen.findByRole("alert")).textContent).toBe("The server said 404.");
 });
 
 test("an unknown place shows close names", async () => {

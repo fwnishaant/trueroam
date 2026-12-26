@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import { Answer } from "./parts/Answer";
 import { Claims } from "./parts/Claims";
 import { Sources } from "./parts/Sources";
 import { Trace } from "./parts/Trace";
@@ -11,6 +12,13 @@ test("a disputed claim shows the other source, removed claims show their reasons
   expect(screen.getByText(/Kinkaku-ji costs ¥500\. \(guide edited 2024-05-01\)/)).toBeTruthy();
   expect(screen.getByText("Couldn't verify")).toBeTruthy();
   expect(screen.getByText(/A number is not in its evidence: 8\./)).toBeTruthy();
+});
+
+test("an answer credits its sources, with their licences", () => {
+  render(<Answer answer={answer} />);
+  expect(screen.getByRole("link", { name: "CC BY-SA 4.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by-sa/4.0/");
+  expect(screen.getByRole("link", { name: "CC BY 4.0" }).getAttribute("href")).toBe("https://creativecommons.org/licenses/by/4.0/");
+  expect(screen.getByText(/shortened or rewritten/)).toBeTruthy();
 });
 
 test("a guide's source says when the guide was edited", () => {

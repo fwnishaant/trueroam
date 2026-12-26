@@ -484,6 +484,24 @@ def test_an_answer_says_when_the_entry_rules_it_looked_for_are_missing(make):
     result = ask("x", make(plan(GUIDE, entry), grade(1), price))
     assert result.claims and NO_ENTRY in result.warnings
     assert NO_ENTRY not in ask("x", make(plan(GUIDE), grade(1), price)).warnings
+    declined = ask("x", make(plan(entry), grade(), draft(declined=True)))
+    assert declined.declined and NO_ENTRY in declined.warnings
+
+
+def test_an_answer_says_when_only_some_entry_rules_were_confirmed(make):
+    from travel_agent.agent.graph import CONFIRM_ENTRY, SOME_ENTRY
+
+    def web(query, domains):
+        return [WebResult(url="https://mofa.go.jp/1", title="Visa", fetched_at=NOW,
+                          content="1 December 2026: Indians need one.")]  # fmt: skip
+
+    rules = draft(1, text="Indians need a visa.", topic="entry")
+    rules.claims += draft(1, text="Nepal needs no visa.", topic="entry").claims
+    checker = FakeClient(verdicts("supported", "unverified"))
+    step = WEB | {"topic": "entry"}
+    result = ask("x", make(plan(step), grade(1), rules, web=web, checker=checker))
+    assert len(result.claims) == 1
+    assert result.warnings == [CONFIRM_ENTRY, SOME_ENTRY]
 
 
 def test_an_answer_about_a_basic_country_says_so(make):

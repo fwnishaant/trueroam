@@ -3,23 +3,27 @@ import { Link, useParams } from "react-router-dom";
 import * as api from "../api";
 import { Answer } from "../parts/Answer";
 import { Claims, PARTS } from "../parts/Claims";
+import { Credit } from "../parts/Credit";
 import { Sources } from "../parts/Sources";
-
-export const CREDIT = "Text from Wikivoyage (CC BY-SA 4.0), climate from Open-Meteo (CC BY 4.0), facts from Wikidata (CC0).";
 
 export function Guides() {
   const { title } = useParams();
-  return title ? <Guide title={title} /> : <Search />;
+  return title ? <Guide key={title} title={title} /> : <Search />;
 }
 
 function Search() {
   const [q, setQ] = useState("");
   const [places, setPlaces] = useState<api.Places | null>(null);
+  const [error, setError] = useState("");
   useEffect(() => {
     if (!q.trim() && !api.DEMO) return setPlaces(null); // the demo lists all its places
     let current = true; // a slow old reply never replaces a newer one
-    const show = (found: api.Places | null) => current && setPlaces(found);
-    const wait = setTimeout(() => api.findPlaces(q).then(show, () => show(null)), 250);
+    const show = (found: api.Places | null, problem = "") => {
+      if (!current) return;
+      setPlaces(found);
+      setError(problem);
+    };
+    const wait = setTimeout(() => api.findPlaces(q).then((found) => show(found), (e) => show(null, String(e.message ?? e))), 250);
     return () => {
       current = false;
       clearTimeout(wait);
@@ -31,6 +35,7 @@ function Search() {
       <label htmlFor="place">Place</label>
       <input id="place" value={q} onChange={(e) => setQ(e.target.value)} />
       <p role="status">{places && (places.matches.length === 0 ? "No place found" : places.matches.length === 1 ? "1 place found" : `${places.matches.length} places found`)}</p>
+      {error && <p className="warning" role="alert">{error}</p>}
       {places && places.matches.length > 0 && (
         <ul>
           {places.matches.map((m) => (
@@ -97,7 +102,7 @@ function Guide({ title }: { title: string }) {
       {guide.unverified.length > 0 && <Claims claims={[]} unverified={guide.unverified} />}
       <h2>Sources</h2>
       <Sources evidence={guide.evidence} />
-      <p className="credit">{CREDIT}</p>
+      <Credit />
       <p className="models">Written {guide.written_on} by {guide.model}, checked by {guide.checker}.</p>
     </main>
   );
@@ -130,7 +135,7 @@ function Basic({ guide }: { guide: api.BasicGuide }) {
       ))}
       <h2>Sources</h2>
       <Sources evidence={guide.evidence} />
-      <p className="credit">{CREDIT}</p>
+      <Credit />
     </main>
   );
 }

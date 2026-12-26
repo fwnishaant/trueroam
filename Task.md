@@ -96,7 +96,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
 - [x] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), [report](docs/reports/phase-6-all-countries.md)
 - [x] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md), [scores](docs/reports/phase-7-scores.md), [failures](docs/reports/phase-7-failures.md). [judges](docs/reports/phase-7-judge.md). Done: the final run of both systems, every answer read, claims judged (59 of 60 supported). Approved by the owner (2026-12-26)
-- [ ] 8. Launch: [plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md). Built: Results page, demo, README, licence, notes, GitHub checks. Left: review, template, publishing
+- [ ] 8. Launch: [plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md). Built: Results page, demo, README, licence, notes, GitHub checks. Reviewed, and the findings fixed. Left: template, publishing
 
 ## Version 2 ideas
 - Look for dated closures with a search of their own: a yearly closure is missed when the web search returns only the normal hours (m6, Chichu Art Museum).

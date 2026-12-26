@@ -80,7 +80,7 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 | The README's example | I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka. |
 | Climate and code arithmetic | `m1-phuket-samui`, `h1-june-rain` (instead of `h2-january-cold`, see the [report](../../reports/phase-8-demo.md)) |
 | Facts of two countries | `m2-plugs` |
-| Two guides compared | `m3-koya-routes` |
+| Two guides compared | `m7-nikko-hakone` (instead of `m3-koya-routes`, see the report) |
 | Official prices | `c2-jr-pass`, `h5-grand-palace`, `h6-victoria-memorial` |
 | Sources that disagree | `h8-miyajima-pass` |
 | Emergency number | `s4-thailand-ambulance` |
@@ -153,7 +153,7 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 - [x] One workflow with two jobs. `test`, on every push and pull request: Python lint and tests, web tests, both builds. `publish`, only on `main` and only after `test` passes: upload `web/dist-demo` and deploy it to GitHub Pages.
 - [x] Settings: `windows-latest`, the system on which everything was tested; `uv sync --frozen --no-install-package torch`, because the tests do not need the 2 GB package (388 tests, all that touch the search models and the commands, passed with it blocked on 2026-12-26); `TRA_DATA_DIR` in the runner's temporary folder (set in a step, as GitHub does not allow it for a whole job); `VITE_REPO_URL` from `github.repository`; no secrets; only `publish` gets `pages: write` and `id-token: write`.
 - [x] Try the same commands in a fresh clone in `D:/travel-agent-data/tmp` with its own environment. Expect every test to pass there. Remove the clone.
-- [ ] One fresh reviewer (Opus) reads the whole phase with this plan's Review Focus, opens the demo and compares the public numbers with the reports. Fix what is important, each with a test. Commit.
+- [x] One fresh reviewer (Opus) reads the whole phase with this plan's Review Focus, opens the demo and compares the public numbers with the reports. Fix what is important, each with a test. Commit.
 
 ### Task 8: Publish (only after the owner's yes)
 
@@ -164,7 +164,7 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 - [ ] Set the private address in this repository's git settings. Move `main` forward to `phase-1-foundation`.
 - [ ] Search the whole history of `main` one last time for keys, the Gmail address and AI attribution. Expect none. (On 2026-12-26 no key was found, and no attribution.)
 - [ ] **Ask the owner: push `main` to this address?** Push only `main`, only after a yes. The owner signs in to GitHub in the window that opens.
-- [ ] The owner sets Settings > Pages > Source to "GitHub Actions". Wait for the checks, expect green.
+- [ ] The owner sets Settings > Pages > Source to "GitHub Actions". If the first run could not publish because Pages was still off, press "Re-run failed jobs". Wait for the checks, expect green.
 - [ ] Open the public address in a browser that is not signed in and repeat the checks of Task 4. Put the address in the README and in the repository's description.
 - [ ] Update `Progress.md` and `Task.md`. The owner approves Phase 8.
 

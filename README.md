@@ -19,7 +19,7 @@ flowchart LR
 
 - **Numbers come from a source, or from code.** The AI does not do the arithmetic.
 - **A claim that cannot be verified is taken out,** and listed with the reason.
-- **Entry rules are shown only from an official page with a recent date.** Without one, the answer says to ask the embassy.
+- **Entry rules are shown only from an official page with a recent date.** Without one, the answer says that it could not confirm them, and to ask the embassy.
 - **It costs nothing to run.** Search runs on a laptop, and the AI models are on free plans with small daily limits.
 
 Built with Python, LangGraph, LanceDB, SQLite, FastAPI, React, Gemini Flash-Lite (writer) and gpt-oss-120b (checker).
@@ -36,7 +36,9 @@ It was tested once on 80 questions that nothing was tuned on, beside a simple ba
 | Declines what it should not answer | **16 of 16** | 14 of 16 |
 | Middle time for an answer | 11.4 s | **5.6 s** |
 
-Of 60 sampled claims from its guides and answers, 59 were supported by their source.
+The baseline explained its refusals better, and one of its two misses can be defended. What counts as an official site comes from this project's own list, which the agent also searches with.
+
+Of 60 sampled claims from its guides and answers, 59 were supported by their source. Two AI models judged them, and the project's owner also marked 30 of them. The judges can miss subtle errors: on a harder set, the better one caught only 4 of 16.
 
 **What was learned:**
 - For questions with one clear fact, planning and checking add time and new ways to fail. They lost more right facts than they saved.
@@ -69,7 +71,7 @@ The climate step stops at a free service's daily limit, after about 35 places (a
 
 ### The website
 
-Needs [Node.js](https://nodejs.org/). Build the pages once, then start the local server:
+Needs [Node.js](https://nodejs.org/). `web/.npmrc` keeps npm's downloads on drive D: change its path if you have no such drive. Build the pages once, then start the local server:
 
 ```powershell
 cd web; npm install; npm run build; cd ..
@@ -114,7 +116,7 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 - Current country facts, with emergency numbers checked against official pages
 - A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
 - Medical, legal and emergency questions get a fixed message to seek official help
-- Monthly climate from ten years of daily weather (2016 to 2025) for the first three places of each country. Other places get theirs when their guide is first opened
+- Monthly climate from ten years of daily weather (2016 to 2025) for at least three places of each country. Other places get theirs when their guide is first opened
 - Entry rules are shown only when their page has a date from the last six months. Many official pages have none, so most entry questions end with "check the official pages"
 - A source link, version and date for stored guides, and a report of known gaps
 - Local search over 540,955 passages. It found 13 of 13 expected passages in a small test

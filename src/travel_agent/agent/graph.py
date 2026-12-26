@@ -48,6 +48,7 @@ NO_ENTRY = (
     "Entry rules were looked up, but none could be confirmed. Check with the embassy or the "
     "official visa site before you book."
 )
+SOME_ENTRY = "Some entry rules could not be confirmed, so this answer does not cover all of them."
 
 
 @dataclass
@@ -155,7 +156,7 @@ def ask(
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
     entry = any(is_entry(c) for c in end.get("claims", []))
     asked = any(step.topic == "entry" for step in end["plan"].steps)
-    silent = asked and not entry and not end["declined"]
+    lost = any(is_entry(r.claim) for r in end.get("removed", []))
     named = [question, *(name for step in end["plan"].steps for name in step.places)]
     return AgentAnswer(
         question=question,
@@ -186,7 +187,8 @@ def ask(
                     *caller.notes,
                     *(checker.notes if checker else []),
                     *end.get("warnings", []),
-                    *([CONFIRM_ENTRY] if entry else [NO_ENTRY] if silent else []),
+                    *([CONFIRM_ENTRY] if entry else [NO_ENTRY] if asked else []),
+                    *([SOME_ENTRY] if entry and lost else []),
                     *(BASIC.format(c) for c in _basic(named, parts.store)),
                 ]
             )
