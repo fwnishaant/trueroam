@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from conftest import make_guide
 from typer.testing import CliRunner
@@ -239,6 +241,55 @@ def test_sample_claims_waits_for_the_whole_final_run(tmp_path, monkeypatch):
     result = CliRunner().invoke(cli_module.app, ["sample-claims"], catch_exceptions=False)
     assert result.exit_code == 1 and "0 of 80" in result.output
     assert not (tmp_path / "phase-7-claims.md").exists()
+
+
+def judged(tmp_path, monkeypatch, marks, labels_of):
+    """Runs `judge-claims` on two marked claims and one unmarked, with fake judges."""
+    from travel_agent.evals import checkers
+
+    page = {"kind": "guide", "title": "Nice", "text": "¥1", "source_url": "g", "as_of": None}
+    claims = [{"id": f"guide-{n}", "about": "Nice", "claim": f"Claim {n}.", "evidence": [page]}
+              for n in (1, 2, 3)]  # fmt: skip
+    (tmp_path / "claims.yaml").write_text(json.dumps(claims), encoding="utf-8")
+    sheet = "".join(f"**Your mark (yes or no):** {mark}\n\n" for mark in marks)
+    (tmp_path / "phase-7-claims.md").write_text(sheet, encoding="utf-8")
+    settings = Settings(data_dir=tmp_path, _env_file=None, gemini_api_key="k", groq_api_key="k")
+    monkeypatch.setattr(cli_module, "get_settings", lambda: settings)
+    monkeypatch.setattr(cli_module, "REPORTS_DIR", tmp_path)
+    monkeypatch.setattr(cli_module, "SAMPLED_FILE", tmp_path / "claims.yaml")
+    monkeypatch.setattr(cli_module, "MARKS_NEEDED", 2)
+    asked = []
+
+    def fake(cases, client):
+        asked.append((client.model, [c.claim for c in cases]))
+        labels = [labels_of(c.claim) for c in cases]
+        return {"labels": labels, "reasons": [""] * len(cases)}
+
+    monkeypatch.setattr(checkers, "run_checker", fake)
+    result = CliRunner().invoke(cli_module.app, ["judge-claims"], catch_exceptions=False)
+    return result, asked, tmp_path / "phase-7-judge.md"
+
+
+def test_the_judges_need_enough_marks_of_the_owner(tmp_path, monkeypatch):
+    result, asked, report = judged(tmp_path, monkeypatch, ["yes", "", ""], lambda c: "supported")
+    assert result.exit_code == 1 and "1 of 2" in result.output
+    assert not asked and not report.exists()
+
+
+def test_the_judges_mark_the_rest_only_after_they_agree_with_the_owner(tmp_path, monkeypatch):
+    marks = ["yes", "yes", ""]
+    result, asked, report = judged(tmp_path, monkeypatch, marks, lambda c: "supported")
+    assert result.exit_code == 0 and report.exists()
+    assert [claims for _, claims in asked] == [["Claim 1.", "Claim 2."]] * 2 + [["Claim 3."]] * 2
+    assert len({model for model, _ in asked}) == 2
+
+
+def test_judges_that_disagree_with_the_owner_never_mark_the_rest(tmp_path, monkeypatch):
+    result, asked, report = judged(
+        tmp_path, monkeypatch, ["yes", "yes", ""], lambda c: "unverified"
+    )
+    assert result.exit_code == 1 and "Claim 1." in result.output
+    assert len(asked) == 2 and not report.exists()
 
 
 def test_the_agent_checks_claims_with_groq_and_needs_its_key(tmp_path, monkeypatch):

@@ -10,6 +10,9 @@ from travel_agent.evals.claims_sheet import (
     excerpt,
     from_answers,
     from_guides,
+    judge_cases,
+    judge_report,
+    owner_marks,
 )
 
 
@@ -74,3 +77,34 @@ def test_the_sheet_shows_the_source_text_and_leaves_the_mark_empty():
     text = claims_sheet(claims, date(2026, 12, 26))
     assert "2 claims" in text and "Page of Nice" in text and "It costs ¥500." in text
     assert text.count("**Your mark (yes or no):** \n") == 2
+
+
+def test_the_owners_marks_are_read_from_the_sheet_and_an_empty_one_stays_empty():
+    line = "**Your mark (yes or no):** "
+    assert owner_marks(f"{line}yes\n\n{line}No\n\n{line}\n\n## 4\n") == [True, False, None]
+
+
+def test_a_judge_gets_all_the_evidence_and_never_the_mark():
+    row = SimpleNamespace(id="f1", answer=reply("It costs ¥500. [1]"))
+    claim = from_answers([row], 30, 1)[0]
+    claim.evidence = [evidence(), evidence().model_copy(update={"inputs": [8, 9]})]
+    (case,) = judge_cases([claim])
+    assert case.cited == [1, 2] and case.claim == claim.claim
+    assert case.evidence[1].inputs == []  # numbers of the old answer, wrong here
+
+
+def test_the_judge_report_counts_agreement_and_only_what_every_judge_supports():
+    rows = [SimpleNamespace(id=f"f{n}", answer=reply(f"It costs ¥{n}. [1]")) for n in range(1, 4)]
+    claims = [*from_guides([guide("Nice", "France", "D.")], 1), *from_answers(rows, 30, 1)]
+    results = {
+        "a": {"labels": ["supported", "supported", "unverified", "disputed"],
+              "reasons": ["", "", "Another price.", ""]},
+        "b": {"labels": ["supported", "unverified", "unverified", "supported"],
+              "reasons": ["", "Too vague.", "No price.", ""]},
+    }  # fmt: skip
+    text = judge_report(claims, [True, True, False, None], results, date(2026, 12, 26))
+    assert "| a | 3 of 3 | 1 of 1 |" in text  # a disputed claim is still in its source
+    assert "| b | 2 of 3 | 1 of 1 |" in text
+    assert "| Written guides | 1 of 1 |" in text
+    assert "| Answers of the final test | 1 of 3 |" in text
+    assert "Too vague." in text and "Another price." in text

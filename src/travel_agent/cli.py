@@ -66,6 +66,8 @@ COUNTRY_FILE = PROJECT_ROOT / "evals" / "country_checks.yaml"
 FINAL_FILE = PROJECT_ROOT / "evals" / "final_questions.yaml"
 SITES_FILE = PROJECT_ROOT / "config" / "official_sites.yaml"
 CLAIMS_FILE = PROJECT_ROOT / "evals" / "claim_checks.yaml"
+SAMPLED_FILE = PROJECT_ROOT / "evals" / "final_claims.yaml"
+MARKS_NEEDED = 30  # the owner's, before an AI judge may be used
 ATTACKS_FILE = PROJECT_ROOT / "evals" / "attack_cases.yaml"
 PRIVACY = (
     "Your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily."
@@ -712,13 +714,68 @@ def sample_claims(seed: int = 7) -> None:
     by_kind = sheet.from_guides(guides, seed), sheet.from_answers(rows, 30, seed)
     # In turns, so that the first 30 to be marked hold both kinds.
     claims = [c for pair in zip_longest(*by_kind) for c in pair if c]
-    saved = PROJECT_ROOT / "evals" / "final_claims.yaml"
     rows = [c.model_dump(mode="json") for c in claims]
     text = yaml.safe_dump(rows, allow_unicode=True, sort_keys=False)
-    saved.write_text(text, encoding="utf-8", newline="\n")
+    SAMPLED_FILE.write_text(text, encoding="utf-8", newline="\n")
     report = REPORTS_DIR / "phase-7-claims.md"
     report.write_text(sheet.claims_sheet(claims, date.today()), encoding="utf-8", newline="\n")
-    typer.echo(f"Written: {report}, {saved}")
+    typer.echo(f"Written: {report}, {SAMPLED_FILE}")
+
+
+@app.command("judge-claims")
+def judge_claims() -> None:
+    """Two AI judges mark the sampled claims, if they agree with the owner's marks."""
+    import yaml
+
+    from travel_agent.evals import checkers
+    from travel_agent.evals import claims_sheet as sheet
+
+    rows = yaml.safe_load(SAMPLED_FILE.read_text(encoding="utf-8"))
+    claims = [sheet.SampledClaim(**row) for row in rows]
+    marks = sheet.owner_marks((REPORTS_DIR / "phase-7-claims.md").read_text(encoding="utf-8"))
+    if len(marks) != len(claims):
+        typer.echo(f"The sheet has {len(marks)} marks for {len(claims)} claims.", err=True)
+        raise typer.Exit(1)
+    marked = [n for n, mark in enumerate(marks) if mark is not None]
+    if len(marked) < MARKS_NEEDED:
+        typer.echo(f"The owner marked {len(marked)} of {MARKS_NEEDED} claims.", err=True)
+        raise typer.Exit(1)
+    settings = get_settings()
+    keys = (settings.gemini_api_key, settings.groq_api_key)
+    if None in keys:
+        typer.echo("A key is missing. Run `tra check-keys`.", err=True)
+        raise typer.Exit(1)
+    gemini, groq_key = (key.get_secret_value() for key in keys)
+    # Each claim was checked by one model when it was written, so one of these two is new to it.
+    judges = [GeminiClient(gemini, GUIDE_CHECKER), GroqClient(groq_key, CHECKER_BACKUP)]
+    cases = sheet.judge_cases(claims)
+    results = {j.model: {"labels": [""] * len(cases), "reasons": [""] * len(cases)} for j in judges}
+
+    def judge(numbers: list[int]) -> None:
+        for client in judges:
+            found = checkers.run_checker([cases[n] for n in numbers], client)
+            for key, values in results[client.model].items():
+                for n, value in zip(numbers, found[key], strict=True):
+                    values[n] = value
+
+    try:
+        judge(marked)
+        for name, result in results.items():
+            wrong = [n for n in marked if (result["labels"][n] != "unverified") != marks[n]]
+            typer.echo(f"{name} agrees with {len(marked) - len(wrong)} of {len(marked)} marks.")
+            for n in wrong:
+                typer.echo(f"  {n + 1}. {claims[n].claim} {result['reasons'][n]}")
+            if len(wrong) > len(marked) // 10:  # at least 9 of 10 must agree
+                typer.echo("That is too few, so the other claims were not judged.", err=True)
+                raise typer.Exit(1)
+        judge([n for n in range(len(claims)) if n not in marked])
+    except ProviderError as error:
+        typer.echo(f"Stopped, nothing written: {error}", err=True)
+        raise typer.Exit(1) from None
+    path = REPORTS_DIR / "phase-7-judge.md"
+    text = sheet.judge_report(claims, marks, results, date.today())
+    path.write_text(text, encoding="utf-8", newline="\n")
+    typer.echo(f"{text}\nWritten: {path}")
 
 
 @app.command("search")

@@ -7,6 +7,7 @@ from datetime import date
 from pydantic import BaseModel
 
 from travel_agent.evals.baseline_eval import RunRow
+from travel_agent.evals.checkers import ClaimCase
 from travel_agent.guides.write import WrittenGuide
 from travel_agent.retrieval.lookup import Evidence
 
@@ -92,3 +93,63 @@ def claims_sheet(claims: list[SampledClaim], made_on: date) -> str:
             lines += [f"> {name}: {excerpt(item.claim, page.text)}", ">"]
         lines += ["", "**Your mark (yes or no):** "]
     return "\n".join(lines) + "\n"
+
+
+def owner_marks(sheet: str) -> list[bool | None]:
+    """One mark for each claim: yes, no, or None while it is empty."""
+    marks = re.findall(r"^\*\*Your mark \(yes or no\):\*\*[ \t]*(\w*)", sheet, re.MULTILINE)
+    return [{"yes": True, "no": False}.get(mark.lower()) for mark in marks]
+
+
+def judge_cases(claims: list[SampledClaim]) -> list[ClaimCase]:
+    """What a judge gets. `label` is required by the type but is never sent."""
+    return [
+        ClaimCase(
+            id=c.id,
+            question=c.about,
+            claim=c.claim,
+            # The numbers in `inputs` belong to the old answer. All the evidence is cited here.
+            evidence=[e.model_copy(update={"inputs": []}) for e in c.evidence],
+            cited=list(range(1, len(c.evidence) + 1)),
+            label="unverified",
+        )
+        for c in claims
+    ]
+
+
+def judge_report(
+    claims: list[SampledClaim], marks: list[bool | None], results: dict[str, dict], made_on: date
+) -> str:
+    """`results` holds each judge's labels and reasons, in the order of the claims."""
+    # A disputed claim is stated by its source too: only another source says something else.
+    said = {name: [x != "unverified" for x in r["labels"]] for name, r in results.items()}
+    both = [all(votes) for votes in zip(*said.values(), strict=True)]
+    marked = [n for n, mark in enumerate(marks) if mark is not None]
+    rest = [n for n, mark in enumerate(marks) if mark is None]
+    lines = [
+        "# Phase 7: the AI judges",
+        "",
+        f"Made by code on {made_on}. The owner marked {len(marked)} of the {len(claims)} claims in "
+        "[the claim sheet](phase-7-claims.md) and found "
+        f"{sum(marks[n] is True for n in marked)} supported. The judges did not see these marks.",
+        "",
+        "| Judge | Agrees with the owner | Finds supported, of the rest |",
+        "|---|---|---|",
+    ]
+    for name, votes in said.items():
+        agreed = sum(votes[n] == marks[n] for n in marked)
+        kept = sum(votes[n] for n in rest)
+        lines.append(f"| {name} | {agreed} of {len(marked)} | {kept} of {len(rest)} |")
+    lines += ["", "| Claims from | Supported, by every judge |", "|---|---|"]
+    guides = [n for n, c in enumerate(claims) if c.id.startswith("guide-")]
+    answers = [n for n in range(len(claims)) if n not in guides]
+    for title, group in (("Written guides", guides), ("Answers of the final test", answers)):
+        lines.append(f"| {title} | {sum(both[n] for n in group)} of {len(group)} |")
+    lines += ["", "## Every claim a judge refused", ""]
+    refused = [
+        f"- Claim {n + 1}, {name}: {results[name]['reasons'][n]} *{claims[n].claim}*"
+        for n in range(len(claims))
+        for name in results
+        if not said[name][n]
+    ]
+    return "\n".join([*lines, *(refused or ["None."])]) + "\n"

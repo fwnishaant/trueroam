@@ -35,7 +35,8 @@ def load_cases(path: Path) -> list[ClaimCase]:
 def run_checker(cases: list[ClaimCase], client: LLMClient) -> dict:
     """Each group of claims goes in one request, with its evidence numbered as one answer."""
     budget = Budget(Limits(ai_calls=10_000, tokens=10**9, seconds=10**9))
-    caller, labels, start = Caller(client, None, budget), [], time.monotonic()
+    caller, start = Caller(client, None, budget), time.monotonic()
+    labels, reasons = [], []
     for first in range(0, len(cases), PER_REQUEST):
         group = cases[first : first + PER_REQUEST]
         evidence, claims = {}, []
@@ -44,13 +45,15 @@ def run_checker(cases: list[ClaimCase], client: LLMClient) -> dict:
             evidence |= {offset + n: e for n, e in enumerate(c.evidence, 1)}
             ids = [offset + i for i in c.cited]
             claims.append(Claim(text=c.claim, evidence_ids=ids, topic="other"))
-        kept, _ = check_claims(" / ".join(dict.fromkeys(c.question for c in group)), claims,
+        kept, removed = check_claims(" / ".join(dict.fromkeys(c.question for c in group)), claims,
                                evidence, caller)  # fmt: skip
         found = {(k.text, tuple(k.evidence_ids)): k.label for k in kept}
         labels += [found.get((c.text, tuple(c.evidence_ids)), "unverified") for c in claims]
+        refused = {(r.claim.text, tuple(r.claim.evidence_ids)): r.reason for r in removed}
+        reasons += [refused.get((c.text, tuple(c.evidence_ids)), "") for c in claims]
     seconds = round(time.monotonic() - start, 1)
-    return {"labels": labels, "requests": budget.ai_calls, "tokens": budget.tokens,
-            "seconds": seconds}  # fmt: skip
+    return {"labels": labels, "reasons": reasons, "requests": budget.ai_calls,
+            "tokens": budget.tokens, "seconds": seconds}  # fmt: skip
 
 
 def checker_report(results: dict[str, dict], cases: list[ClaimCase]) -> str:
