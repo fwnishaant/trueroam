@@ -1,6 +1,6 @@
 # Phase 8: the 12 recorded answers of the demo
 
-Recorded on 2026-12-26 with `tra record-demo`, the same agent as the local website. Each answer was read against the saved text of its sources on the same day. Official pages were read as the search service returned them, not opened again by hand.
+Recorded on 2026-12-26 with `tra record-demo`, the same agent as the local website. Each answer was read against the saved text of its sources on the same day. The official pages for the four current prices (Japan Rail Pass, Grand Palace, Victoria Memorial, Hiroshima pass) were also opened directly that day, and all four prices match.
 
 **This is not a test.** We chose the questions to show each ability, and 11 of them are from the questions used for tuning. The scores are in [phase-7-scores.md](phase-7-scores.md).
 

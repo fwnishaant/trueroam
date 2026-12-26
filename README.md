@@ -1,29 +1,50 @@
 # Travel Research Agent
 
-Answers hard travel questions by planning the research, checking the evidence and citing every claim.
+An AI agent that answers hard travel questions: it plans the research, searches guides, data and official sites, checks every claim with a second AI model, and shows its sources.
 
-> "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
+**Demo:** the link is added here when the site is published. The demo replays 12 recorded answers and 141 written guides. Nothing in it runs live.
 
-**Status:** Phase 7 of 8 (final testing). On 80 questions that nothing was tuned on, the simple baseline found all expected facts in 58 of 64 answers and the agent in 49 (60 and 57 when read by hand). The agent's clearest advantage was citing official sites for current facts (10 of 12 against 3, by our own list of sites). It declined all 16 questions that it should not answer (the baseline 14), but did not explain what was wrong with them. It was about twice as slow. Of 60 sampled claims, 59 were supported by their source. See [the scores](docs/reports/phase-7-scores.md), [what went wrong](docs/reports/phase-7-failures.md) and [Progress.md](Progress.md).
+![An answer about a day pass in Hiroshima: two claims with their sources and dates, and a claim that could not be verified](docs/images/answer.png)
 
-## What works now
+## How it works
 
-- 19,781 Wikivoyage guides for 30 countries, with old names such as Bombay also working. 189 more countries and territories have basic coverage: their facts and their own guide page, always labelled
-- A local website to ask questions, read guides and see the results
-- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 141 are ready
-- Current country facts, with emergency numbers checked against official pages
-- A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
-- Medical, legal and emergency questions get a fixed message to seek official help
-- Monthly climate from ten years of daily weather (2016 to 2025) for the first three places of each country. Other places get theirs when their guide is first opened
-- Entry rules are shown only when their page has a date from the last six months. Many official pages have none, so most entry questions end with "check the official pages"
-- A source link, version and date for stored guides, and a report of known gaps
-- Local search over 540,955 passages. It found 13 of 13 expected passages in a small test
-- A simple AI answer with sources, which the agent must beat
-- A research agent that plans, searches official sites first, grades its evidence, calculates in code and cites every claim. On 3 tuning questions about current prices it always cited the official site, and the baseline never did. On 8 unseen hard questions, asked twice, it had every expected fact in 9 of 16 answers, against 11 of 16: [what worked and what did not](docs/reports/phase-3-agent.md)
+```mermaid
+flowchart LR
+  Q[Question] --> P[Plan] --> S[Search]
+  S --> G[Grade the evidence]
+  G -- something is missing --> S
+  G --> C[Calculate in code] --> W[Write] --> V[A second model checks each claim] --> A[Answer with sources]
+  S -.- D[(19,781 travel guides, country facts, ten years of weather, web search)]
+```
 
-[Checked agent](docs/reports/phase-4-agent.md) | [Agent and baseline scores](docs/reports/phase-3-scores.md) | [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Guides and website](docs/reports/phase-5-guides.md) | [Coverage report](docs/reports/phase-6-coverage.md) | [Spot check: 54 of 54 saved values match their source](docs/reports/phase-6-spot-check.md) | [Official sites](docs/reports/phase-6-sites.md)
+- **Numbers come from a source, or from code.** The AI does not do the arithmetic.
+- **A claim that cannot be verified is taken out,** and listed with the reason.
+- **Entry rules are shown only from an official page with a recent date.** Without one, the answer says to ask the embassy.
+- **It costs nothing to run.** Search runs on a laptop, and the AI models are on free plans with small daily limits.
 
-**Privacy:** your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily.
+Built with Python, LangGraph, LanceDB, SQLite, FastAPI, React, Gemini Flash-Lite (writer) and gpt-oss-120b (checker).
+
+## Is it any good?
+
+It was tested once on 80 questions that nothing was tuned on, beside a simple baseline: one search, the same writer model, the same guides and no checking. **The baseline found more facts than the agent.**
+
+| | Agent | Simple baseline |
+|---|---|---|
+| All expected facts, scored by code | 49 of 64 | **58 of 64** |
+| All expected facts, read by hand | 57 of 64 | **60 of 64** |
+| Current facts that cite an official site | **10 of 12** | 3 of 12 |
+| Declines what it should not answer | **16 of 16** | 14 of 16 |
+| Middle time for an answer | 11.4 s | **5.6 s** |
+
+Of 60 sampled claims from its guides and answers, 59 were supported by their source.
+
+**What was learned:**
+- For questions with one clear fact, planning and checking add time and new ways to fail. They lost more right facts than they saved.
+- The agent's gain is in the sources: it goes to the official site, and it shows what it could not verify.
+- Reading every answer found seven real faults, in every stage from the plan to the checker. One example: code did not read "6.30pm" as a time, so a right opening hour was removed. All seven were fixed after the test. **The scores above are from before those fixes.** The 80 questions no longer count as unseen, so they were not scored again.
+- The checker is not perfect. On 40 known claims it kept 2 of the 16 wrong ones.
+
+Read more: [all scores](docs/reports/phase-7-scores.md), [what went wrong](docs/reports/phase-7-failures.md), [how claims were judged](docs/reports/phase-7-judge.md), [attacks with planted web pages](docs/reports/phase-4-attacks.md), [the demo's answers, checked](docs/reports/phase-8-demo.md).
 
 ## Set up (Windows PowerShell)
 
@@ -80,8 +101,29 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 | `uv run tra spot-check` | Writes 2 random values for each country to check |
 | `uv run tra check-keys` | Tests the API keys in `.env` |
 | `uv run tra compare-models` | Scores AI models on ten fixed cases |
+| `uv run tra record-demo` | Asks the 12 questions of the demo and saves the answers. Uses free AI and web quota |
+| `uv run tra export-demo` | Writes the demo's files. `npm run build:demo` in `web/` then builds the demo site |
 | `uv run pytest` | Runs the tests, with no network or AI use |
 | `npm test` (in `web/`) | Runs the website tests |
+
+## Everything it has
+
+- 19,781 Wikivoyage guides for 30 countries, with old names such as Bombay also working. 189 more countries and territories have basic coverage: their facts and their own guide page, always labelled
+- A local website to ask questions, read guides and see the results, and a recorded demo of it
+- Written guides in which every claim cites its source, and a second model checked every claim that the AI wrote. 141 are ready
+- Current country facts, with emergency numbers checked against official pages
+- A second model (Groq `gpt-oss-120b`) checks every claim; claims it cannot verify are removed and listed
+- Medical, legal and emergency questions get a fixed message to seek official help
+- Monthly climate from ten years of daily weather (2016 to 2025) for the first three places of each country. Other places get theirs when their guide is first opened
+- Entry rules are shown only when their page has a date from the last six months. Many official pages have none, so most entry questions end with "check the official pages"
+- A source link, version and date for stored guides, and a report of known gaps
+- Local search over 540,955 passages. It found 13 of 13 expected passages in a small test
+- A simple AI answer with sources, which the agent must beat
+- A research agent that plans, searches official sites first, grades its evidence, calculates in code and cites every claim. On 3 tuning questions about current prices it always cited the official site, and the baseline never did. On 8 unseen hard questions, asked twice, it had every expected fact in 9 of 16 answers, against 11 of 16: [what worked and what did not](docs/reports/phase-3-agent.md)
+
+[Checked agent](docs/reports/phase-4-agent.md) | [Agent and baseline scores](docs/reports/phase-3-scores.md) | [Search scores](docs/reports/phase-2-search.md) | [Baseline scores](docs/reports/phase-2-baseline.md) and [what reading them showed](docs/reports/phase-2-baseline-review.md) | [Models and limits](docs/decisions/001-models-and-quotas.md) | [Guides and website](docs/reports/phase-5-guides.md) | [Coverage report](docs/reports/phase-6-coverage.md) | [Spot check: 54 of 54 saved values match their source](docs/reports/phase-6-spot-check.md) | [Official sites](docs/reports/phase-6-sites.md)
+
+**Privacy:** your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily.
 
 ## Project files
 
@@ -92,3 +134,7 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 - Travel guides: [Wikivoyage](https://en.wikivoyage.org/) contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Text is cleaned and restructured.
 - Weather: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Averages are calculated from its daily data.
 - Country facts: [Wikidata](https://www.wikidata.org/), CC0.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The travel guide text is not: it comes from Wikivoyage contributors, was changed, and stays under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This includes the written guides in `web/demo/`, and guide excerpts in `evals/`, `tests/` and `docs/`. Short excerpts of other websites belong to their owners.
