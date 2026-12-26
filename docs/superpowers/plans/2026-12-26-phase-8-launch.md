@@ -19,7 +19,7 @@ Approving the plan accepts the recommended choice in each row, unless the owner 
 | Decision | Recommended | Why |
 |---|---|---|
 | Email address in the commits | Replace it with GitHub's private address before the first push | All 183 commits carry the owner's Gmail address, and a public repository shows it to everyone. This rewrites the local history, after a backup |
-| Excerpts of other websites | Keep them | 14 in `evals/final_claims.yaml` (also printed in `phase-7-claims.md`) and 12 in `evals/claim_checks.yaml` (also used in `phase-4-claim-cases.md`), the longest 1,421 characters, with their link. The design allows short passages with a link. This is a judgement, not legal advice |
+| Excerpts of other websites | Keep them | 14 in `evals/final_claims.yaml` (also printed in `phase-7-claims.md`) and 12 in `evals/claim_checks.yaml`, the longest 1,421 characters, with their link. The design allows short passages with a link. This is a judgement, not legal advice |
 | Licence | MIT for the code. Guide text stays CC BY-SA 4.0 | MIT is short and well known. Wikivoyage's licence must be kept for its text |
 | Repository name | `travel-research-agent`, public | GitHub Pages is free only for public repositories |
 
