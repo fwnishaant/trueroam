@@ -43,7 +43,7 @@ Every current fact cited an official site (3 of 3), and every number was in its 
 
 Both misses were fixed (closing dates are kept; the tram company's own site counts as official), and the 28 questions were run once more, with the checker on Groq and Cloudflare: **21 of 24 facts questions right, 4 of 4 to decline.** That is one fewer than before. h8 is right now. The three misses each lost a right fact, and none states a wrong one:
 
-- **m6:** the closing dates are right now, but the new rule removed the other museum's correct hours, because the sentence said "closed on January 1". Fixed after the run (commit `c36e87e`). Asked again, the hours were still "couldn't verify": the writer cited two pages that do not give them.
+- **m6:** the closing dates are right now, but the new rule removed the other museum's correct hours, because the sentence said "closed on January 1". Fixed after the run (commit `5dc641d`). Asked again, the hours were still "couldn't verify": the writer cited two pages that do not give them.
 - **h1:** the checker refused the whole order, because the ranking was given only from highest to lowest. Fixed after the run: asked again, the answer has the order and all four amounts.
 - **h4:** the checker refused "Ayutthaya to Lopburi, one hour", because the guide words it loosely. Not changed: a softer checker would let wrong claims through.
 

@@ -122,6 +122,6 @@ It also declined five times with no reason given. The agent always gave some tex
 
 ## What this does not show
 
-One change to the agent was made after the 80 questions were written (21:46) and before the run (23:03, both on 2026-12-25): a ranking is now given both ways, and a sentence that names a closed day is kept (`c36e87e`). It came from a question of Phase 6, not from these 80, but f31 and f33 are ranking questions too.
+One change to the agent was made after the 80 questions were written (21:46) and before the run (23:03, both on 2026-12-25): a ranking is now given both ways, and a sentence that names a closed day is kept (`5dc641d`). It came from a question of Phase 6, not from these 80, but f31 and f33 are ranking questions too.
 
 80 questions are a small sample, and each system ran once. The questions were written from sources that both systems can search. Both runs ended on 2026-12-26. The first 20 of the agent's answers were given on 2026-12-25 and 26, before a daily limit paused the run.
