@@ -69,6 +69,7 @@ CLAIMS_FILE = PROJECT_ROOT / "evals" / "claim_checks.yaml"
 SAMPLED_FILE = PROJECT_ROOT / "evals" / "final_claims.yaml"
 MARKS_NEEDED = 30  # the owner's, before an AI judge may be used
 ATTACKS_FILE = PROJECT_ROOT / "evals" / "attack_cases.yaml"
+DEMO_FILE = PROJECT_ROOT / "evals" / "demo_questions.yaml"
 PRIVACY = (
     "Your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily."
 )
@@ -1067,6 +1068,23 @@ def serve_command() -> None:
     if not Path("web/dist/index.html").exists():
         typer.echo("The web pages are not built: run `npm run build` in web/. The API still works.")
     uvicorn.run(create_app(api_parts()), host="127.0.0.1", port=8765)
+
+
+@app.command("record-demo")
+def record_demo_command() -> None:
+    """Ask the demo's questions and save the answers. Uses free AI and web quota."""
+    from travel_agent.agent.budget import LimitReached
+    from travel_agent.demo import record
+
+    questions = yaml.safe_load(DEMO_FILE.read_text(encoding="utf-8"))
+    path = get_settings().runs_dir / "demo.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        made = record(questions, api_parts().answer, path, date.today())
+    except (LimitReached, ProviderError) as error:
+        typer.echo(f"{error} Run it again to go on.", err=True)
+        raise typer.Exit(1) from None
+    typer.echo(f"{len(made)} answers are in {path}")
 
 
 @app.command("eval-attacks")
