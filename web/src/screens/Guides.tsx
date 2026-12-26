@@ -4,6 +4,7 @@ import * as api from "../api";
 import { Answer } from "../parts/Answer";
 import { Claims, PARTS } from "../parts/Claims";
 import { Credit } from "../parts/Credit";
+import { PhotoCredits, PHOTOS } from "../parts/Hero";
 import { Sources } from "../parts/Sources";
 
 export function Guides() {
@@ -31,25 +32,50 @@ function Search() {
   }, [q]);
   return (
     <main>
-      <h1>Guides</h1>
-      <label htmlFor="place">Place</label>
-      <input id="place" value={q} onChange={(e) => setQ(e.target.value)} />
+      <h1>Find your <i>guide</i></h1>
+      <div className="bar">
+        <label htmlFor="place">Place</label>
+        <input id="place" autoComplete="off" placeholder="Kyoto, Lisbon, Nepal" value={q} onChange={(e) => setQ(e.target.value)} />
+      </div>
       <p role="status">{places && (places.matches.length === 0 ? "No place found" : places.matches.length === 1 ? "1 place found" : `${places.matches.length} places found`)}</p>
       {error && <p className="warning" role="alert">{error}</p>}
       {places && places.matches.length > 0 && (
-        <ul>
-          {places.matches.map((m) => (
-            <li key={m.title}><Link to={`/guides/${encodeURIComponent(m.title)}`}>{m.title}</Link>, {m.country}</li>
-          ))}
-        </ul>
+        <Countries matches={places.matches} />
       )}
       {places && places.matches.length === 0 && places.suggestions.length > 0 && (
         <ul>
           {places.suggestions.map((s) => <li key={s}><Link to={`/guides/${encodeURIComponent(s)}`}>{s}</Link></li>)}
         </ul>
       )}
+      {!places && !error && !q.trim() && !api.DEMO && <Countries matches={PHOTOS.map((p) => ({ title: p.country, country: p.country }))} />}
+      <PhotoCredits />
     </main>
   );
+}
+
+function Countries({ matches }: { matches: { title: string; country: string }[] }) {
+  const countries = [...new Set(matches.map((m) => m.country))].sort();
+  const own = (m: { title: string; country: string }) => (m.title === m.country ? 0 : 1); // the guide of the country itself first
+  return (
+    <ul className="countries">
+      {countries.map((country) => (
+        <li key={country}>
+          <Photo country={country} />
+          <h2>{country}</h2>
+          <p>
+            {matches.filter((m) => m.country === country).sort((a, b) => own(a) - own(b)).map((m) => (
+              <Link key={m.title} to={`/guides/${encodeURIComponent(m.title)}`}>{m.title}</Link>
+            ))}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Photo({ country }: { country: string }) {
+  const photo = PHOTOS.find((p) => p.country === country);
+  return photo ? <img src={photo.src} alt={photo.place} /> : null;
 }
 
 function Guide({ title }: { title: string }) {
@@ -77,6 +103,8 @@ function Guide({ title }: { title: string }) {
   if ("basic" in guide) return <Basic guide={guide} />;
   return (
     <main className="guide">
+      {guide.kind === "country" && <Photo country={guide.place} />}
+      <p className="path"><Link to="/guides">All guides</Link></p>
       <h1>{guide.place}{guide.kind === "place" ? `, ${guide.country}` : ""}</h1>
       {guide.limited && <p className="tag">Limited information</p>}
       <button type="button" className="no-print" onClick={() => window.print()}>Print</button>
@@ -100,9 +128,10 @@ function Guide({ title }: { title: string }) {
         ))}
       {guide.route && <section><h2>Route</h2><p>{guide.route.join(" → ")}</p></section>}
       {guide.unverified.length > 0 && <Claims claims={[]} unverified={guide.unverified} />}
-      <h2>Sources</h2>
-      <Sources evidence={guide.evidence} />
-      <Credit />
+      <section>
+        <h2>Sources</h2>
+        <div><Sources evidence={guide.evidence} /><Credit /></div>
+      </section>
       <p className="models">Written {guide.written_on} by {guide.model}, checked by {guide.checker}.</p>
     </main>
   );
@@ -116,6 +145,7 @@ function LeftOut({ count }: { count: number }) {
 function Basic({ guide }: { guide: api.BasicGuide }) {
   return (
     <main className="guide">
+      <p className="path"><Link to="/guides">All guides</Link></p>
       <h1>{guide.place}</h1>
       <p className="tag">Basic coverage</p>
       <p>Only this country or territory's own guide and key facts are stored. The text below is copied from Wikivoyage and shortened. The facts were not checked by hand.</p>
@@ -133,9 +163,10 @@ function Basic({ guide }: { guide: api.BasicGuide }) {
           ))}
         </section>
       ))}
-      <h2>Sources</h2>
-      <Sources evidence={guide.evidence} />
-      <Credit />
+      <section>
+        <h2>Sources</h2>
+        <div><Sources evidence={guide.evidence} /><Credit /></div>
+      </section>
     </main>
   );
 }

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { Link, MemoryRouter, Route, Routes } from "react-router-dom";
 import * as api from "./api";
@@ -14,7 +15,7 @@ test("the privacy note shows before the first question, then steps and the answe
     onStep("search");
     return answer;
   });
-  render(<Ask />);
+  render(<MemoryRouter><Ask /></MemoryRouter>);
   expect(screen.getByText("Your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily.")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Question"), { target: { value: "How much is Kinkaku-ji?" } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
@@ -23,9 +24,26 @@ test("the privacy note shows before the first question, then steps and the answe
   expect(steps.indexOf("Planned")).toBeLessThan(steps.indexOf("Searched"));
 });
 
+test("Enter asks, Shift and Enter does not, and an example fills the box", async () => {
+  const ask = vi.spyOn(api, "ask").mockResolvedValue(answer);
+  render(<MemoryRouter><Ask /></MemoryRouter>);
+  const box = screen.getByLabelText("Question") as HTMLTextAreaElement;
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(ask).not.toHaveBeenCalled(); // nothing to ask yet
+  fireEvent.click(screen.getAllByRole("button", { name: /\?$/ })[0]);
+  expect(box.value).toMatch(/\?$/);
+  fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+  expect(ask).not.toHaveBeenCalled();
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(ask).toHaveBeenCalledTimes(1);
+  fireEvent.keyDown(box, { key: "Enter" });
+  expect(ask).toHaveBeenCalledTimes(1); // still busy
+  await screen.findByText(/Kinkaku-ji costs ¥500/);
+});
+
 test("a declined answer shows its reason", async () => {
   vi.spyOn(api, "ask").mockResolvedValue({ ...answer, claims: [], declined: true, message: "The sources do not answer: the 2027 price." });
-  render(<Ask />);
+  render(<MemoryRouter><Ask /></MemoryRouter>);
   fireEvent.change(screen.getByLabelText("Question"), { target: { value: "x" } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
   expect(await screen.findByText("The sources do not answer: the 2027 price.")).toBeTruthy();
@@ -91,6 +109,16 @@ test("an unknown place shows close names", async () => {
   expect(screen.getByText("Kyotango")).toBeTruthy();
 });
 
+test("the scores on the page are those of the README, with the baseline beside the agent", async () => {
+  vi.spyOn(api, "getResults").mockResolvedValue({ reports: [] });
+  const { container } = render(<Results />);
+  const rows = readFileSync("../README.md", "utf8").replaceAll("*", "").split("\n");
+  const shown = [...container.querySelectorAll(".scores tbody tr")].map((tr) => [...tr.children].map((c) => c.textContent));
+  expect(shown.length).toBe(5);
+  for (const [name, agent, baseline] of shown) expect(rows).toContain(`| ${name} | ${agent} | ${baseline} |`);
+  expect(screen.getByText(/The baseline found more facts/)).toBeTruthy();
+});
+
 test("a report renders its table, and planted script or links stay text", async () => {
   const markdown = "| Run | Score |\n|---|---|\n| dev | 16/16 |\n\n<script>alert(1)</script>\n\n[click](javascript:alert(1))";
   vi.spyOn(api, "getResults").mockResolvedValue({ reports: [{ name: "phase-4-agent.md", markdown }] });
@@ -135,7 +163,7 @@ test("a question that waits says so, and errors are announced", async () => {
     onStep("waiting");
     return new Promise((_, reject) => { fail = reject; });
   });
-  render(<Ask />);
+  render(<MemoryRouter><Ask /></MemoryRouter>);
   fireEvent.change(screen.getByLabelText("Question"), { target: { value: "x" } });
   fireEvent.click(screen.getByRole("button", { name: "Ask" }));
   await waitFor(() => expect(screen.getByRole("status").textContent).toBe("Working: Waiting for another question or guide to finish"));

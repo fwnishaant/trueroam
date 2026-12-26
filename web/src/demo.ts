@@ -5,7 +5,7 @@ export type Recorded = { question: string; recorded_on: string; steps: string[];
 type Saved = { title: string; country: string; file: number };
 
 const load = <T>(name: string) => fetch(`demo/${name}.json`).then((r) => json<T>(r));
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+export const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 
 export const getAnswers = () => load<Recorded[]>("answers");
 export const getResults = () => load<Reports>("results");

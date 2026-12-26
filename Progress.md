@@ -2,13 +2,13 @@
 
 **Now:** Phase 8 (Launch), approved by the owner on 2026-12-26 with its four recommended choices ([plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md)). Tasks 1 to 5 and the GitHub checks are built. **Nothing is pushed or published.** Phases 1 to 7 are done and approved.
 
-**Next:** the fresh review of Phase 8 is done and all its findings are fixed. Now the owner gives the website template (or says to publish with the present look) and makes an empty public GitHub repository `trueroam`. Then Task 8: backup, hide the email address in the commits, the owner's yes, push.
+**Next:** the owner looks at the new design and says yes to the first push. Then Task 8: backup, change the email address in all commits to GitHub's private address (`349804056+fwnishaant@users.noreply.github.com`), last search for keys, push to https://github.com/fwnishaant/trueroam. Claude is never named as author or co-author.
 
 **Loaded:** 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, 141 written guides. **Final scores** (before the seven fixes): agent 49 of 64 facts, baseline 58; by hand 57 and 60; declines 16 and 14 of 16; 59 of 60 claims supported. Reports: [failures](docs/reports/phase-7-failures.md), [judges](docs/reports/phase-7-judge.md).
 
 **The demo:** `tra record-demo` asks the 12 questions (saved in `runs/demo.jsonl`; earlier recordings in `demo-first.jsonl` and `demo-second.jsonl`), `tra export-demo` writes `web/demo/demo`, `npm run build:demo` builds the site. The video script, resume lines and interview notes are in `private/`, which git ignores: they exist only on this laptop.
 
-**Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)). One thing is left for the owner: the template for the look.
+**Phase 5** is done and approved, and every guide has now been checked against its sources ([report](docs/reports/phase-5-guides.md), [decisions](docs/reports/phase-5-decisions.md)).
 
 **Owner's decisions (2026-12-23):** "Check latest" stays strict, so an entry rule is shown only when its page has a date from the last six months. The guides part of the Phase 6 plan is fine (taken as choice A, 108 guides), Qwen is the second checker, the place list stays as planned, and Personalise moves to Version 2.
 
@@ -140,3 +140,4 @@
 - **2026-12-26:** the demo question about Mount Koya was replaced by the one about Nikko and Hakone, because its answer left out that a cable car and a bus follow the train. **That fault of the agent is not fixed.** The 28 tuning questions were not run again after the changes of Phase 8.
 - **2026-12-26:** the owner named the project **TrueRoam**. The website, README and documents show it, and the repository will be `trueroam`. The folder on the laptop, the Python package and the `tra` commands keep their old names, so nothing breaks. A quick search found no travel app and no GitHub project with this name. Trademarks were not checked.
 - **2026-12-26:** the owner sent the template for the landing page. Its [plan](docs/superpowers/plans/2026-12-26-phase-8-landing.md) waits for approval. Nothing of it is built.
+- **2026-12-26, the new design:** the owner sent a second template (Celer) for the other pages and asked for both together, with the colours of the first and light and dark modes. Built: 30 photos fly in, form a circle and open into an arc below the question box; every page restyled; a light/dark button; scores in large numbers. The photos are from Wikimedia Commons with free licences, each looked at (886 KB). Checked in the built demo: 8 pages in 4 widths and both modes (nothing too wide, text contrast at least 4.5 to 1), Tab key, printing, all 12 answers and 141 guides, no other site contacted. Two faults found in the browser and fixed: with "reduce motion" the page was too wide, and the Tab key made it jump. 1,055 Python and 43 web tests pass. Not tried on a real phone or in Firefox or Safari.

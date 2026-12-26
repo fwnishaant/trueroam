@@ -80,10 +80,11 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] Approve Phase 7 (2026-12-26)
 - [x] Fix the agent's 7 real faults and the leaked checker notes in refusals (owner's decision, 2026-12-26) ([list](docs/reports/phase-7-failures.md)). The 80 questions no longer count as unseen
 - [x] Approve the [Phase 8 plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md) (2026-12-26): hide the email address in the commits, keep the short excerpts of other websites, MIT licence, public repository
-- [ ] Approve the [landing page plan](docs/superpowers/plans/2026-12-26-phase-8-landing.md)
-- [ ] Make a GitHub account (if there is none) and an empty public repository `trueroam`, and give its address and GitHub's private email address (Settings > Emails)
+- [ ] Look at the new design ([plan](docs/superpowers/plans/2026-12-26-phase-8-landing.md)) and the 30 photos. Any photo can be changed
+- [x] Empty public repository made: https://github.com/fwnishaant/trueroam. GitHub's private email address is switched on (2026-12-26)
+- [ ] Say yes to the first push (Task 8)
 - [ ] Read the video script, resume lines and interview notes in `private/`, and keep a copy
-- [ ] Give the website template when the project is built (look A is a placeholder)
+- [x] Give the website template (two templates, 2026-12-26)
 - [x] Entry rules after the final country run (0 of 9 answered): the owner keeps the strict rule (2026-12-25)
 - [x] Decide how much weather to load: the first three places of each country (2026-12-25)
 - [x] Decide the t4 key: the owner chose ¥800 (official site) on 2026-12-24
@@ -97,7 +98,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
 - [x] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), [report](docs/reports/phase-6-all-countries.md)
 - [x] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md), [scores](docs/reports/phase-7-scores.md), [failures](docs/reports/phase-7-failures.md). [judges](docs/reports/phase-7-judge.md). Done: the final run of both systems, every answer read, claims judged (59 of 60 supported). Approved by the owner (2026-12-26)
-- [ ] 8. Launch: [plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md). Built: Results page, demo, README, licence, notes, GitHub checks. Reviewed, and the findings fixed. Left: template, publishing
+- [ ] 8. Launch: [plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md). Built: Results page, demo, README, licence, notes, GitHub checks. Reviewed, and the findings fixed. New design built. Left: the owner's look at it, publishing
 
 ## Version 2 ideas
 - Look for dated closures with a search of their own: a yearly closure is missed when the web search returns only the normal hours (m6, Chichu Art Museum).

@@ -1,6 +1,6 @@
 # Landing page: addition to the Phase 8 plan (Task 6)
 
-**Status: waiting for the owner's approval.** Nothing below is built.
+**Status: being built.** The owner answered the plan on 2026-12-26 with a second template and asked for the result: "after the landing page i want the other website to look like this template, make both template combine and contrast accordingly just use the pattern from this template keep the color from landing page only and keep dark and light mode both".
 
 **The owner's wish (2026-12-26):** the landing page should look like the template "Scroll Morph Hero". The moving pictures show countries with their names and beautiful places. After the transition, the chat box stands in the centre, and the design follows it.
 
@@ -29,40 +29,43 @@ The list of the 12 questions stays on the page, below the arc.
 | Choice | Decision | Why |
 |---|---|---|
 | Code | Our own version of the animation, in `web/src/parts/Hero.tsx` and `style.css`. The template's code and pictures are not copied. The README credits it with a link | Its page states no licence, and the repository will be public under MIT |
-| Packages | None added. CSS moves the cards | The template needs Tailwind, shadcn and framer-motion. The site uses none of them, and the look does not need them |
+| Packages | Three font packages (Geist, Geist Mono, Instrument Serif; SIL Open Font License). CSS moves the cards | The template needs Tailwind, shadcn and framer-motion. The site uses none of them, and the look does not need them |
 | Opening | By itself after the circle, not only after scrolling | In the template a visitor must scroll to see the centre. The chat box is the main thing and must not be hidden |
 | Scrolling | The page's normal scroll | The template takes over the mouse wheel, so nobody could reach anything below it |
 | Photos | One place for each of the 30 countries, from Wikimedia Commons, free licences only (CC0, public domain, CC BY, CC BY-SA). Saved in the project, about 400 pixels wide, together under 2 MB | The template's pictures are not ours. No request goes to another site |
 | Photo credits | `web/src/photos.json` holds the place, photographer, licence and link of each. A "Photo credits" list at the foot of the landing page shows them | The licences ask for it |
-| Other pages | Same content and labels, new style: near-white background, dark grey text, round corners, soft shadows, system font | One look for the whole site. No font to load or license |
+| Other pages | Same content and labels, in the pattern of the second template, [Celer](https://celer-ai-template.vercel.app/): very large light headlines with one italic serif word, monospace labels and buttons, thin lines between rows, 8 px corners, large numbers for the scores, sections that switch between light and dark. No code, picture or colour of it is used | The owner's second wish |
+| Colours | Only those of the first template: #FAFAFA, its greys and its blue; dark mode with its #0A0A0A and #EDEDED. The blue is darker on light backgrounds, for contrast | The owner's wish |
+| Light and dark | Follows the computer's setting. A button in the top bar changes it, and the choice is remembered on that device | The owner's wish |
+| New on the pages | Results opens with the main scores in large numbers, the baseline beside the agent. Guides shows the countries with their photos. The landing page explains in four steps how an answer is made | The pattern needs content. All of it is already in the README |
 
 ## Tasks
 
 ### Task 6a: Photos
 
-- [ ] Find a photo for each of the 30 countries, of a place that the country's guide or its places name. Read the licence, photographer and page of each from the Commons API.
-- [ ] Look at every photo: the right place, no recognisable person as the subject, good in a small upright card.
-- [ ] Make one sheet with all 30 and their names. **The owner approves it before it is used.**
-- [ ] Test: every country has a photo file, a place, a photographer, an allowed licence and a link.
+- [x] Find a photo for each of the 30 countries, of a place that the country's guide or its places name. Read the licence, photographer and page of each from the Commons API.
+- [x] Look at every photo: the right place, no recognisable person as the subject, good in a small upright card.
+- [x] Make one sheet with all 30 and their names. The owner has not looked at it yet; any photo can be changed.
+- [x] Test: every country has a photo file, a place, a photographer, an allowed licence and a link.
 
 ### Task 6b: The landing page
 
-- [ ] Tests that fail first: the chat box is usable at once with reduced motion; a key press skips the opening; each card is a link with the country's name; in the demo, typing "Hiroshima" finds its question and "Paris hotels" shows the no-match text and no answer; on the laptop the box still asks the agent.
-- [ ] Build `Hero.tsx`. `Ask.tsx` and `Recorded.tsx` use it.
-- [ ] Phone (375 wide): 15 cards, chat box fully visible without scrolling, nothing wider than the screen.
-- [ ] With "reduce motion" switched on: no flying and no turning, the arc and chat box stand there at once.
+- [x] Tests that fail first: the chat box is usable at once with reduced motion; a key press skips the opening; each card is a link with the country's name; in the demo, typing "Hiroshima" finds its question and "Paris hotels" shows the no-match text and no answer; on the laptop the box still asks the agent.
+- [x] Build `Hero.tsx`. `Ask.tsx` and `Recorded.tsx` use it.
+- [x] Phone (375 wide): chat box fully visible without scrolling, nothing wider than the screen.
+- [x] With "reduce motion" switched on: no flying and no turning, the arc and chat box stand there at once.
 
 ### Task 6c: The other pages, and checks
 
-- [ ] New style for answers, guides and results, only in `style.css`.
-- [ ] Check by keyboard alone, text contrast of at least 4.5 to 1, 375 and 1280 wide, printing a guide, and all 12 answers and 141 guides in the built demo.
-- [ ] All Python and web tests pass. New README picture. Commit. Then the owner looks at it.
+- [x] New style for answers, guides and results, only in `style.css`.
+- [x] Check by keyboard alone, text contrast of at least 4.5 to 1, 375 and 1280 wide, printing a guide, and all 12 answers and 141 guides in the built demo.
+- [x] All Python and web tests pass. New README picture. Commit. (The owner has not looked at it yet.)
 
 ## Not included
 
-Dark mode, sound, videos, a map, a photo on each guide page, and live answers in the public demo.
+Sound, videos, a map, a photo on the guide of each city (only the 30 country guides have one), and live answers in the public demo.
 
 ## Risks
 
-- **Phones:** 30 moving photos can be slow on an old phone, so phones get 15.
+- **Phones:** 30 moving photos can be slow on an old phone. CSS moves them, without a script in each frame.
 - **A photo can show the wrong place.** Commons titles are written by volunteers. Each is looked at, and its description is read.

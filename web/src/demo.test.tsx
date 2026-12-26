@@ -1,4 +1,5 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { answer, guide } from "./fixtures";
 
 const recorded = [
@@ -56,8 +57,31 @@ test("it says why no own question can be asked, and links to how to run it", asy
   await screen.findByRole("link", { name: "How much is Kinkaku-ji?" });
   expect(screen.getByText(/We chose these 2 questions to show what the agent does/)).toBeTruthy();
   expect(screen.getByRole("link", { name: "run it on your computer" }).getAttribute("href")).toBe("https://github.com/me/agent#readme");
-  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.getByText("This demo cannot answer new questions. It finds the closest of 2 recorded ones.")).toBeTruthy();
   expect(screen.queryByText(/are sent to Google Gemini/)).toBeNull();
+});
+
+test("the box finds a recorded question, and never pretends to answer a new one", async () => {
+  await open("#/");
+  await screen.findByRole("link", { name: "How much is Kinkaku-ji?" });
+  const box = screen.getByLabelText("Question");
+  const found = () => within(screen.getByRole("region", { name: "Matches" }));
+  fireEvent.change(box, { target: { value: "beaches near chiang MAI" } });
+  expect(found().getAllByRole("link").map((a) => a.textContent)).toEqual(["Is there a beach in Chiang Mai?"]);
+  fireEvent.change(box, { target: { value: "How much is a hotel in Paris?" } });
+  expect(found().queryByRole("link")).toBeNull();
+  expect(found().getByText("No recorded question is close to this. All 2 are below.")).toBeTruthy();
+  fireEvent.submit(box.closest("form")!);
+  expect(window.location.hash).toBe("#/");
+  fireEvent.change(box, { target: { value: "kinkaku" } });
+  fireEvent.submit(box.closest("form")!);
+  expect(await screen.findByText(/Kinkaku-ji costs ¥500/)).toBeTruthy();
+});
+
+test("every example in the demo's box finds one of its real questions", async () => {
+  const { closest, EXAMPLES } = await import("./screens/Recorded");
+  const questions = JSON.parse(readFileSync("demo/demo/answers.json", "utf8")).map((a: { question: string }) => a.question);
+  for (const example of EXAMPLES) expect(closest(example, questions).length, example).toBeGreaterThan(0);
 });
 
 test.each(["#/", "#/answers/1", "#/guides", "#/guides/Singapore%2FChinatown", "#/results", "#/nowhere"])("%s says that it is recorded", async (address) => {

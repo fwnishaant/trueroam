@@ -1,0 +1,272 @@
+[
+ {
+  "country": "Australia",
+  "place": "Sydney Opera House",
+  "artist": "Matthew Field",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sydney_opera_house_side_view.jpg",
+  "file": "australia.webp"
+ },
+ {
+  "country": "Brazil",
+  "place": "Sugarloaf Mountain, Rio de Janeiro",
+  "artist": "Arne Müseler",
+  "licence": "CC BY-SA 3.0 de",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:P%C3%A3o_de_A%C3%A7ucar_-_Sugarloaf_Mountain_-_Zuckerhut_-_2022.jpg",
+  "file": "brazil.webp"
+ },
+ {
+  "country": "Canada",
+  "place": "Moraine Lake, Banff",
+  "artist": "Tobias Alt, Tobi 87",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Moraine_Lake-Banff_NP.JPG",
+  "file": "canada.webp"
+ },
+ {
+  "country": "Egypt",
+  "place": "Pyramids of Giza, near Cairo",
+  "artist": "KennyOMG",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pyramids_of_the_Giza_Necropolis.jpg",
+  "file": "egypt.webp"
+ },
+ {
+  "country": "France",
+  "place": "Eiffel Tower, Paris",
+  "artist": "Benh LIEU SONG",
+  "licence": "Public domain",
+  "licence_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Tour_Eiffel_Wikimedia_Commons.jpg",
+  "file": "france.webp"
+ },
+ {
+  "country": "Germany",
+  "place": "Brandenburg Gate, Berlin",
+  "artist": "Thomas Wolf, www.foto-tw.de",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Brandenburger_Tor_abends.jpg",
+  "file": "germany.webp"
+ },
+ {
+  "country": "Greece",
+  "place": "Oia, Santorini",
+  "artist": "TomasEE",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Oia_sunset_-_panoramio_(2).jpg",
+  "file": "greece.webp"
+ },
+ {
+  "country": "India",
+  "place": "Taj Mahal, Agra",
+  "artist": "Yann, edited by King of Hearts",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Taj_Mahal,_Agra,_India_edit2.jpg",
+  "file": "india.webp"
+ },
+ {
+  "country": "Indonesia",
+  "place": "Borobudur, near Yogyakarta",
+  "artist": "CEphoto, Uwe Aranas",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Borobudur-Temple-Park_Indonesia_Stupas-of-Borobudur-11.jpg",
+  "file": "indonesia.webp"
+ },
+ {
+  "country": "Italy",
+  "place": "Grand Canal, Venice",
+  "artist": "Didier Descouens",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:View_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg",
+  "file": "italy.webp"
+ },
+ {
+  "country": "Japan",
+  "place": "Fushimi Inari, Kyoto",
+  "artist": "Paul Vlaar",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "page": "https://commons.wikimedia.org/wiki/File:KyotoFushimiInariLarge.jpg",
+  "file": "japan.webp"
+ },
+ {
+  "country": "Malaysia",
+  "place": "Batu Caves, near Kuala Lumpur",
+  "artist": "Chainwit.",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Batu_Caves_stairs_2022-05.jpg",
+  "file": "malaysia.webp"
+ },
+ {
+  "country": "Maldives",
+  "place": "Resort deck, Maldives",
+  "artist": "Taj Hotels, Resorts and Palaces",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Rehendi_Suite_Deck_(Service).jpg",
+  "file": "maldives.webp"
+ },
+ {
+  "country": "Mexico",
+  "place": "Chichén Itzá, Yucatán",
+  "artist": "Daniel Schwen",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Chichen_Itza_3.jpg",
+  "file": "mexico.webp"
+ },
+ {
+  "country": "Nepal",
+  "place": "Phewa Lake, Pokhara",
+  "artist": "Sanu N",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sun_Set_over_Phewa_Lake.jpg",
+  "file": "nepal.webp"
+ },
+ {
+  "country": "Netherlands",
+  "place": "Canal houses, Amsterdam",
+  "artist": "Basile Morin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Canal_houses_and_Oude_Kerk_at_blue_hour_with_water_reflection_in_Damrak_Amsterdam_Netherlands.jpg",
+  "file": "netherlands.webp"
+ },
+ {
+  "country": "New Zealand",
+  "place": "Queenstown",
+  "artist": "Bernard Spragg",
+  "licence": "CC0",
+  "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Queenstown_1_(8168013172).jpg",
+  "file": "new-zealand.webp"
+ },
+ {
+  "country": "Portugal",
+  "place": "Pena Palace, Sintra",
+  "artist": "Jakub Hałun",
+  "licence": "CC BY 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Pena_Palace,_Sintra,_Portugal,_20250606_1037_0005.jpg",
+  "file": "portugal.webp"
+ },
+ {
+  "country": "Singapore",
+  "place": "Gardens by the Bay",
+  "artist": "Shiny Things",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg",
+  "file": "singapore.webp"
+ },
+ {
+  "country": "South Africa",
+  "place": "Camps Bay, Cape Town",
+  "artist": "Der Berzerker from Washington, DC, USA",
+  "licence": "CC BY-SA 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Camps_bay_(53460319478)_(cropped).jpg",
+  "file": "south-africa.webp"
+ },
+ {
+  "country": "South Korea",
+  "place": "Gyeongbokgung Palace, Seoul",
+  "artist": "Basile Morin",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Water_reflection_of_Hyangwonjeong_Pavilion_at_Gyeongbokgung_Palace_in_Seoul.jpg",
+  "file": "south-korea.webp"
+ },
+ {
+  "country": "Spain",
+  "place": "Plaza de España, Seville",
+  "artist": "Carlos Delgado",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Plaza_de_Espa%C3%B1a_(Sevilla)_-_01.jpg",
+  "file": "spain.webp"
+ },
+ {
+  "country": "Sri Lanka",
+  "place": "Sigiriya",
+  "artist": "Wrobell",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Sigiriya_(141688197).jpeg",
+  "file": "sri-lanka.webp"
+ },
+ {
+  "country": "Switzerland",
+  "place": "Chapel Bridge, Lucerne",
+  "artist": "Simon Koopmann",
+  "licence": "CC BY-SA 2.5",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/2.5",
+  "page": "https://commons.wikimedia.org/wiki/File:Kapellbruecke.JPG",
+  "file": "switzerland.webp"
+ },
+ {
+  "country": "Thailand",
+  "place": "Wat Arun, Bangkok",
+  "artist": "Mastertongapollo",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%E0%B9%80%E0%B8%88%E0%B8%94%E0%B8%B5%E0%B8%A2%E0%B9%8C%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%98%E0%B8%B2%E0%B8%99%E0%B8%97%E0%B8%A3%E0%B8%87%E0%B8%9B%E0%B8%A3%E0%B8%B2%E0%B8%87%E0%B8%84%E0%B9%8C%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%AD%E0%B8%A3%E0%B8%B8%E0%B8%932.jpg",
+  "file": "thailand.webp"
+ },
+ {
+  "country": "Turkey",
+  "place": "Cappadocia",
+  "artist": "Arian Zwegers",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Cappadocia_balloon_trip,_Ortahisar_Castle_(11893715185).jpg",
+  "file": "turkey.webp"
+ },
+ {
+  "country": "United Arab Emirates",
+  "place": "Dubai skyline",
+  "artist": "imran shahabuddin",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(worlds_tallest_building)_and_the_Dubai_skyline_(25781049892).jpg",
+  "file": "united-arab-emirates.webp"
+ },
+ {
+  "country": "United Kingdom",
+  "place": "Tower Bridge, London",
+  "artist": "Fuzzypiggy",
+  "licence": "CC BY-SA 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Tower_Bridge_at_Dawn.jpg",
+  "file": "united-kingdom.webp"
+ },
+ {
+  "country": "United States",
+  "place": "Grand Canyon",
+  "artist": "Lennart Sikkema",
+  "licence": "CC BY 3.0",
+  "licence_url": "https://creativecommons.org/licenses/by/3.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Canyon_River_Tree_(165872763).jpeg",
+  "file": "united-states.webp"
+ },
+ {
+  "country": "Vietnam",
+  "place": "Ha Long Bay",
+  "artist": "Taewangkorea",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay_in_2019.jpg",
+  "file": "vietnam.webp"
+ }
+]

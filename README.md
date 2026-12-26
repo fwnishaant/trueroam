@@ -4,7 +4,9 @@
 
 **Demo:** the link is added here when the site is published. The demo replays 12 recorded answers and 141 written guides. Nothing in it runs live.
 
-![An answer about a day pass in Hiroshima: two claims with their sources and dates, and a claim that could not be verified](docs/images/answer.png)
+![The first page: country photos in an arc below the question box](docs/images/landing.png)
+
+![An answer about a day pass in Hiroshima: two claims with their dates, a closed list of what could not be verified, and the sources](docs/images/answer.png)
 
 ## How it works
 
@@ -136,7 +138,10 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 - Travel guides: [Wikivoyage](https://en.wikivoyage.org/) contributors, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Text is cleaned and restructured.
 - Weather: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Averages are calculated from its daily data.
 - Country facts: [Wikidata](https://www.wikidata.org/), CC0.
+- Photos: 30 photographers on [Wikimedia Commons](https://commons.wikimedia.org/), each under its own free licence, cropped and made smaller. Names and licences are in [photos.json](web/src/photos.json) and under "Photo credits" on the site.
+- Design: the first page follows the idea of [Scroll Morph Hero](https://21st.dev/@prashantsom75/components/scroll-morph-hero) by Prashant Som, and the other pages follow the pattern of the [Celer template](https://celer-ai-template.vercel.app/). The code is this project's own.
+- Fonts: [Geist and Geist Mono](https://github.com/vercel/geist-font), and [Instrument Serif](https://github.com/Instrument/instrument-serif), SIL Open Font License 1.1.
 
 ## Licence
 
-The code is under the [MIT licence](LICENSE). The travel guide text is not: it comes from Wikivoyage contributors, was changed, and stays under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This includes the written guides in `web/demo/`, and guide excerpts in `evals/`, `tests/` and `docs/`. Short excerpts of other websites belong to their owners.
+The code is under the [MIT licence](LICENSE). The travel guide text is not: it comes from Wikivoyage contributors, was changed, and stays under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). This includes the written guides in `web/demo/`, and guide excerpts in `evals/`, `tests/` and `docs/`. The photos in `web/src/photos/`, which are also in the pictures in `docs/images/`, stay under the licences in `photos.json`. Short excerpts of other websites belong to their owners.
