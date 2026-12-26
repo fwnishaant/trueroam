@@ -31,15 +31,15 @@ export function Recorded() {
   useEffect(() => {
     getAnswers().then(setAnswers, (e) => setError(String(e.message ?? e)));
   }, []);
-  if (error || !answers)
-    return <main><h1>Recorded answers</h1><p role={error ? "alert" : "status"}>{error || "Loading…"}</p></main>;
-  if (n) return <One saved={answers[Number(n) - 1]} />;
+  if (n && !answers) return <main className="waiting">{error ? <p role="alert">{error}</p> : <p role="status">Loading…</p>}</main>;
+  if (n && answers) return <One saved={answers[Number(n) - 1]} />;
   const run = "run it on your computer";
   return (
     <main className="landing">
-      <Hero><Title /><Find questions={answers.map((a) => a.question)} /></Hero>
+      <Hero><Title /><Find questions={answers?.map((a) => a.question)} /></Hero>
       <How />
-      <section className="questions">
+      {error && <section className="questions"><p role="alert">{error}</p></section>}
+      {answers && <section className="questions">
         <h2>The {answers.length} questions you can open here</h2>
         <p>
           We chose them to show what the agent does. For how often it is right, see <Link to="/results">Results</Link>.
@@ -53,13 +53,13 @@ export function Recorded() {
             </li>
           ))}
         </ol>
-      </section>
+      </section>}
       <PhotoCredits />
     </main>
   );
 }
 
-function Find({ questions }: { questions: string[] }) {
+function Find({ questions = [] }: { questions?: string[] }) {
   const [typed, setTyped] = useState("");
   const open = useNavigate();
   const found = closest(typed, questions);
@@ -73,7 +73,7 @@ function Find({ questions }: { questions: string[] }) {
         <label htmlFor="question">Question</label>
         <input id="question" autoComplete="off" placeholder="Find a recorded question" value={typed} onChange={(e) => setTyped(e.target.value)} />
         <button type="submit" disabled={!found.length}>Open</button>
-        {words(typed).length > 0 && (
+        {words(typed).length > 0 && questions.length > 0 && (
           <div className="matches" role="region" aria-label="Matches" aria-live="polite">
             {found.map((n) => <Link key={n} to={`/answers/${n + 1}`}>{questions[n]}</Link>)}
             {!found.length && <p>No recorded question is close to this. All {questions.length} are below.</p>}
@@ -81,7 +81,7 @@ function Find({ questions }: { questions: string[] }) {
         )}
       </form>
       <p className="examples">Try {EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setTyped(e)}>{e}</button>)}</p>
-      <p className="privacy">This demo cannot answer new questions. It finds the closest of {questions.length} recorded ones.</p>
+      <p className="privacy">This demo cannot answer new questions. It finds the closest recorded one.</p>
     </>
   );
 }

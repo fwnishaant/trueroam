@@ -99,7 +99,7 @@ function Guide({ title }: { title: string }) {
         {error === api.WRITE_HINT && <button type="button" onClick={write}>Write it now</button>}
       </main>
     );
-  if (!guide) return <main><p role="status">Loading…</p></main>;
+  if (!guide) return <main className="waiting"><p role="status">Loading…</p></main>;
   if ("basic" in guide) return <Basic guide={guide} />;
   return (
     <main className="guide">

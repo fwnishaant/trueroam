@@ -1,10 +1,16 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import photos from "./photos.json";
 import answers from "../demo/demo/answers.json";
 import places from "../demo/demo/places.json";
-import { startTheme, Theme } from "./parts/Theme";
+import { Theme } from "./parts/Theme";
+
+/** The page sets its colours in its head, before anything is drawn, so that a dark page never starts white. */
+function startTheme() {
+  const head = readFileSync("index.html", "utf8").split("</head>")[0];
+  new Function(head.match(/<script>([^]*?)<\/script>/)![1])();
+}
 
 function motion(reduce: boolean, dark = false) {
   vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("motion") ? reduce : dark }));
@@ -193,4 +199,12 @@ test("the look follows the computer until the visitor changes it, and the choice
   expect(screen.getByRole("button", { name: "Use dark colours" })).toBeTruthy();
   startTheme();
   expect(document.documentElement.dataset.theme).toBe("light");
+});
+
+test("the browser tab and a phone's home screen show the icon", () => {
+  const page = readFileSync("index.html", "utf8");
+  for (const kind of ["icon", "apple-touch-icon"]) {
+    const file = page.match(new RegExp(`rel="${kind}"[^>]* href="/([^"]+)"`))?.[1];
+    expect(file && existsSync(file), kind).toBe(true);
+  }
 });

@@ -117,6 +117,10 @@ main:not(.landing) > .credits { margin-top: 48px; padding: 0; }
 /* Answers */
 .reply:not(:has(> :is(ol, section, .warning))) { padding-block: 0; }
 .reply [role="status"]:empty { display: none; }
+/* A page that loads quickly shows no "Loading…" flash, and the footer does not jump. */
+.waiting { min-height: 100svh; }
+.waiting [role="status"] { animation: appear 0.3s 0.6s backwards; }
+@keyframes appear { from { opacity: 0; } }
 .steps { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 24px 0; padding: 0; }
 .steps li { font-size: 14px; color: var(--muted); }
 .steps li + li::before { content: "›"; margin-right: 8px; }

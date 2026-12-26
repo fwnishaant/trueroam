@@ -1,11 +1,6 @@
 import { useState } from "react";
 
-/** Runs before the first paint: the visitor's earlier choice, or else the setting of the computer. */
-export function startTheme() {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.dataset.theme = localStorage.getItem("theme") ?? (dark ? "dark" : "light");
-}
-
+/** index.html sets the first colours, before anything is drawn. */
 export function Theme() {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme);
   const other = theme === "dark" ? "light" : "dark";

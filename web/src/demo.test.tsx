@@ -52,6 +52,29 @@ test("a visitor picks a recorded question and sees its steps, answer, sources, d
   expect(screen.getByRole("link", { name: "Kinkaku-ji official" })).toBeTruthy();
 });
 
+test("the first page is there at once, and only its list waits for the answers", async () => {
+  let arrive = () => {};
+  vi.stubGlobal("fetch", async (url: string) => (asked.push(url), await new Promise<void>((done) => (arrive = done)), new Response(JSON.stringify(files[url]))));
+  await open("#/");
+  const box = screen.getByLabelText("Question");
+  const photo = screen.getByRole("link", { name: /^Japan: / });
+  expect(screen.queryByText("Loading…")).toBeNull();
+  expect(screen.queryByText("Recorded answers")).toBeNull();
+  fireEvent.change(box, { target: { value: "beach" } });
+  expect(screen.queryByText(/No recorded question/)).toBeNull(); // not known yet
+  arrive();
+  await screen.findByRole("heading", { name: "The 2 questions you can open here" });
+  expect(screen.getByLabelText("Question")).toBe(box); // the same page, not a new one
+  expect(screen.getByRole("link", { name: /^Japan: / })).toBe(photo);
+});
+
+test("when the answers do not load, the first page says so", async () => {
+  vi.stubGlobal("fetch", async () => new Response("{}", { status: 503 }));
+  await open("#/");
+  expect((await screen.findByRole("alert")).textContent).toContain("503");
+  expect(screen.getByLabelText("Question")).toBeTruthy();
+});
+
 test("it says why no own question can be asked, and links to how to run it", async () => {
   await open("#/");
   await screen.findByRole("link", { name: "How much is Kinkaku-ji?" });
@@ -59,7 +82,7 @@ test("it says why no own question can be asked, and links to how to run it", asy
   expect(screen.getByText("Declined, 11 s")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "The 2 questions you can open here" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "run it on your computer" }).getAttribute("href")).toBe("https://github.com/me/agent#readme");
-  expect(screen.getByText("This demo cannot answer new questions. It finds the closest of 2 recorded ones.")).toBeTruthy();
+  expect(screen.getByText("This demo cannot answer new questions. It finds the closest recorded one.")).toBeTruthy();
   expect(screen.queryByText(/are sent to Google Gemini/)).toBeNull();
 });
 
