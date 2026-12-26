@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** written on 2026-12-26, waiting for the owner's approval. Nothing is built.
+**Status:** approved by the owner on 2026-12-26 with the four recommended choices. Pushing still needs its own yes (Task 8).
 
 **Goal:** A recruiter can open one link, understand the project in a minute and try a recorded demo, and the owner can defend it in an interview.
 

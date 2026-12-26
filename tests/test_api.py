@@ -12,7 +12,8 @@ from travel_agent import cli as cli_module
 from travel_agent.agent.budget import LimitReached
 from travel_agent.agent.graph import AgentAnswer, Trace
 from travel_agent.agent.plan import Plan
-from travel_agent.api import WRITE_HINT, ApiParts, create_app
+from travel_agent.api import RESULTS_FILES, WRITE_HINT, ApiParts, create_app
+from travel_agent.config import PROJECT_ROOT
 from travel_agent.guides.write import WrittenGuide
 from travel_agent.providers.llm import ProviderError
 from travel_agent.store import Store
@@ -239,6 +240,11 @@ def test_a_long_question_is_refused(api):
 def test_results_serves_the_reports(api):
     assert api[0].get("/api/results").json() == {
         "reports": [{"name": "phase-4-agent.md", "markdown": "# Scores\n"}]}  # fmt: skip
+
+
+def test_every_results_file_exists_and_the_final_scores_come_first():
+    assert RESULTS_FILES[0] == "phase-7-scores.md"
+    assert [f for f in RESULTS_FILES if not (PROJECT_ROOT / "docs/reports" / f).exists()] == []
 
 
 def test_the_server_listens_only_on_this_computer(monkeypatch, tmp_path):

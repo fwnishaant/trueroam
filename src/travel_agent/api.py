@@ -25,10 +25,11 @@ from travel_agent.providers.llm import ProviderError
 from travel_agent.store import Store
 
 RESULTS_FILES = [
-    "phase-4-agent.md",
+    "phase-7-scores.md",
+    "phase-7-failures.md",
+    "phase-7-judge.md",
     "phase-4-attacks.md",
     "phase-4-checkers.md",
-    "phase-3b-scores.md",
     "phase-2-search.md",
 ]
 MATCHES, SUGGESTIONS = 10, 5

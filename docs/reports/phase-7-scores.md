@@ -2,6 +2,8 @@
 
 Created 2026-12-26 by `tra eval-agent`. Every run is shown.
 
+**These scores are for the version before the seven fixes of 2026-12-26.** The [failures report](phase-7-failures.md) lists the fixes. The 80 questions no longer count as unseen, so they were not scored again.
+
 | Measure | Agent final | Baseline final |
 |---|---|---|
 | Single-source: all expected facts | 21 of 24 | 23 of 24 |

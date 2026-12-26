@@ -78,6 +78,22 @@ test("a report renders its table, and planted script or links stay text", async 
   expect(screen.getByText(/<script>alert\(1\)<\/script>/)).toBeTruthy();
 });
 
+test("links between reports lead to the public repository, or stay text without one", async () => {
+  const markdown = "[a](phase-7-claims.md) [b](../decisions/001.md) [c](https://x.org/y) [d](javascript:alert(1)) [e](//x.org)";
+  vi.spyOn(api, "getResults").mockResolvedValue({ reports: [{ name: "r.md", markdown }] });
+  const link = (text: string) => screen.getByText(text).getAttribute("href");
+  const { unmount } = render(<Results />);
+  expect((await screen.findByText("a")).tagName).toBe("SPAN");
+  expect(link("c")).toBe("https://x.org/y");
+  unmount();
+  render(<Results repo="https://github.com/me/agent" />);
+  await screen.findByText("a");
+  expect(link("a")).toBe("https://github.com/me/agent/blob/main/docs/reports/phase-7-claims.md");
+  expect(link("b")).toBe("https://github.com/me/agent/blob/main/docs/decisions/001.md");
+  expect(link("c")).toBe("https://x.org/y");
+  expect(screen.getByText("d").tagName).toBe("SPAN");
+});
+
 test("another place is written only after pressing Write it now", async () => {
   vi.spyOn(api, "getGuide").mockRejectedValue(new api.ApiError(api.WRITE_HINT));
   const write = vi.spyOn(api, "writeGuide").mockResolvedValue(guide);

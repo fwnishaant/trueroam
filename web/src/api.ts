@@ -64,6 +64,9 @@ export type BasicGuide = {
 };
 export type Places = { matches: { title: string; country: string; featured: boolean }[]; suggestions: string[] };
 
+/** The public repository, known only when the site is built for the web. */
+export const REPO: string = import.meta.env.VITE_REPO_URL ?? "";
+
 export class ApiError extends Error {}
 
 // Same text as WRITE_HINT in src/travel_agent/api.py.
