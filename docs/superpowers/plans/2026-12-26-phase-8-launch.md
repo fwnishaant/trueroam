@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status:** approved by the owner on 2026-12-26 with the four recommended choices. Pushing still needs its own yes (Task 8).
+**Status:** approved by the owner on 2026-12-26 with the four recommended choices. **Done:** published, and approved by the owner on 2026-12-27.
 
 **Goal:** A recruiter can open one link, understand the project in a minute and try a recorded demo, and the owner can defend it in an interview.
 
@@ -143,8 +143,8 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 ### Task 6: The look
 
 - [x] Ask the owner for the template, or a clear "publish with the present look". The owner sent one on 2026-12-26: [landing page plan](2026-12-26-phase-8-landing.md).
-- [ ] With a template: write a short addition to this plan (which screens, colours, fonts and their licences) and get it approved. Change only `web/src/style.css` and the markup of the screens. No text, label or credit is lost.
-- [ ] Check keyboard use, text contrast of at least 4.5 to 1, phone width and printing a guide. All web tests pass. Take the README screenshot again. Commit.
+- [x] With a template: write a short addition to this plan (which screens, colours, fonts and their licences) and get it approved. Change only `web/src/style.css` and the markup of the screens. No text, label or credit is lost.
+- [x] Check keyboard use, text contrast of at least 4.5 to 1, phone width and printing a guide. All web tests pass. Take the README screenshot again. Commit.
 
 ### Task 7: Automatic checks, and one fresh review
 
@@ -166,7 +166,7 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 - [x] **Ask the owner: push `main` to this address?** Push only `main`, only after a yes. The owner signs in to GitHub in the window that opens.
 - [x] The owner sets Settings > Pages > Source to "GitHub Actions". If the first run could not publish because Pages was still off, press "Re-run failed jobs". Wait for the checks, expect green.
 - [x] Open the public address in a browser that is not signed in and repeat the checks of Task 4. Put the address in the README. (Not in the repository's description yet.)
-- [ ] Update `Progress.md` and `Task.md`. The owner approves Phase 8.
+- [x] Update `Progress.md` and `Task.md`. The owner approves Phase 8 (2026-12-27).
 
 ## Done when
 

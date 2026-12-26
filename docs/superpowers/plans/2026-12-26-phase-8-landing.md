@@ -1,6 +1,6 @@
 # Landing page: addition to the Phase 8 plan (Task 6)
 
-**Status: being built.** The owner answered the plan on 2026-12-26 with a second template and asked for the result: "after the landing page i want the other website to look like this template, make both template combine and contrast accordingly just use the pattern from this template keep the color from landing page only and keep dark and light mode both".
+**Status: done, approved by the owner on 2026-12-27.** The owner answered the plan on 2026-12-26 with a second template and asked for the result: "after the landing page i want the other website to look like this template, make both template combine and contrast accordingly just use the pattern from this template keep the color from landing page only and keep dark and light mode both".
 
 **The owner's wish (2026-12-26):** the landing page should look like the template "Scroll Morph Hero". The moving pictures show countries with their names and beautiful places. After the transition, the chat box stands in the centre, and the design follows it.
 
