@@ -1,6 +1,6 @@
 # Product
 
-**Travel Research Agent** answers hard travel questions by planning the research, checking the evidence and citing every claim.
+**TrueRoam**, a travel research agent, answers hard travel questions by planning the research, checking the evidence and citing every claim.
 
 > "I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka."
 

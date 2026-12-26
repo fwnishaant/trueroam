@@ -12,6 +12,7 @@ export function App() {
   return (
     <Router>
       <nav className="no-print">
+        <strong>TrueRoam</strong>
         <NavLink to="/">{DEMO ? "Answers" : "Ask"}</NavLink> <NavLink to="/guides">Guides</NavLink> <NavLink to="/results">Results</NavLink>
       </nav>
       {DEMO && <p className="demo">Recorded demo. These are real answers and guides, saved earlier. Nothing on this site runs live.</p>}

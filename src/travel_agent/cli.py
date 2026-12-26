@@ -51,7 +51,7 @@ from travel_agent.reports.coverage import (
 )
 from travel_agent.store import Store
 
-app = typer.Typer(help="Travel research agent", no_args_is_help=True)
+app = typer.Typer(help="TrueRoam, a travel research agent", no_args_is_help=True)
 ingest = typer.Typer(help="Load source data into the database", no_args_is_help=True)
 app.add_typer(ingest, name="ingest")
 COUNTRIES_FILE = PROJECT_ROOT / "config" / "countries.yaml"

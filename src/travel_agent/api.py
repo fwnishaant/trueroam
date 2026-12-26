@@ -62,7 +62,7 @@ class Passport(BaseModel):
 
 
 def create_app(parts: ApiParts) -> FastAPI:
-    app = FastAPI(title="Travel Research Agent")
+    app = FastAPI(title="TrueRoam")
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=HOSTS)
     one_at_a_time = threading.Lock()  # so the per-minute limits hold
 

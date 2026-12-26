@@ -2,7 +2,7 @@
 
 **Now:** Phase 8 (Launch), approved by the owner on 2026-12-26 with its four recommended choices ([plan](docs/superpowers/plans/2026-12-26-phase-8-launch.md)). Tasks 1 to 5 and the GitHub checks are built. **Nothing is pushed or published.** Phases 1 to 7 are done and approved.
 
-**Next:** the fresh review of Phase 8 is done and all its findings are fixed. Now the owner gives the website template (or says to publish with the present look) and makes an empty public GitHub repository. Then Task 8: backup, hide the email address in the commits, the owner's yes, push.
+**Next:** the fresh review of Phase 8 is done and all its findings are fixed. Now the owner gives the website template (or says to publish with the present look) and makes an empty public GitHub repository `trueroam`. Then Task 8: backup, hide the email address in the commits, the owner's yes, push.
 
 **Loaded:** 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, 141 written guides. **Final scores** (before the seven fixes): agent 49 of 64 facts, baseline 58; by hand 57 and 60; declines 16 and 14 of 16; 59 of 60 claims supported. Reports: [failures](docs/reports/phase-7-failures.md), [judges](docs/reports/phase-7-judge.md).
 
@@ -138,3 +138,4 @@
 - **2026-12-26:** all checks of `.github/workflows/site.yml` were run in a fresh copy of the project without the 2 GB torch package: 1,049 Python and 30 web tests pass. The workflow itself can only run after the first push.
 - **2026-12-26, Phase 8, the fresh review:** no critical finding, 5 important and 10 minor, all fixed. The code faults have tests that failed first (1,055 Python and 33 web tests pass). The main ones: answers now show the credit and licences of their sources; a declined question about entry rules, or one where only some rules were confirmed, now says so; the export refuses more kinds of laptop paths and any Gmail address; the README says who judged the 60 claims.
 - **2026-12-26:** the demo question about Mount Koya was replaced by the one about Nikko and Hakone, because its answer left out that a cable car and a bus follow the train. **That fault of the agent is not fixed.** The 28 tuning questions were not run again after the changes of Phase 8.
+- **2026-12-26:** the owner named the project **TrueRoam**. The website, README and documents show it, and the repository will be `trueroam`. The folder on the laptop, the Python package and the `tra` commands keep their old names, so nothing breaks. A quick search found no travel app and no GitHub project with this name. Trademarks were not checked.
