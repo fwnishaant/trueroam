@@ -77,13 +77,13 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 **Files:** Create `src/travel_agent/evals/claims_sheet.py`, `docs/reports/phase-7-claims.md`. Test `tests/evals/test_claims_sheet.py`.
 
 - [x] Test, then `tra sample-claims`: with a fixed seed, one claim from one guide of each of the 30 countries, and one claim from each of 30 final answers, each beside its cited source text, with an empty mark.
-- [ ] The owner marks at least 30 as supported or not. The AI judge marks the same ones without seeing the owner's marks, and the agreement is reported.
-- [ ] Only then the judge marks the rest.
+- [x] The owner marks at least 30 as supported or not. The AI judge marks the same ones without seeing the owner's marks, and the agreement is reported.
+- [x] Only then the judge marks the rest. `tra judge-claims` uses two judges, because each claim had already passed one of the three checker models. Rule fixed before the run: each must agree on at least 27 of the 30, and a claim counts only if both support it. Result: 30 and 29 of 30, then 59 of 60 in all ([report](../../reports/phase-7-judge.md)).
 
 ### Task 5: Scores and failures
 
 **Files:** Create `docs/reports/phase-7-failures.md`. Modify `README.md`, `Progress.md`, `Task.md`.
 
 - [x] Read every answer that has a problem, and sort it: search, plan, writer, checker, source, or answer key.
-- [ ] (all but the supported claims, 2026-12-26) Report every target beside its result, also the missed ones.
+- [x] Report every target beside its result, also the missed ones.
 - [ ] Fresh review of the phase, then the owner's approval.

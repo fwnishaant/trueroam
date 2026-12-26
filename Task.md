@@ -90,7 +90,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [x] 4. Checking and safety: [plan](docs/superpowers/plans/2026-12-20-phase-4-checking-and-safety.md)
 - [x] 5. Guides and interface: [report](docs/reports/phase-5-guides.md)
 - [x] 6. All countries: [plan](docs/superpowers/plans/2026-12-23-phase-6-all-countries.md), [report](docs/reports/phase-6-all-countries.md)
-- [ ] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md), [scores](docs/reports/phase-7-scores.md), [failures](docs/reports/phase-7-failures.md). Done: the final run of both systems, every answer read. Next: the owner marks 30 claims, then the AI judge, a fresh review and approval
+- [ ] 7. Final testing: [plan](docs/superpowers/plans/2026-12-25-phase-7-final-testing.md), [scores](docs/reports/phase-7-scores.md), [failures](docs/reports/phase-7-failures.md). [judges](docs/reports/phase-7-judge.md). Done: the final run of both systems, every answer read, claims judged (59 of 60 supported). Next: a fresh review and approval
 - [ ] 8. Launch
 
 ## Version 2 ideas

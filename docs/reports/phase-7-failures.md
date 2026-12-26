@@ -9,10 +9,19 @@ Created 2026-12-26. The scores made by code are in [phase-7-scores.md](phase-7-s
 | Measure | Target | Agent | Baseline | Met by the agent? |
 |---|---|---|---|---|
 | Numbers that match the source | 95% | 253 of 259 (98%) | 154 of 169 (91%) | Yes |
-| Claims supported by their citation | 95% | not measured yet | not measured | Waits for the owner's marks on [60 claims](phase-7-claims.md) |
+| Claims supported by their citation | 95% | 59 of 60 (98%): 30 of 30 from answers, 29 of 30 from guides | not measured | Yes, in this small sample ([judges](phase-7-judge.md)) |
 | Right to decline or correct | 90% | 16 of 16 | 14 of 16 | Yes |
 | Multi-source, scored by code | higher than the baseline | 21 of 28 | 24 of 28 | **No** |
 | Multi-source, read by hand | higher than the baseline | 26 of 28 | 24 of 28 | By 2 questions, too few to prove anything |
+
+**How the claims were judged.** The owner marked claims 1 to 30 of [the sheet](phase-7-claims.md), all as supported. Two AI judges then marked them without seeing those marks. `gemini-3.1-flash-lite` agreed on 30 and `qwen3.8-27b` on 29, so they also marked the other 30 and found all supported. A claim counts only if both judges support it. Each claim had passed one checker when it was written, and at least one of the two judges was new to it. The one refusal (claim 13, "bring enough water and apply sunscreen") looks like the judge's mistake: it took the guide's advice to travellers for an order to the AI. It still counts as not supported.
+
+What this does not show:
+
+- The owner marked no claim as wrong, so the agreement does not show that the judges catch wrong claims. That was measured earlier on 40 known claims, 16 of them wrong: Gemini kept none of the wrong ones and Qwen kept 3 ([table](phase-6-all-countries.md)).
+- With 1 refusal in 60, the true share could still be as low as about 92%.
+- Only claims the user sees were sampled. The ones already removed by the checker are not in it.
+- Supported means that the source says it, not that it is true today. The old Uffizi hours (claim 56) are supported by their source.
 
 The baseline works out differences itself, and code counts those as "not in the evidence", so its 91% is partly unfair. The six numbers the agent missed all stand in refusal messages, not in claims.
 
