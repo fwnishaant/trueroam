@@ -97,6 +97,7 @@ Detail for each task: [Phase 1 plan](docs/superpowers/plans/2026-12-15-phase-1-f
 - [ ] 8. Launch
 
 ## Version 2 ideas
+- Look for dated closures with a search of their own: a yearly closure is missed when the web search returns only the normal hours (m6, Chichu Art Museum).
 - Summer time for places that the time zone database does not list by name: Kosovo, Northern Cyprus, Akrotiri and Dhekelia, Transnistria.
 - Say plainly that something does not exist, such as a metro in Queenstown (f71): the checker refuses it, because no source states it.
 - When Groq is at a short limit and Cloudflare then fails in another way (a bad reply or a refused key), Cloudflare's error is shown and Groq's waiting time is lost. Not seen in the final run.

@@ -87,7 +87,7 @@ Each question was asked once after its fix, and an AI can answer differently the
 
 The time zones: 11 countries had no offset from UTC (India, Italy and the United Kingdom among them), and 28 others lacked their summer time. They now come from the time zone database 2026.6. Kosovo, Northern Cyprus and a few other places are not listed there by name, so their summer time may still be missing.
 
-The 28 tuning questions, run on the fixed version before the last change to the planner's rule for ticket prices (f58): 22 of 24 facts questions and 4 of 4 declines right. The two misses: m6 lost the hours of the Abashiri museum, because the checker wanted a source for January itself; c1 (Taj Mahal) got two unusable replies from the checker, and was right when asked again on the final version.
+The 28 tuning questions, run on the fixed version before the last change to the planner's rule for ticket prices (f58): 22 of 24 facts questions and 4 of 4 declines right. The two misses: m6 lost the hours of the Abashiri museum, because the checker wanted a source for January itself, and gave normal hours for the Chichu museum without its closure from 12 January to 19 March 2027, because the web search did not return the closure page this time (two earlier runs did get it); c1 (Taj Mahal) got two unusable replies from the checker, and was right when asked again on the final version.
 
 ## 8 right answers that the key refused
 
