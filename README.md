@@ -4,7 +4,7 @@
 
 **Demo:** the link is added here when the site is published. The demo replays 12 recorded answers and 141 written guides. Nothing in it runs live.
 
-![The first page: country photos in an arc below the question box](docs/images/landing.png)
+![The first page: photos of 30 countries turn in a ring around the question box](docs/images/landing.png)
 
 ![An answer about a day pass in Hiroshima: two claims with their dates, a closed list of what could not be verified, and the sources](docs/images/answer.png)
 
@@ -139,8 +139,8 @@ Search downloads about 2.4 GB of local models the first time, plus about 3 GB of
 - Weather: [Open-Meteo](https://open-meteo.com/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Averages are calculated from its daily data.
 - Country facts: [Wikidata](https://www.wikidata.org/), CC0.
 - Photos: 30 photographers on [Wikimedia Commons](https://commons.wikimedia.org/), each under its own free licence, cropped and made smaller. Names and licences are in [photos.json](web/src/photos.json) and under "Photo credits" on the site.
-- Design: the first page follows the idea of [Scroll Morph Hero](https://21st.dev/@prashantsom75/components/scroll-morph-hero) by Prashant Som, and the other pages follow the pattern of the [Celer template](https://celer-ai-template.vercel.app/). The code is this project's own.
-- Fonts: [Geist and Geist Mono](https://github.com/vercel/geist-font), and [Instrument Serif](https://github.com/Instrument/instrument-serif), SIL Open Font License 1.1.
+- Design: the first page follows the idea of [Scroll Morph Hero](https://21st.dev/@prashantsom75/components/scroll-morph-hero) by Prashant Som, and the other pages take some patterns from the [Celer template](https://celer-ai-template.vercel.app/). The code is this project's own.
+- Font: [Overpass](https://github.com/RedHatOfficial/Overpass), SIL Open Font License 1.1.
 
 ## Licence
 

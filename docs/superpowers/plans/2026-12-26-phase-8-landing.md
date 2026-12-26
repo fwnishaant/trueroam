@@ -6,6 +6,12 @@
 
 **Template:** https://21st.dev/@prashantsom75/components/scroll-morph-hero
 
+
+> **Changed on 2026-12-26, after the owner saw the first version** ("i want the landing page like the template … rotating floating images … chatbox in the middle … current looks too much AI"). Where this note and the text below differ, this note counts.
+> - The photos fly in, form a line and a ring that keeps turning, with the country and place of the top photo named in the middle. The ring then opens around the whole screen, and the chat box appears in its centre. The photos keep turning and floating around it. There is no arc at the bottom any more. A button stops the movement, and pointing at a photo holds it.
+> - `Hero.tsx` moves the photos in each frame, no longer CSS. It measures the box and gives the photos the height that is left, so that they never cover it.
+> - One typeface, Overpass, in place of three. No italic blue word in headlines, no code-style labels, no chips, no dark section in a light page, no four equal boxes. In their place: a real mistake that the checker caught (from recorded answer 9), and the number of claims and seconds of each recorded question.
+
 ## What a visitor sees
 
 1. **Scatter, line, circle (about 3 seconds).** 30 small photo cards, one for each fully covered country, fly in, form a line, then a circle. In the circle: "TrueRoam" and "Travel answers that show their sources".

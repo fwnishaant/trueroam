@@ -32,7 +32,7 @@ function Search() {
   }, [q]);
   return (
     <main>
-      <h1>Find your <i>guide</i></h1>
+      <h1>Guides</h1>
       <div className="bar">
         <label htmlFor="place">Place</label>
         <input id="place" autoComplete="off" placeholder="Kyoto, Lisbon, Nepal" value={q} onChange={(e) => setQ(e.target.value)} />

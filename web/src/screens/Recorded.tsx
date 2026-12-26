@@ -38,17 +38,22 @@ export function Recorded() {
   return (
     <main className="landing">
       <Hero><Title /><Find questions={answers.map((a) => a.question)} /></Hero>
-      <section className="questions invert">
-        <h2>Real questions, <i>recorded answers</i></h2>
+      <How />
+      <section className="questions">
+        <h2>The {answers.length} questions you can open here</h2>
         <p>
-          We chose these {answers.length} questions to show what the agent does. For how often it is right, see <Link to="/results">Results</Link>.
+          We chose them to show what the agent does. For how often it is right, see <Link to="/results">Results</Link>.
           To ask your own question, {REPO ? <a href={`${REPO}#readme`}>{run}</a> : run}.
         </p>
         <ol>
-          {answers.map((a, i) => <li key={a.question}><Link to={`/answers/${i + 1}`}>{a.question}</Link></li>)}
+          {answers.map((a, i) => (
+            <li key={a.question}>
+              <Link to={`/answers/${i + 1}`}>{a.question}</Link>
+              <span>{a.answer.declined ? "Declined" : `${a.answer.claims.length} ${a.answer.claims.length === 1 ? "claim" : "claims"}`}, {Math.round(a.answer.trace.seconds)} s</span>
+            </li>
+          ))}
         </ol>
       </section>
-      <How />
       <PhotoCredits />
     </main>
   );
@@ -75,7 +80,7 @@ function Find({ questions }: { questions: string[] }) {
           </div>
         )}
       </form>
-      <p className="examples">{EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setTyped(e)}>{e}</button>)}</p>
+      <p className="examples">Try {EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setTyped(e)}>{e}</button>)}</p>
       <p className="privacy">This demo cannot answer new questions. It finds the closest of {questions.length} recorded ones.</p>
     </>
   );

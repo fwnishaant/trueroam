@@ -30,7 +30,7 @@ export function Results({ repo = api.REPO }: { repo?: string }) {
   }, []);
   return (
     <main>
-      <h1>Tested, <i>and told straight</i></h1>
+      <h1>How good is it?</h1>
       <p className="lead">80 new questions, once, beside a simple baseline: one search, the same AI writer, the same guides and no checking. The baseline found more facts. The agent cited official sites far more often. These scores are from before seven faults were fixed.</p>
       <table className="scores">
         <thead><tr><th scope="col">What was measured</th><th scope="col">Agent</th><th scope="col">Simple baseline</th></tr></thead>

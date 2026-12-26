@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { existsSync, statSync } from "node:fs";
 import { MemoryRouter } from "react-router-dom";
 import photos from "./photos.json";
+import answers from "../demo/demo/answers.json";
 import places from "../demo/demo/places.json";
 import { startTheme, Theme } from "./parts/Theme";
 
@@ -35,47 +36,95 @@ test("each country has a photo with its place, photographer, free licence and pa
   expect(size).toBeLessThan(2_000_000);
 });
 
-test("the opening goes from scattered cards to a line, a circle and the arc, by itself", async () => {
+test("photos sit at equal steps around the ring, the first one at the top", async () => {
+  const { around } = await import("./parts/Hero");
+  const spots = around(700, 280, [0, 0.25, 0.5, 0.75, 0.05, 0.1]);
+  expect(spots.map(([x, y]) => [Math.round(x) + 0, Math.round(y) + 0]).slice(0, 4)).toEqual([[0, -280], [700, 0], [0, 280], [-700, 0]]);
+  const step = (i: number, j: number) => Math.hypot(spots[i][0] - spots[j][0], spots[i][1] - spots[j][1]);
+  expect(step(0, 4) / step(4, 5)).toBeCloseTo(1, 1); // by length along the ring, not by angle
+  expect(around(0, 0, [0.3])[0].every(Number.isFinite)).toBe(true); // before the page has a size
+});
+
+test("photos fly in, form a line and a turning ring, and the ring opens around the question box", async () => {
   motion(false);
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
   const el = await hero();
-  expect(phase(el)).toBe("scatter");
-  const seen = [];
-  for (let i = 0; i < 60; i++) {
+  const box = el.querySelector(".ask")!;
+  const seen: (string | null)[] = [phase(el)];
+  for (let i = 0; i < 80; i++) {
     act(() => void vi.advanceTimersByTime(100));
-    if (seen.at(-1) !== phase(el)) seen.push(phase(el));
+    if (phase(el) === seen.at(-1)) continue;
+    seen.push(phase(el));
+    expect(box.hasAttribute("inert"), String(phase(el))).toBe(phase(el) !== "open"); // no Tab key into a box that is not there yet
+    if (phase(el) === "ring") expect(photos.map((p) => p.country)).toContain(el.querySelector(".name b")!.textContent);
   }
-  expect(seen).toEqual(["line", "circle", "arc", "ready"]);
+  expect(seen).toEqual(["scatter", "line", "ring", "open"]);
+  expect(el.querySelector(".name")).toBeNull();
 });
 
 test("a key press skips the opening", async () => {
   motion(false);
   const el = await hero();
   fireEvent.keyDown(window, { key: "a" });
-  expect(phase(el)).toBe("ready");
+  expect(phase(el)).toBe("open");
 });
 
-test("with reduced motion the box and the arc are there at once", async () => {
+test("the photos can be stopped and started again", async () => {
+  motion(false);
+  const el = await hero();
+  fireEvent.keyDown(window, { key: "a" });
+  fireEvent.click(screen.getByRole("button", { name: "Stop the photos" }));
+  fireEvent.click(screen.getByRole("button", { name: "Turn the photos" }));
+  expect(el.querySelector("button")!.getAttribute("aria-label")).toBe("Stop the photos");
+});
+
+test("with reduced motion the box and the photos are there at once, and nothing moves", async () => {
   motion(true);
-  expect(phase(await hero())).toBe("ready");
+  const next = vi.fn();
+  vi.stubGlobal("requestAnimationFrame", next);
+  expect(phase(await hero())).toBe("open");
+  expect(next).not.toHaveBeenCalled();
+  expect(screen.queryByRole("button")).toBeNull();
   expect(screen.getByRole("link", { name: /^Japan: / }).getAttribute("href")).toBe("/guides/Japan");
   expect(screen.getAllByRole("link").length).toBeGreaterThanOrEqual(30);
 });
 
-test("a card reached with the Tab key comes to the front, and scrolling does not turn it away", async () => {
+test.each([[1280, 620, 520, 330], [375, 560, 375, 340], [812, 300, 660, 280], [1920, 980, 860, 380]])("in a window of %i by %i no photo covers the box", async (width, height, boxWidth, boxHeight) => {
   motion(true);
-  const up = vi.fn();
-  vi.stubGlobal("requestAnimationFrame", (f: () => void) => f());
-  HTMLElement.prototype.scrollIntoView = up;
   const el = (await hero()) as HTMLElement;
-  Object.defineProperty(el.parentElement, "offsetHeight", { value: 1000 });
+  const least = () => parseFloat(el.style.minHeight) || 0;
+  Object.defineProperties(el, { clientWidth: { value: width }, clientHeight: { get: () => Math.max(height, least()) } });
+  Object.defineProperties(el.querySelector(".ask")!, { offsetWidth: { value: boxWidth }, offsetHeight: { value: boxHeight } });
+  fireEvent.resize(window);
+  const card = parseFloat(el.style.getPropertyValue("--card"));
+  expect(card).toBeGreaterThanOrEqual(64);
+  for (const li of el.querySelectorAll<HTMLElement>(".cards li")) {
+    const [x, y] = li.style.transform.match(/-?[\d.]+(?=px)/g)!.map(Number);
+    if (Math.abs(x) < boxWidth * 0.4) expect(Math.abs(y) - card * 0.667 - 5).toBeGreaterThanOrEqual(boxHeight / 2); // 5: how far a photo floats
+  }
+});
+
+test("a photo reached with the Tab key comes to the top of the ring", async () => {
+  motion(true);
+  const el = await hero();
+  Object.defineProperties(el, { clientWidth: { value: 1200 }, clientHeight: { value: 700 } });
+  fireEvent.resize(window);
   fireEvent.keyDown(window, { key: "Tab" });
-  screen.getByRole("link", { name: /^Japan: / }).focus();
-  const front = el.style.getPropertyValue("--turn");
-  expect(parseFloat(front)).toBeGreaterThan(0); // Japan is left of the middle
-  expect(up).toHaveBeenCalled();
-  fireEvent.scroll(window);
-  expect(el.style.getPropertyValue("--turn")).toBe(front);
+  const japan = screen.getByRole("link", { name: /^Japan: / });
+  japan.focus();
+  const [x, y] = japan.closest("li")!.style.transform.match(/-?[\d.]+(?=px)/g)!.map(Number);
+  expect(Math.abs(x)).toBeLessThan(2);
+  expect(y).toBeLessThan(-200);
+});
+
+test("the example of a caught mistake is what the recorded answer says", async () => {
+  const { MISTAKE } = await import("./parts/How");
+  const saved = answers[MISTAKE.answer - 1].answer;
+  expect(saved.unverified[0].reason).toContain(`${MISTAKE.right} for adults, not ${MISTAKE.wrong}`);
+  expect(saved.unverified[0].claim.text).toContain("Miyajima guide. (guide edited 2026-10-31)");
+  expect(saved.claims.length).toBe(2);
+  expect(saved.claims[0].text).toMatch(/¥1000 .* Hiroshima guide\. \(guide edited 2026-11-30/);
+  expect(saved.claims[1].text).toMatch(/¥1,000 .* Hiroshima Electric Railway's website/);
 });
 
 test("the look follows the computer until the visitor changes it, and the choice is kept", () => {

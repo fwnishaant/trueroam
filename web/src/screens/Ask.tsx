@@ -14,8 +14,8 @@ const EXAMPLES = ["What does a 7-day Japan Rail Pass cost?", "Is Phuket or Ko Sa
 export function Title() {
   return (
     <>
-      <h1>Travel answers that show their <i>sources</i></h1>
-      <p className="lead">TrueRoam plans the research, searches guides and official sites, and has a second AI model check every claim.</p>
+      <h1>Travel answers that show their sources</h1>
+      <p className="lead">It reads guides and official websites, and a second AI checks every claim.</p>
     </>
   );
 }
@@ -57,7 +57,7 @@ export function Ask() {
           />
           <button type="submit" disabled={busy || !question.trim()}>Ask</button>
         </form>
-        {!started && <p className="examples">{EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setQuestion(e)}>{e}</button>)}</p>}
+        {!started && <p className="examples">Try {EXAMPLES.map((e) => <button key={e} type="button" onClick={() => setQuestion(e)}>{e}</button>)}</p>}
         <p className="privacy">{PRIVACY}</p>
       </Hero>
       <div className="reply">

@@ -55,7 +55,9 @@ test("a visitor picks a recorded question and sees its steps, answer, sources, d
 test("it says why no own question can be asked, and links to how to run it", async () => {
   await open("#/");
   await screen.findByRole("link", { name: "How much is Kinkaku-ji?" });
-  expect(screen.getByText(/We chose these 2 questions to show what the agent does/)).toBeTruthy();
+  expect(screen.getByText(/We chose them to show what the agent does/)).toBeTruthy();
+  expect(screen.getByText("Declined, 11 s")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "The 2 questions you can open here" })).toBeTruthy();
   expect(screen.getByRole("link", { name: "run it on your computer" }).getAttribute("href")).toBe("https://github.com/me/agent#readme");
   expect(screen.getByText("This demo cannot answer new questions. It finds the closest of 2 recorded ones.")).toBeTruthy();
   expect(screen.queryByText(/are sent to Google Gemini/)).toBeNull();
