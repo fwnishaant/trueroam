@@ -87,4 +87,4 @@ So the two runs need at least two days, and at most 400 of the month's 1,000 sea
 - [x] Read every answer that has a problem, and sort it: search, plan, writer, checker, source, or answer key.
 - [x] Report every target beside its result, also the missed ones.
 - [x] Fresh review of the phase (2026-12-26): no critical finding, three important ones about wording, corrected.
-- [ ] The owner's approval.
+- [x] The owner's approval (2026-12-26).
