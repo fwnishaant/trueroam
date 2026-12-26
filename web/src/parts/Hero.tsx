@@ -41,19 +41,20 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
   Object.assign(now.current, { step, stopped });
 
   useEffect(() => {
-    if (step === 3) {
+    if (step === 3 || away) {
       played = true;
+      setStep(3);
       return;
     }
     let gone = false;
-    const go = () => !gone && setStep(step + 1);
-    const next = setTimeout(() => {
+    const go = () => !gone && setStep(1);
+    const next = step === 0 ? setTimeout(() => {
       // The photos fly in when they are ready to be drawn, or after 2 seconds at the latest.
-      const late = step === 0 ? [...cards.current!.querySelectorAll("img")].filter((i) => !i.complete && i.decode) : [];
+      const late = [...cards.current!.querySelectorAll("img")].filter((i) => !i.complete && i.decode);
       if (!late.length) return go();
       setTimeout(go, 2000);
       void Promise.allSettled(late.map((i) => i.decode())).then(go);
-    }, WAIT[step]);
+    }, WAIT[0]) : undefined;
     const skip = () => setStep(3);
     const events = ["keydown", "pointerdown", "wheel", "touchmove"];
     events.forEach((e) => addEventListener(e, skip, { passive: true }));
@@ -62,7 +63,7 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
       clearTimeout(next);
       events.forEach((e) => removeEventListener(e, skip));
     };
-  }, [step]);
+  }, [step, away]);
 
   // Every photo has a place in each form. It moves from one form to the next on a path that starts and ends slowly.
   useEffect(() => {
@@ -91,6 +92,8 @@ export function Hero({ children, away = false }: { children: ReactNode; away?: b
       const part = (rate: number) => 1 - Math.exp(-rate * seconds);
       if (step === 3 && age[3] === 0) items.forEach((_, i) => (laps[i] = Math.round((i / N) + turn / 360)));
       for (let s = 1; s <= step; s++) age[s] += seconds;
+      // Drawn time and not a clock: a tab in the background draws nothing, and the forms would run into each other.
+      if ((step === 1 || step === 2) && age[step] * 1000 >= WAIT[step]) setStep(step + 1);
       const opened = ease(age[3] / 2.6);
       if (goal !== null) turn += ((((goal - turn) % 360) + 540) % 360 - 180) * part(5);
       else if (!still) {

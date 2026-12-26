@@ -47,7 +47,7 @@ test("photos sit at equal steps around the ring, the first one at the top", asyn
 
 test("photos fly in, form a line and a turning ring, and the ring opens around the question box", async () => {
   motion(false);
-  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "requestAnimationFrame", "cancelAnimationFrame", "performance"] });
   const el = await hero();
   const box = el.querySelector(".ask")!;
   const seen: (string | null)[] = [phase(el)];
@@ -59,6 +59,30 @@ test("photos fly in, form a line and a turning ring, and the ring opens around t
     if (phase(el) === "ring") expect(photos.map((p) => p.country)).toContain(el.querySelector(".name b")!.textContent);
   }
   expect(seen).toEqual(["scatter", "line", "ring", "open"]);
+});
+
+test("with an answer on the page there are no photos to wait for, and the question box can be used", async () => {
+  motion(false);
+  vi.resetModules();
+  const { Hero } = await import("./parts/Hero");
+  const el = render(<Hero away><input aria-label="Question" /></Hero>).container.querySelector(".hero")!;
+  expect(phase(el)).toBe("open");
+  expect(el.querySelector(".ask")!.hasAttribute("inert")).toBe(false);
+});
+
+test("a page opened in a background tab waits with the opening until it is seen", async () => {
+  motion(false);
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+  let frame: (t: number) => void = () => {};
+  vi.stubGlobal("requestAnimationFrame", (f: (t: number) => void) => ((frame = f), 1)); // a hidden tab draws no frames
+  const el = await hero();
+  for (let n = 0; n < 20; n++) act(() => void vi.advanceTimersByTime(1000));
+  expect(phase(el)).toBe("line");
+  for (let n = 0; n < 120; n++) {
+    act(() => void vi.advanceTimersByTime(16));
+    act(() => frame(performance.now()));
+  }
+  expect(phase(el)).toBe("ring"); // 1.9 seconds after it is seen
 });
 
 test.each(["by itself", "after a skip"])("the photos never jolt from one shape to the next, %s", async (way) => {

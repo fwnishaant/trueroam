@@ -2,7 +2,7 @@
 
 **Travel answers that show their sources.** TrueRoam is an AI research agent that answers hard travel questions: it plans the research, searches guides, data and official sites, checks every claim with a second AI model, and shows its sources.
 
-**Demo:** the link is added here when the site is published. The demo replays 12 recorded answers and 141 written guides. Nothing in it runs live.
+**Demo: [fwnishaant.github.io/trueroam](https://fwnishaant.github.io/trueroam/)**. It replays 12 recorded answers and 141 written guides. Nothing in it runs live.
 
 ![The first page: photos of 30 countries turn in a ring around the question box](docs/images/landing.png)
 

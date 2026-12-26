@@ -157,15 +157,15 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 
 ### Task 8: Publish (only after the owner's yes)
 
-- [ ] The owner creates an empty public repository, without a README, and tells its address. In GitHub's Settings > Emails they turn on "Keep my email addresses private" and give the private address shown there (`...@users.noreply.github.com`).
-- [ ] Back up everything: `git bundle create D:/travel-agent-data/before-launch.bundle --all`, then `git bundle verify`. Expect "is okay".
-- [ ] Replace the address in `main` and `phase-1-foundation` with git's own `filter-branch --env-filter`. Compare before and after: the same number of commits, dates and messages, and `git diff <old tip> <new tip>` empty.
-- [ ] The rewrite changes commit numbers. Update those named in `Progress.md`, `phase-6-all-countries.md` and `phase-7-failures.md`, by pairing the old and new lists in order. Expect `git cat-file -e` to find each one.
-- [ ] Set the private address in this repository's git settings. Move `main` forward to `phase-1-foundation`.
-- [ ] Search the whole history of `main` one last time for keys, the Gmail address and AI attribution. Expect none. (On 2026-12-26 no key was found, and no attribution.)
-- [ ] **Ask the owner: push `main` to this address?** Push only `main`, only after a yes. The owner signs in to GitHub in the window that opens.
-- [ ] The owner sets Settings > Pages > Source to "GitHub Actions". If the first run could not publish because Pages was still off, press "Re-run failed jobs". Wait for the checks, expect green.
-- [ ] Open the public address in a browser that is not signed in and repeat the checks of Task 4. Put the address in the README and in the repository's description.
+- [x] The owner creates an empty public repository, without a README, and tells its address. In GitHub's Settings > Emails they turn on "Keep my email addresses private" and give the private address shown there (`...@users.noreply.github.com`).
+- [x] Back up everything: `git bundle create D:/travel-agent-data/before-launch.bundle --all`, then `git bundle verify`. Expect "is okay".
+- [x] Replace the address in `main` and `phase-1-foundation` with git's own `filter-branch --env-filter`. Compare before and after: the same number of commits, dates and messages, and `git diff <old tip> <new tip>` empty.
+- [x] The rewrite changes commit numbers. Update those named in `Progress.md`, `phase-6-all-countries.md` and `phase-7-failures.md`, by pairing the old and new lists in order. Expect `git cat-file -e` to find each one.
+- [x] Set the private address in this repository's git settings. Move `main` forward to `phase-1-foundation`.
+- [x] Search the whole history of `main` one last time for keys, the Gmail address and AI attribution. Expect none. (On 2026-12-26 no key was found, and no attribution.)
+- [x] **Ask the owner: push `main` to this address?** Push only `main`, only after a yes. The owner signs in to GitHub in the window that opens.
+- [x] The owner sets Settings > Pages > Source to "GitHub Actions". If the first run could not publish because Pages was still off, press "Re-run failed jobs". Wait for the checks, expect green.
+- [x] Open the public address in a browser that is not signed in and repeat the checks of Task 4. Put the address in the README. (Not in the repository's description yet.)
 - [ ] Update `Progress.md` and `Task.md`. The owner approves Phase 8.
 
 ## Done when
