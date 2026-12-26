@@ -44,6 +44,11 @@ CONFIRM_ENTRY = (
     "book."
 )
 
+NO_ENTRY = (
+    "Entry rules were looked up, but none could be confirmed. Check with the embassy or the "
+    "official visa site before you book."
+)
+
 
 @dataclass
 class AgentParts:
@@ -149,6 +154,8 @@ def ask(
     with tracing_context(enabled=False):  # nothing is sent to LangSmith
         end = graph.invoke({"question": question, "rounds": 0, "evidence": {}, "useful": []})
     entry = any(is_entry(c) for c in end.get("claims", []))
+    asked = any(step.topic == "entry" for step in end["plan"].steps)
+    silent = asked and not entry and not end["declined"]
     named = [question, *(name for step in end["plan"].steps for name in step.places)]
     return AgentAnswer(
         question=question,
@@ -179,7 +186,7 @@ def ask(
                     *caller.notes,
                     *(checker.notes if checker else []),
                     *end.get("warnings", []),
-                    *([CONFIRM_ENTRY] if entry else []),
+                    *([CONFIRM_ENTRY] if entry else [NO_ENTRY] if silent else []),
                     *(BASIC.format(c) for c in _basic(named, parts.store)),
                 ]
             )

@@ -476,6 +476,16 @@ def test_an_answer_with_an_entry_rule_says_to_confirm_it(make):
     assert result.claims and result.warnings == [CONFIRM_ENTRY]
 
 
+def test_an_answer_says_when_the_entry_rules_it_looked_for_are_missing(make):
+    from travel_agent.agent.graph import NO_ENTRY
+
+    entry = WEB | {"topic": "entry"}
+    price = draft(1, text="Kinkaku-ji costs ¥500.")
+    result = ask("x", make(plan(GUIDE, entry), grade(1), price))
+    assert result.claims and NO_ENTRY in result.warnings
+    assert NO_ENTRY not in ask("x", make(plan(GUIDE), grade(1), price)).warnings
+
+
 def test_an_answer_about_a_basic_country_says_so(make):
     parts = make(plan(GUIDE | {"places": ["Peru"]}), grade(1), draft(1))
     parts.store.replace_guides("Peru", [make_guide("Peru", 9, "Peru", kind="country")])
