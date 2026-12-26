@@ -16,7 +16,7 @@ function Search() {
   const [q, setQ] = useState("");
   const [places, setPlaces] = useState<api.Places | null>(null);
   useEffect(() => {
-    if (!q.trim()) return setPlaces(null);
+    if (!q.trim() && !api.DEMO) return setPlaces(null); // the demo lists all its places
     let current = true; // a slow old reply never replaces a newer one
     const show = (found: api.Places | null) => current && setPlaces(found);
     const wait = setTimeout(() => api.findPlaces(q).then(show, () => show(null)), 250);
@@ -136,6 +136,10 @@ function Basic({ guide }: { guide: api.BasicGuide }) {
 }
 
 function Latest({ title }: { title: string }) {
+  return api.DEMO ? <p>Entry rules change often, so the agent looks them up live. This demo does not show them.</p> : <CheckLatest title={title} />;
+}
+
+function CheckLatest({ title }: { title: string }) {
   const [passport, setPassport] = useState("");
   const [answer, setAnswer] = useState<api.AgentAnswer | null>(null);
   const [error, setError] = useState("");

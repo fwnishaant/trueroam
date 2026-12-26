@@ -3,7 +3,7 @@ import * as api from "../api";
 import { Answer } from "../parts/Answer";
 
 export const PRIVACY = "Your question and the sources found are sent to Google Gemini, Groq, Cloudflare and Tavily.";
-const STEPS: Record<string, string> = {
+export const STEPS: Record<string, string> = {
   waiting: "Waiting for another question or guide to finish", plan: "Planned", search: "Searched", grade: "Graded the evidence", again: "Searched again",
   calculate: "Calculated", write: "Wrote the answer", check: "Checked the claims",
 };

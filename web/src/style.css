@@ -23,6 +23,7 @@ section, .answer, article { background: var(--card); border: 1px solid var(--lin
 .marks { font-size: 13px; color: var(--muted); }
 .tag { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--warn); color: var(--warnink); }
 .warning, .declined { background: var(--warn); color: var(--warnink); padding: 8px 12px; border-radius: var(--r); }
+.demo { margin: 0; padding: 8px 24px; background: var(--warn); color: var(--warnink); }
 .steps { color: var(--muted); }
 details summary { cursor: pointer; font-weight: 600; }
 table { border-collapse: collapse; display: block; overflow-x: auto; }

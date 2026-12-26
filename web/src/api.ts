@@ -1,3 +1,5 @@
+import * as demo from "./demo";
+
 // Types follow the Python models in src/travel_agent (agent/graph.py, guides/write.py).
 export type Evidence = {
   kind: string;
@@ -64,23 +66,27 @@ export type BasicGuide = {
 };
 export type Places = { matches: { title: string; country: string; featured: boolean }[]; suggestions: string[] };
 
+/** True in the build that replays saved answers and has no server. */
+export const DEMO = import.meta.env.MODE === "demo";
 /** The public repository, known only when the site is built for the web. */
 export const REPO: string = import.meta.env.VITE_REPO_URL ?? "";
+
+export type Reports = { reports: { name: string; markdown: string }[] };
 
 export class ApiError extends Error {}
 
 // Same text as WRITE_HINT in src/travel_agent/api.py.
 export const WRITE_HINT = "This guide is not written yet. Press Write it now to write it; this uses AI quota.";
 
-async function json<T>(response: Response): Promise<T> {
+export async function json<T>(response: Response): Promise<T> {
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new ApiError(typeof body.detail === "string" ? body.detail : `The server said ${response.status}.`);
   return body as T;
 }
 
-export const findPlaces = (q: string) => fetch(`/api/places?q=${encodeURIComponent(q)}`).then((r) => json<Places>(r));
-export const getGuide = (title: string) => fetch(`/api/guides/${encodeURIComponent(title)}`).then((r) => json<WrittenGuide | BasicGuide>(r));
-export const getResults = () => fetch("/api/results").then((r) => json<{ reports: { name: string; markdown: string }[] }>(r));
+export const findPlaces = (q: string) => DEMO ? demo.findPlaces(q) : fetch(`/api/places?q=${encodeURIComponent(q)}`).then((r) => json<Places>(r));
+export const getGuide = (title: string): Promise<WrittenGuide | BasicGuide> => DEMO ? demo.getGuide(title) : fetch(`/api/guides/${encodeURIComponent(title)}`).then((r) => json<WrittenGuide | BasicGuide>(r));
+export const getResults = () => DEMO ? demo.getResults() : fetch("/api/results").then((r) => json<Reports>(r));
 
 export const writeGuide = (title: string) =>
   fetch(`/api/write/${encodeURIComponent(title)}`, {

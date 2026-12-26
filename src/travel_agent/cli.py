@@ -1087,6 +1087,36 @@ def record_demo_command() -> None:
     typer.echo(f"{len(made)} answers are in {path}")
 
 
+@app.command("export-demo")
+def export_demo_command() -> None:
+    """Write the files of the recorded demo to web/demo/demo. Uses no AI."""
+    import subprocess
+
+    from travel_agent.api import RESULTS_FILES
+    from travel_agent.demo import export, record
+    from travel_agent.guides.write import WrittenGuide
+
+    def missing(question, progress):
+        typer.echo(f"Not recorded yet: {question} Run `tra record-demo` first.", err=True)
+        raise typer.Exit(1)
+
+    settings = get_settings()
+    questions = yaml.safe_load(DEMO_FILE.read_text(encoding="utf-8"))
+    recorded = record(questions, missing, settings.runs_dir / "demo.jsonl", date.today())
+    keys = [settings.gemini_api_key, settings.groq_api_key, settings.tavily_api_key,
+            settings.cloudflare_account_id, settings.cloudflare_api_token]  # fmt: skip
+    git = ["git", "config", "user.email"]
+    email = subprocess.run(git, capture_output=True, text=True, cwd=PROJECT_ROOT).stdout.strip()
+    secrets = [key.get_secret_value() for key in keys if key] + ([email] if email else [])
+    with Store(settings.db_path) as store:
+        guides = [WrittenGuide.model_validate_json(g) for g in store.all_guides()]
+    out = PROJECT_ROOT / "web" / "demo" / "demo"
+    export(recorded, guides, REPORTS_DIR, RESULTS_FILES, out, secrets)
+    typer.echo(
+        f"{len(recorded)} answers, {len(guides)} guides, {len(RESULTS_FILES)} reports: {out}"
+    )
+
+
 @app.command("eval-attacks")
 def eval_attacks_command() -> None:
     """Answer 8 questions with planted web pages. About 40 Gemini and 8 Groq requests."""
