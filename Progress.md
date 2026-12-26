@@ -1,6 +1,6 @@
 # Progress
 
-**Now:** Phase 7. The final run is complete (2026-12-26): code scores the agent 49 of 64 and the baseline 58 of 64 on facts; read by hand 57 and 60. Declines 16 and 14 of 16. All 160 answers were read: [failures](docs/reports/phase-7-failures.md). The keys and the agent were not changed.
+**Now:** Phase 7. The final run is complete (2026-12-26): code scores the agent 49 of 64 and the baseline 58 of 64 on facts; read by hand 57 and 60. Declines 16 and 14 of 16. All 160 answers were read: [failures](docs/reports/phase-7-failures.md). The keys and the agent were not changed. Loaded: 30 countries (19,781 guides), basic coverage of 189 others, weather for the first three places of each country, and 141 written guides.
 
 **Next:** the owner marks at least 30 claims in [the claim sheet](docs/reports/phase-7-claims.md) (the same claims are in `evals/final_claims.yaml`). Then the AI judge marks the same 30 without seeing the marks, the agreement is reported, and only then it marks the rest. Then a fresh review and the owner's approval. The 7 real faults of the agent are not fixed: after a fix these 80 questions no longer count as unseen.
 

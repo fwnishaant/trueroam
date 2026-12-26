@@ -43,8 +43,8 @@ Two of them gave the traveller out-of-date information. The other five left some
 
 | Question | What happened | Where |
 |---|---|---|
-| f61 Kyoto tax | **Wrong answer:** ¥200. It is ¥400 since March 2026. The agent used an official tourism page from 2018. The guide text that the baseline cited has the new amount. | Source |
-| f59 Uffizi | **Out-of-date answer:** 08:15–18:50 from a guide edited in 2024. The right hours (8.15 am to 6.30pm) were found on the official page, but code removed them: it could not match "8.15" and "5.30" with the page's own text. | Checker (code) |
+| f61 Kyoto tax | **Wrong answer:** ¥200. It is ¥400 since March 2026. The agent used an official tourism page from 2018. The baseline found the new amount on other websites, and our Kyoto guide has it too. Nothing told the agent that its page was eight years old, except the date it printed beside the answer. | Source |
+| f59 Uffizi | **Out-of-date answer:** 08:15–18:50 from a guide edited in 2024. The right hours (8.15 am to 6.30pm) were found on the official page, but code removed them: it reads times with a colon ("6:30pm") and misreads times with a dot ("6.30pm"). | Checker (code) |
 | f12 Monte Pascoal | Refused. The writer spelled "Á" as "%u00c1", and code read "00" and "1" as numbers with no source. | Writer and checker (code) |
 | f24 Bluff | Left out 1909–1998. The writer's sentence said the boat was in use "at the museum", and the checker rightly refused that. | Writer |
 | f35 Nepal and India | Refused. The stored fact for India names its zone (Asia/Kolkata) but not its offset, and code cannot subtract "+05:45". | Source and calculation |
