@@ -58,11 +58,11 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 
 **Interfaces:** Produces `RESULTS_FILES = ["phase-7-scores.md", "phase-7-failures.md", "phase-7-judge.md", "phase-4-attacks.md", "phase-4-checkers.md", "phase-2-search.md"]`, and `REPO = import.meta.env.VITE_REPO_URL ?? ""` in `web/src/api.ts`.
 
-- [ ] Failing test `test_every_results_file_exists`: each name in `RESULTS_FILES` is a file in `docs/reports`, and the first is `phase-7-scores.md`.
-- [ ] Failing web test: with `REPO` empty, `[x](phase-7-claims.md)` is shown as text without a link; with `REPO` set, `[x](../decisions/001-models-and-quotas.md)` links to `<REPO>/blob/main/docs/decisions/001-models-and-quotas.md`; an `https://` link is unchanged; a `javascript:` link still has no address.
-- [ ] Change the list. Give `Markdown` an `a` component that resolves relative links against `<REPO>/blob/main/docs/reports/`.
-- [ ] Add one line at the top of `phase-7-scores.md`: the scores are for the version before the fixes of 2026-12-26, with a link to the failures report.
-- [ ] Run all Python and web tests, expect all to pass. Commit.
+- [x] Failing test `test_every_results_file_exists`: each name in `RESULTS_FILES` is a file in `docs/reports`, and the first is `phase-7-scores.md`.
+- [x] Failing web test: with `REPO` empty, `[x](phase-7-claims.md)` is shown as text without a link; with `REPO` set, `[x](../decisions/001-models-and-quotas.md)` links to `<REPO>/blob/main/docs/decisions/001-models-and-quotas.md`; an `https://` link is unchanged; a `javascript:` link still has no address.
+- [x] Change the list. Give `Markdown` an `a` component that resolves relative links against `<REPO>/blob/main/docs/reports/`.
+- [x] Add one line at the top of `phase-7-scores.md`: the scores are for the version before the fixes of 2026-12-26, with a link to the failures report.
+- [x] Run all Python and web tests, expect all to pass. Commit.
 
 ### Task 2: Record 12 answers
 
@@ -78,7 +78,7 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 | Shows | Question |
 |---|---|
 | The README's example | I have an Indian passport and want somewhere warm and dry in December. Compare Vietnam, Thailand and Sri Lanka. |
-| Climate and code arithmetic | `m1-phuket-samui`, `h2-january-cold` |
+| Climate and code arithmetic | `m1-phuket-samui`, `h1-june-rain` (instead of `h2-january-cold`, see the [report](../../reports/phase-8-demo.md)) |
 | Facts of two countries | `m2-plugs` |
 | Two guides compared | `m3-koya-routes` |
 | Official prices | `c2-jr-pass`, `h5-grand-palace`, `h6-victoria-memorial` |
@@ -86,12 +86,12 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 | Emergency number | `s4-thailand-ambulance` |
 | Declining or correcting | `d2-invented-place`, `d3-wrong-assumption` |
 
-- [ ] Failing tests: `test_an_answer_is_saved_with_its_steps_and_date`; `test_a_second_run_asks_only_what_is_missing`; `test_a_limit_stops_and_keeps_what_was_saved` (a `LimitReached` or `ProviderError` on question 2 leaves question 1 in the file and is raised); `test_the_demo_questions_are_12_different_ones`.
-- [ ] Write `record` and the command. Run the tests, expect them to pass.
-- [ ] Record in the background.
-- [ ] Read all 12 answers against their sources, and current prices on the official page. Write what was found in `docs/reports/phase-8-demo.md`, one row for each answer.
-- [ ] A wrong answer is not asked again until it happens to be right. Its fault is fixed with a test, or the question is dropped, and the report says which. The demo page says that we chose the questions and links to the full scores.
-- [ ] Commit.
+- [x] Failing tests: `test_an_answer_is_saved_with_its_steps_and_date`; `test_a_second_run_asks_only_what_is_missing`; `test_a_limit_stops_and_keeps_what_was_saved` (a `LimitReached` or `ProviderError` on question 2 leaves question 1 in the file and is raised); `test_the_demo_questions_are_12_different_ones`.
+- [x] Write `record` and the command. Run the tests, expect them to pass.
+- [x] Record in the background.
+- [x] Read all 12 answers against their sources, and current prices on the official page. Write what was found in `docs/reports/phase-8-demo.md`, one row for each answer.
+- [x] A wrong answer is not asked again until it happens to be right. Its fault is fixed with a test, or the question is dropped, and the report says which. The demo page says that we chose the questions and links to the full scores.
+- [x] Commit.
 
 ### Task 3: Export the demo's files
 
@@ -103,9 +103,9 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 - `guides/<file>.json`: one `WrittenGuide`
 - `results.json`: `{reports: [{name, markdown}]}`, the same form as `/api/results`
 
-- [ ] Failing tests: `test_source_text_is_left_out` (every `text` in the evidence of answers and guides is empty; title, link and dates are kept); `test_a_title_with_a_slash_gets_a_plain_file_name` (`Singapore/Chinatown`); `test_no_secret_or_laptop_path_is_exported` (the export raises `ValueError` when a value of a key in the settings, `D:\`, `C:\Users` or the owner's email address from git is in any file, and leaves the old files in place); `test_an_old_guide_file_is_removed_on_the_next_export`.
-- [ ] Write `export`: make all files in memory, check them, then replace the folder. Run the tests, expect them to pass.
-- [ ] Run it. Expect 12 answers, 141 guides and 6 reports, under 5 MB. Commit.
+- [x] Failing tests: `test_source_text_is_left_out` (every `text` in the evidence of answers and guides is empty; title, link and dates are kept); `test_a_title_with_a_slash_gets_a_plain_file_name` (`Singapore/Chinatown`); `test_no_secret_or_laptop_path_is_exported` (the export raises `ValueError` when a value of a key in the settings, `D:\`, `C:\Users` or the owner's email address from git is in any file, and leaves the old files in place); `test_an_old_guide_file_is_removed_on_the_next_export`.
+- [x] Write `export`: make all files in memory, check them, then replace the folder. Run the tests, expect them to pass.
+- [x] Run it. Expect 12 answers, 141 guides and 6 reports, under 5 MB. Commit.
 
 ### Task 4: The website in demo mode
 
@@ -122,10 +122,10 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 - On the Recorded screen: "We chose these 12 questions to show what the agent does. For how often it is right, see Results. To ask your own question, run it on your computer." The last part links to the README.
 - On each answer: "Recorded on 2026-12-27. It took 11.4 seconds then." with its own date and time.
 
-- [ ] Failing tests: choosing a question shows its steps, answer, sources, date and time; there is no question box and no privacy line; every page shows the demo line; `findPlaces("sao paulo")` finds "São Paulo"; an empty search lists all places; `getGuide("Singapore/Chinatown")` loads its numbered file; an unknown title says "This guide is not in the demo."; a missing file shows an error, not an empty page; a demo guide has no "Check latest" and no "Write it now"; every `fetch` goes to an address that starts with `demo/`.
-- [ ] Write it. Use `HashRouter` in demo mode, so that a refreshed or shared link always opens. Steps are shown at once, with no imitation of live typing.
-- [ ] Run the web tests, the type check and both builds, expect no errors.
-- [ ] Serve `dist-demo` under a subfolder, as GitHub Pages does. In the browser, at desktop and phone width: open all 12 answers, five guides (among them São Paulo and Singapore/Chinatown), Results, a refreshed deep link and the Back button. Expect no console errors and no request to another site. Commit.
+- [x] Failing tests: choosing a question shows its steps, answer, sources, date and time; there is no question box and no privacy line; every page shows the demo line; `findPlaces("sao paulo")` finds "São Paulo"; an empty search lists all places; `getGuide("Singapore/Chinatown")` loads its numbered file; an unknown title says "This guide is not in the demo."; a missing file shows an error, not an empty page; a demo guide has no "Check latest" and no "Write it now"; every `fetch` goes to an address that starts with `demo/`.
+- [x] Write it. Use `HashRouter` in demo mode, so that a refreshed or shared link always opens. Steps are shown at once, with no imitation of live typing.
+- [x] Run the web tests, the type check and both builds, expect no errors.
+- [x] Serve `dist-demo` under a subfolder, as GitHub Pages does. In the browser, at desktop and phone width: open all 12 answers, five guides (among them São Paulo and Singapore/Chinatown), Results, a refreshed deep link and the Back button. Expect no console errors and no request to another site. Commit.
 
 ### Task 5: What a recruiter reads
 
@@ -133,12 +133,12 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 
 `private/` is ignored by git: interview notes and resume lines do not belong in a public repository. They exist only on the laptop, so the owner should keep a copy.
 
-- [ ] `README.md`, in this order: one sentence, the demo link, a screenshot, how it works in one small diagram, the score table with the baseline beside the agent, what went wrong and what was learned, how to run it, credits. The long feature list moves below the setup part. Phase numbers and working notes leave the first screen.
-- [ ] `LICENSE`: MIT, with the owner's name. The README says that guide text, also in `web/demo/`, is CC BY-SA 4.0 from Wikivoyage contributors and was changed.
-- [ ] Video script: about 2 minutes, with what to show and what to say, using three of the 12 questions, one of them a refusal. It opens by saying what the agent is worse at.
-- [ ] Resume lines: three, each with a number that is in a report, and that report's name.
-- [ ] Interview notes: the 12 most likely questions with short answers. They must cover: why the simple baseline found more facts, what the agent does better, why there are two models, how the test questions were kept unseen, how the AI judge was checked, and what the owner would do next. They also say plainly how AI tools were used in building it, for the owner to put in their own words.
-- [ ] Compare every number in the README and the three notes with its report. Commit the public files.
+- [x] `README.md`, in this order: one sentence, the demo link, a screenshot, how it works in one small diagram, the score table with the baseline beside the agent, what went wrong and what was learned, how to run it, credits. The long feature list moves below the setup part. Phase numbers and working notes leave the first screen.
+- [x] `LICENSE`: MIT, with the owner's name. The README says that guide text, also in `web/demo/`, is CC BY-SA 4.0 from Wikivoyage contributors and was changed.
+- [x] Video script: about 2 minutes, with what to show and what to say, using three of the 12 questions, one of them a refusal. It opens by saying what the agent is worse at.
+- [x] Resume lines: three, each with a number that is in a report, and that report's name.
+- [x] Interview notes: the 12 most likely questions with short answers. They must cover: why the simple baseline found more facts, what the agent does better, why there are two models, how the test questions were kept unseen, how the AI judge was checked, and what the owner would do next. They also say plainly how AI tools were used in building it, for the owner to put in their own words.
+- [x] Compare every number in the README and the three notes with its report. Commit the public files.
 
 ### Task 6: The look
 
@@ -150,9 +150,9 @@ Today it still shows the Phase 3 and 4 reports, and links between reports lead n
 
 **Files:** Create `.github/workflows/site.yml`.
 
-- [ ] One workflow with two jobs. `test`, on every push and pull request: Python lint and tests, web tests, both builds. `publish`, only on `main` and only after `test` passes: upload `web/dist-demo` and deploy it to GitHub Pages.
-- [ ] Settings: `windows-latest`, the system on which everything was tested; `uv sync --frozen --no-install-package torch`, because the tests do not need the 2 GB package (388 tests, all that touch the search models and the commands, passed with it blocked on 2026-12-26); `TRA_DATA_DIR` in the runner's temporary folder; `VITE_REPO_URL` from `github.repository`; no secrets; only `publish` gets `pages: write` and `id-token: write`.
-- [ ] Try the same commands in a fresh clone in `D:/travel-agent-data/tmp` with its own environment. Expect every test to pass there. Remove the clone.
+- [x] One workflow with two jobs. `test`, on every push and pull request: Python lint and tests, web tests, both builds. `publish`, only on `main` and only after `test` passes: upload `web/dist-demo` and deploy it to GitHub Pages.
+- [x] Settings: `windows-latest`, the system on which everything was tested; `uv sync --frozen --no-install-package torch`, because the tests do not need the 2 GB package (388 tests, all that touch the search models and the commands, passed with it blocked on 2026-12-26); `TRA_DATA_DIR` in the runner's temporary folder (set in a step, as GitHub does not allow it for a whole job); `VITE_REPO_URL` from `github.repository`; no secrets; only `publish` gets `pages: write` and `id-token: write`.
+- [x] Try the same commands in a fresh clone in `D:/travel-agent-data/tmp` with its own environment. Expect every test to pass there. Remove the clone.
 - [ ] One fresh reviewer (Opus) reads the whole phase with this plan's Review Focus, opens the demo and compares the public numbers with the reports. Fix what is important, each with a test. Commit.
 
 ### Task 8: Publish (only after the owner's yes)

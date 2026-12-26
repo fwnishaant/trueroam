@@ -12,7 +12,6 @@ jobs:
       run:
         shell: bash
     env:
-      TRA_DATA_DIR: ${{ runner.temp }}
       PYTHONIOENCODING: utf-8
       VITE_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
     steps:
@@ -21,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 26
+      - run: echo "TRA_DATA_DIR=$RUNNER_TEMP" >> "$GITHUB_ENV"
       # The tests use no search model, so the 2 GB package is left out.
       - run: uv sync --frozen --no-install-package torch
       - run: uv run --no-sync ruff check src tests
