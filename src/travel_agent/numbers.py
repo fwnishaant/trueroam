@@ -4,7 +4,7 @@ import re
 import unicodedata
 
 _NUMBER = re.compile(r"\d+(?:,\d+)*(?:\.\d+)?")
-_TIME = re.compile(r"\b(\d{1,2})(?::(\d{2}))?\s*([ap])\.?\s*m\b\.?", re.IGNORECASE)
+_TIME = re.compile(r"\b(\d{1,2})(?:[:.](\d{2}))?\s*([ap])\.?\s*m\b\.?", re.IGNORECASE)
 _ISO_DATE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 # A time, date or number as it is written, so each can be compared in its one form.
 AS_WRITTEN = re.compile(rf"{_TIME.pattern}|{_ISO_DATE.pattern}|{_NUMBER.pattern}", re.IGNORECASE)

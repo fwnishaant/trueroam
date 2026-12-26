@@ -16,7 +16,7 @@ from travel_agent.agent.calculate import Calculation, calculate
 from travel_agent.agent.check import check_claims
 from travel_agent.agent.grade import Rejection, grade
 from travel_agent.agent.plan import STOPPED, Plan, Step, make_plan
-from travel_agent.agent.sources import Sources
+from travel_agent.agent.sources import Sources, month_of
 from travel_agent.agent.write import (
     Claim,
     Draft,
@@ -38,6 +38,7 @@ NOT_WRITTEN = "The answer could not be written. These sources were found."
 NOT_CHECKED = "The answer could not be checked, so only the sources found are shown."
 NO_CHECKER = "Claims were not checked by a second model."
 BASIC = "Basic coverage: only the country guide and key facts are stored for {}."
+OLD_YEARS = 2  # a price or opening time from an older page is looked up again
 CONFIRM_ENTRY = (
     "Entry rules change often. Confirm this with the embassy or the official visa site before you "
     "book."
@@ -231,11 +232,16 @@ def _graph(
         }  # fmt: skip
 
     def missing(state: State, useful: list[int]) -> list[Step]:
-        """Guide and web steps of the first search with nothing kept, to try on the open web."""
+        """Steps of the first search with nothing kept, or only an old price, for the open web."""
         if state["rounds"] > 0 or sources.web_error:
             return []
         by = state.get("found_by", [])
-        kept = {step.question for step, ids in by if set(ids) & set(useful)}
+        kept = {
+            step.question
+            for step, ids in by
+            if (pages := [state["evidence"][i] for i in ids if i in useful])
+            and not (step.topic in ("price", "hours") and _all_old(pages, parts.today))
+        }
         empty = [
             _on_web(step)
             for step, ids in by
@@ -390,6 +396,13 @@ def _basic(names: list[str], store: Store) -> list[str]:
     titles = store.all_titles()
     places = [store.get_place(t) for name in names for t in places_in(name, titles)]
     return [c for c in dict.fromkeys(p.country for p in places) if store.is_basic(c)]
+
+
+def _all_old(pages: list[Evidence], today: date) -> bool:
+    """Whether these are web pages whose newest date is years ago."""
+    dates = [[month_of(d) for d in page.dates_in_text] for page in pages if page.kind == "web"]
+    limit = (today.year - OLD_YEARS, today.month)
+    return len(dates) == len(pages) and all(d and max(d) < limit for d in dates)
 
 
 def _same(item: Calculation) -> str:

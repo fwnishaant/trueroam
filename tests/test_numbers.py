@@ -21,3 +21,9 @@ def test_12_hour_times_equal_24_hour_times():
 
 def test_a_date_written_two_ways_is_one_date():
     assert numbers_in("2026-10-01") == numbers_in("1 October 2026") == {"1", "2026"}
+
+
+def test_a_time_with_a_dot_is_the_same_time():
+    assert numbers_in("8.15 am to 6.30pm") == numbers_in("8:15 am to 6:30pm")
+    assert numbers_in("8.15 am to 6.30pm") == numbers_in("08:15-18:30")
+    assert numbers_in("a 6.30 pass") == {"6.3"}  # a price stays a price

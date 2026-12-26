@@ -59,6 +59,11 @@ def test_html_codes_in_a_reply_become_their_signs():
     assert client.generate("x", schema=City).parsed.city == 'São Paulo, £20, V&A "x"'
 
 
+def test_percent_codes_of_letters_in_a_reply_become_the_letters():
+    client = Scripted('{"city": "%u00c1lvares, 100%, 5%u, %ud83d"}')
+    assert client.generate("x", schema=City).parsed.city == "Álvares, 100%, 5%u, %ud83d"
+
+
 def test_a_web_address_in_a_reply_is_not_changed():
     client = Scripted('{"city": "https://x.org/?a=1&copy=2"}')
     assert client.generate("x", schema=City).parsed.city == "https://x.org/?a=1&copy=2"

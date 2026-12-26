@@ -72,6 +72,8 @@ FACTORS = {  # how many of the second make one of the first
     ("kg", "lb"): 1 / Decimal("0.45359237"),
 }
 _NUMBER = r"\d+(?:,\d{3})*(?:\.\d+)?"
+OFFSET = "UTC offset"  # a time zone, counted in minutes
+_OFFSET = r"([+\-−–])(\d{1,2}):(\d{2})"
 
 
 class Value(BaseModel):
@@ -98,6 +100,10 @@ class _Number(BaseModel):
     unit: str
 
     def __str__(self) -> str:
+        if self.unit == OFFSET:
+            hours, minutes = divmod(abs(int(self.amount)), 60)
+            sign = "-" if self.amount < 0 else "+"
+            return f"{self.label} UTC{sign}{hours:02}:{minutes:02} [{self.evidence_id}]"
         return f"{self.label} {self.amount:f} {self.unit} [{self.evidence_id}]"
 
 
@@ -136,6 +142,8 @@ def _unit(name: str) -> str:
 
 
 def _read(value: Value, evidence: dict[int, Evidence]) -> _Number:
+    if offset := re.fullmatch(rf"(?:UTC\s?)?{_OFFSET}", value.number.strip()):
+        return _read_offset(value, _minutes(*offset.groups()), evidence)
     number = re.fullmatch(rf"(?:{_SIGNS})?\s?([-−–]?)({_NUMBER})", value.number.strip())
     if number is None:
         raise _Refused(f"{value.number!r} is not a plain number.")
@@ -145,6 +153,19 @@ def _read(value: Value, evidence: dict[int, Evidence]) -> _Number:
     if not _stands_in(evidence[value.evidence_id].text, amount, unit):
         raise _Refused(f"{value.number} {value.unit} is not in evidence [{value.evidence_id}].")
     return _Number(label=value.label, evidence_id=value.evidence_id, amount=amount, unit=unit)
+
+
+def _read_offset(value: Value, minutes: Decimal, evidence: dict[int, Evidence]) -> _Number:
+    if value.evidence_id not in evidence:
+        raise _Refused(f"evidence [{value.evidence_id}] does not exist.")
+    stated = re.findall(rf"UTC{_OFFSET}(?!\d)", evidence[value.evidence_id].text)
+    if minutes not in {_minutes(*s) for s in stated}:
+        raise _Refused(f"{value.number} is not in evidence [{value.evidence_id}].")
+    return _Number(label=value.label, evidence_id=value.evidence_id, amount=minutes, unit=OFFSET)
+
+
+def _minutes(sign: str, hours: str, minutes: str) -> Decimal:
+    return _amount("" if sign == "+" else sign, str(int(hours) * 60 + int(minutes)))
 
 
 def _amount(sign: str, digits: str) -> Decimal:
@@ -189,13 +210,27 @@ def _combine(kind: str, numbers: list[_Number]) -> tuple[list[_Number], str]:
         if len(numbers) != 2:
             raise _Refused("a difference needs exactly two values.")
         high, low = ordered
+        if unit == OFFSET:
+            return ordered, f"{high} - {low} = {_time_apart(high, low)}"
         return ordered, f"{high} - {low} = {_plain(high.amount - low.amount)} {unit}"
+    if unit == OFFSET:
+        raise _Refused("time zones can only be compared.")
     total = sum(n.amount for n in numbers)
     inputs = " + ".join(map(str, numbers))
     if kind == "sum":
         return numbers, f"{inputs} = {_plain(total)} {unit}"
     average = _rounded(total / len(numbers))
     return numbers, f"({inputs}) / {len(numbers)} = {average} {unit}"
+
+
+def _time_apart(high: _Number, low: _Number) -> str:
+    """Says who is ahead, because the checker refuses what the evidence does not state."""
+    hours, minutes = divmod(int(high.amount - low.amount), 60)
+    if not hours and not minutes:
+        return "0 minutes. The clocks show the same time"
+    parts = [(hours, "hour"), (minutes, "minute")]
+    apart = " ".join(f"{n} {name}{'s' * (n > 1)}" for n, name in parts if n)
+    return f"{apart}. The clock in {high.label} is ahead of {low.label}"
 
 
 def _convert(numbers: list[_Number], to_unit: str) -> tuple[list[_Number], str]:

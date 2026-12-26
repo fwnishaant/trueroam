@@ -182,3 +182,12 @@ def test_a_town_named_with_a_basic_country_is_never_a_town_in_another_country():
 def test_a_town_beside_another_fully_covered_country_is_still_found():
     assert match_places(["Granada", "Thailand"], *BASIC) == (["Granada", "Thailand"], [])
     assert match_places(["Granada"], *BASIC) == (["Granada"], [])
+
+
+def test_the_planner_looks_up_both_countries_of_a_plug_or_a_time_difference():
+    assert "comes from and the country they visit" in SYSTEM
+
+
+def test_the_planner_researches_a_published_price_with_a_later_date():
+    rule = SYSTEM.split("- out_of_scope:")[1].split("\n- ")[0]
+    assert "from a later date" in rule

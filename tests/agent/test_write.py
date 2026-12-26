@@ -3,9 +3,11 @@ from datetime import date
 import pytest
 
 from travel_agent.agent.write import (
+    NOT_CONFIRMED,
     SYSTEM,
     Claim,
     Draft,
+    Removed,
     apply_rules,
     decline_reason,
     is_entry,
@@ -499,3 +501,18 @@ def test_a_closure_for_part_of_a_month_is_not_given_as_the_whole_month(text, pag
 
 def test_the_writer_is_told_to_keep_the_dates_of_a_closure():
     assert "first and last date" in SYSTEM and "normal hours" in SYSTEM
+
+
+def test_a_decline_does_not_show_the_notes_of_the_checks():
+    draft = Draft(claims=[], not_found=[], declined=True)
+    notes = ["A number is not in its evidence: 4.", "Evidence [3] does not state it.", "x"]
+    reason = decline_reason(draft, [Removed(claim=claim(1), reason=n) for n in notes])
+    assert reason == NOT_CONFIRMED
+
+
+def test_the_writer_is_told_to_put_a_newer_price_before_an_old_page():
+    assert "more than two years old" in SYSTEM
+
+
+def test_the_writer_is_told_not_to_join_facts():
+    assert "Never join two facts" in SYSTEM

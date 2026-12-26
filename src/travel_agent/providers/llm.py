@@ -113,11 +113,13 @@ class StructuredClient:
 
 # Gemini can also lose a sign: a control character instead of a dash made "3,0006,000".
 _BROKEN = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]")
+_PERCENT_CODE = re.compile(r"%u(?!d[89a-f])([0-9a-f]{4})", re.IGNORECASE)  # not half a character
 
 
 def _signs(value: Any) -> Any:
-    """Gemini sometimes writes &pound; for £ and &eacute; for é, which no rule or search knows."""
+    """Gemini sometimes writes &pound; for £ and %u00e9 for é, which no rule or search knows."""
     if isinstance(value, str):
+        value = _PERCENT_CODE.sub(lambda code: chr(int(code[1], 16)), value)
         if _BROKEN.search(value):
             raise ValueError("It has broken characters.")
         return re.sub(r"&#?\w+;", lambda code: html.unescape(code[0]), value)

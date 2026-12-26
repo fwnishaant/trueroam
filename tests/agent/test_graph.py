@@ -9,7 +9,7 @@ from travel_agent.agent.check import Verdicts
 from travel_agent.agent.grade import Grade
 from travel_agent.agent.graph import NOT_CHECKED, AgentParts, ask
 from travel_agent.agent.plan import Plan
-from travel_agent.agent.write import Draft
+from travel_agent.agent.write import NOT_CONFIRMED, Draft
 from travel_agent.providers.llm import BadReply, LLMReply, ProviderError, QuotaExceeded
 from travel_agent.providers.search import WebResult
 from travel_agent.retrieval.index import Hit
@@ -424,10 +424,12 @@ def test_a_failed_check_pauses_a_scored_run(make):
         ask("x", make(plan(GUIDE), grade(1), draft(1), checker=broken, strict=True))
 
 
-def test_when_every_claim_is_unverified_the_answer_declines_with_reasons(make):
+def test_when_every_claim_is_unverified_the_answer_declines_with_a_reason(make):
     checker = FakeClient(verdicts("unverified"))
     result = ask("x", make(plan(GUIDE), grade(1), draft(1), checker=checker))
-    assert result.declined and result.claims == [] and "reason 1" in result.message
+    assert result.declined and result.claims == []
+    assert result.message == NOT_CONFIRMED  # not the checker's own note
+    assert result.unverified[0].reason == "reason 1"  # shown under "Couldn't verify"
     assert result.trace.removed[0].reason == "reason 1"
 
 
@@ -513,3 +515,41 @@ def test_a_name_in_two_countries_explains_why_nothing_was_found(make):
         guide = make_guide(f"Springfield ({country})", 40 + page, country)
         parts.store.replace_guides(country, [guide])
     assert "in more than one country" in ask("How much?", parts).message
+
+
+class DatedWeb(FakeWeb):
+    """The official site has one page. The open web has a newer one."""
+
+    def __init__(self, official):
+        super().__init__()
+        self.official = official
+
+    def __call__(self, query, domains):
+        self.asked.append(domains)
+        text = self.official if domains else "Since 1 March 2026 it costs ¥900."
+        host = "mofa.go.jp" if domains else "news.example"
+        return [WebResult(url=f"https://{host}/", title="Page", content=text, fetched_at=NOW)]
+
+
+@pytest.mark.parametrize(
+    "text, topic, searches",
+    [
+        ("From 1 October 2018 it costs ¥500.", "price", 2),
+        ("From 1 October 2018 it is open.", "hours", 2),
+        ("From 1 October 2018. Updated 3 May 2025.", "price", 1),  # one date is recent
+        ("It costs ¥500.", "price", 1),  # no date says that it is old
+        ("From 1 October 2018 it is needed.", "entry", 1),  # other sites cannot give entry rules
+    ],
+)
+def test_an_old_official_price_is_also_looked_up_on_the_open_web(make, text, topic, searches):
+    web = DatedWeb(text)
+    parts = make(
+        plan(WEB | {"topic": topic}, kind="simple"), grade(1), grade(1, 2),
+        draft(1), web=web,
+    )  # fmt: skip
+    parts.official["Japan"]["price"] = ["mofa.go.jp"]
+    if searches == 1:
+        del parts.client.replies[2]
+    result = ask("x", parts)
+    assert len(web.asked) == searches and web.asked[0] == ["mofa.go.jp"]
+    assert web.asked[1:] == [[]] * (searches - 1) and len(result.evidence) == searches

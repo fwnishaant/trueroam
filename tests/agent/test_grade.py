@@ -52,3 +52,7 @@ def test_evidence_keeps_its_number_date_and_label():
 
 def test_at_most_three_steps_are_searched_again():
     assert len(grade("x", {4: GUIDE}, FakeCaller(retry=[STEP] * 5)).retry) == 3
+
+
+def test_the_grader_is_told_how_to_ask_for_a_time_difference():
+    assert "+05:45" in SYSTEM and "summer time" in SYSTEM

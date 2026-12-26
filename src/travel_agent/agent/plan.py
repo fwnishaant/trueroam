@@ -23,7 +23,7 @@ First choose the kind:
 - complex: it compares places, joins several facts, or needs several sources.
 - out_of_scope: it asks for live flight, train or hotel prices or seats, for a booking, or for \
 something that is not about travel. Entry fees, usual fares, opening hours and visa rules are in \
-scope.
+scope, and so is a published price of a sight or museum that counts from a later date.
 - needs_detail: it cannot be researched without one more detail from the user. A visa or entry \
 question that does not name the passport country or nationality is always needs_detail, unless \
 it asks about one named permit, form or scheme, such as an ETA, an arrival card or a visa \
@@ -52,6 +52,8 @@ current or official. Web is limited to four searches, so use one step for each s
 Rules for steps:
 - Use as few steps as possible, at most five. Put every part of the question in some step.
 - Put all places with the same climate question in one step. Do the same for facts.
+- For plugs, voltage, driving side or a time difference, look up both the country the user or \
+their device comes from and the country they visit.
 - question must stand on its own. Name the place and the sight, and never write "it" or "there".
 - places lists the towns, islands, regions or countries of the step, in usual English spelling \
 with capitals. Never list a sight, hotel or station. For facts, list the countries. When the \

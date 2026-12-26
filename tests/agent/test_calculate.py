@@ -162,3 +162,53 @@ def test_money_of_two_currencies_is_not_compared():
     assert result((2, "30"), (3, "10")).text.endswith("= 20 dollars")
     assert result((2, "30"), (2, "25")).text.endswith("= 5 dollars")
     assert result((5, "10"), (6, "4"), unit="euros").text.endswith("= 6 euros")
+
+
+ZONES = {
+    1: climate("Nepal time zone: UTC+05:45"),
+    2: climate("India time zone: UTC+05:30 (Kolkata)"),
+    3: climate("Brazil time zone: UTC−03:00 (Sao Paulo)"),
+    4: climate("Italy time zone: UTC+01:00 (Rome; UTC+02:00 in summer)"),
+    5: climate("The walk takes 345 minutes."),
+}
+
+
+def zones(kind, *values):
+    return calculate(Calculation(kind=kind, values=values), ZONES)
+
+
+@pytest.mark.parametrize("number, unit", [("+05:45", ""), ("UTC+05:45", "UTC"), ("+5:45", "hours")])
+def test_a_time_difference_says_who_is_ahead(number, unit):
+    result = zones(
+        "difference", value(2, "+05:30", "UTC", "India"), value(1, number, unit, "Nepal")
+    )
+    assert result.text == (
+        "Nepal UTC+05:45 [1] - India UTC+05:30 [2] = 15 minutes. "
+        "The clock in Nepal is ahead of India"
+    )
+
+
+def test_a_time_difference_crosses_zero_and_knows_summer_time():
+    result = zones(
+        "difference", value(3, "-03:00", "UTC", "Brazil"), value(4, "+02:00", "UTC", "Italy")
+    )
+    assert "Brazil UTC-03:00 [3] = 5 hours." in result.text
+    result = zones(
+        "difference", value(2, "+05:30", "UTC", "India"), value(4, "+02:00", "UTC", "Italy")
+    )
+    assert "= 3 hours 30 minutes. The clock in India is ahead of Italy" in result.text
+
+
+def test_the_same_time_zone_has_no_difference():
+    result = zones(
+        "difference", value(1, "+05:45", "UTC", "Nepal"), value(1, "+05:45", "UTC", "Pokhara")
+    )
+    assert result.text.endswith("= 0 minutes. The clocks show the same time")
+
+
+def test_a_wrong_time_zone_is_refused():
+    italy = value(4, "+01:00", "UTC", "Italy")
+    assert "not in evidence" in zones("difference", value(1, "+05:30", "UTC"), italy)
+    assert "not in evidence" in zones("difference", value(1, "-05:45", "UTC"), italy)
+    assert "different units" in zones("difference", value(5, "345", "minutes"), italy)
+    assert isinstance(zones("sum", value(1, "+05:45", "UTC"), italy), str)
