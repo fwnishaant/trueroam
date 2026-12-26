@@ -177,6 +177,21 @@ def test_climate_uses_the_months_and_every_place(filled):
     assert "Nara" in notes[0]
 
 
+def test_the_weather_of_a_country_is_that_of_its_places_with_stored_weather(filled):
+    japan = [make_guide(title="Japan", page_id=5, kind="country"), make_guide(),
+             make_guide(title="Nara", page_id=3)]  # fmt: skip
+    filled.replace_guides("Japan", japan)
+    found, notes = sources(filled).run(step("climate", places=["Japan"], months=[12]))
+    assert [e.title for e in found] == ["Kyoto: climate"]
+    assert notes == ["Weather is stored for places, not for all of Japan: Kyoto."]
+    # A town of another country does not hide it, and a town of its own is enough.
+    filled.replace_guides("India", [make_guide(title="Leh", page_id=9, country="India")])
+    found, _ = sources(filled).run(step("climate", places=["Japan", "Leh"]))
+    assert [e.title for e in found] == ["Kyoto: climate"]
+    found, notes = sources(filled).run(step("climate", places=["Japan", "Nara"]))
+    assert found == [] and notes == ["No climate is stored for Nara."]
+
+
 def test_an_unknown_place_is_named_and_never_replaced(filled):
     found, notes = sources(filled).run(step("climate", places=["Kyotto"]))
     assert found == [] and "Kyotto" in notes[0]

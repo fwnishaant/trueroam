@@ -183,13 +183,16 @@ class Sources:
         elif step.source == "climate":
             found = []
             towns = [p for p in places if self._guides[p].kind != "country"]
-            for place in (
-                towns or places
-            ):  # a country named beside its town is not a place to look up
-                if item := climate(self.store.get_place(place), step.months):
-                    found.append(item)
-                else:
+            # A country named beside its own town only says which town is meant.
+            settled = {self._guides[p].country for p in towns}
+            for place in towns + sorted(countries - settled, key=places.index):
+                items = self._climate(place, step.months)
+                found += items
+                if not items:
                     notes.append(f"No climate is stored for {place}.")
+                elif place in countries:
+                    names = ", ".join(i.title.removesuffix(": climate") for i in items)
+                    notes.append(f"Weather is stored for places, not for all of {place}: {names}.")
         else:
             found, more = self._search_web(step, places, retry)
             notes += more
@@ -203,6 +206,14 @@ class Sources:
                 self._seen.add(key)
                 new.append(item)
         return new, notes
+
+    def _climate(self, place: str, months: list[int]) -> list[Evidence]:
+        """Of a place, or of each featured place of a country that has some."""
+        names = [place]
+        if self._guides[place].kind == "country":
+            names = [p.title for p in self.store.list_places(place) if p.featured]
+        found = [climate(self.store.get_place(name), months) for name in names]
+        return [item for item in found if item]
 
     def _countries(self, places: list[str]) -> list[str]:
         return list(dict.fromkeys(self._guides[p].country for p in places))
